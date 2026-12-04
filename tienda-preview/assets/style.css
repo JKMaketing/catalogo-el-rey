@@ -602,3 +602,52 @@ label.check.bad span{color:var(--red)}
 .success{text-align:center;padding:10px}
 @media (max-width:900px){.proj-teaser,.proj-form-wrap{grid-template-columns:1fr}.proj-grid{grid-template-columns:1fr}.steps4{grid-template-columns:1fr 1fr}.proj-icons span{width:64px;height:64px}}
 @media (max-width:560px){.steps4{grid-template-columns:1fr}}
+
+/* ===== Optimización para salida en vivo · 4-dic-2026 ===== */
+/* Titular del hero: aparece ya visible (mejor LCP desde la pauta) y anima más corto */
+@keyframes wup{from{opacity:.12;transform:translateY(.35em)}to{opacity:1;transform:none}}
+.split-text .w{opacity:.12;transform:translateY(.35em);animation-duration:.45s}
+/* Tarjetas de mundos: texto legible sobre fotos claras */
+.world::after{background:linear-gradient(180deg,rgba(0,0,0,.08) 0%,rgba(0,0,0,.38) 42%,rgba(0,0,0,.86) 100%)}
+.world .kicker,.world h3,.world p{text-shadow:0 1px 12px rgba(0,0,0,.45)}
+/* Banner de temporada: texto de fondo según la campaña */
+.bf-banner::before{content:attr(data-ghost)}
+/* Chat: ícono de enviar visible y ejemplos de Reina */
+.chat form button .ei{color:#fff;width:20px;height:20px}
+.msg .ex{display:block;border-left:3px solid var(--gold);padding:2px 0 2px 10px;margin:8px 0 2px;font-style:italic;color:var(--ink2)}
+.chat-launch .t small{display:block;font:700 10px/1.2 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-l);margin-bottom:2px}
+/* Pie: botones de medios de pago con área táctil suficiente */
+.paylogos a{padding:8px 11px;min-height:34px;display:inline-flex;align-items:center}
+/* Reina en el inicio */
+.reina-sec{background:var(--cream)}
+.reina-head{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;max-width:860px;margin-bottom:32px}
+.reina-av{width:72px;height:72px;border-radius:50%;background:var(--red);display:grid;place-items:center;position:relative;box-shadow:var(--sh)}
+.reina-av::after{content:"";position:absolute;right:2px;bottom:4px;width:14px;height:14px;border-radius:50%;background:#3ddc84;border:3px solid var(--cream)}
+.reina-av .ei{width:34px;height:34px;color:#fff}
+.reina-head h2 em{font-style:normal;color:var(--red)}
+.reina-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.reina-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:10px;font:inherit;color:var(--ink);transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s}
+.reina-card:hover,.reina-card:focus-visible{transform:translateY(-4px);box-shadow:var(--sh);border-color:var(--red)}
+.reina-card .ic{width:42px;height:42px;border-radius:12px;background:#fbeaea;display:grid;place-items:center}
+.reina-card .ic .ei{width:22px;height:22px;color:var(--red)}
+.reina-card small{font:800 11px/1.2 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.reina-card q{font-size:15px;line-height:1.45;color:var(--ink2);flex:1}
+.reina-card .go{font:700 13px Montserrat,sans-serif;color:var(--ink)}
+.reina-card:hover .go{color:var(--red)}
+.reina-note{margin-top:18px;max-width:760px}
+@media (max-width:900px){.reina-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.reina-head{grid-template-columns:1fr;gap:14px}.reina-av{width:58px;height:58px}.reina-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -20px;padding:4px 20px 14px;scrollbar-width:none}.reina-grid::-webkit-scrollbar{display:none}.reina-card{scroll-snap-align:start;padding:18px}.reina-card.rv{opacity:1;transform:none}}
+/* CRM: fichas de los leads que deja Reina */
+.rl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:18px}
+.rl-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.rl-top .serif{font-family:Montserrat,sans-serif;font-weight:800;font-size:20px!important}
+.rl-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0;font-size:13.5px}
+.rl-dl dt{font:800 10px/1.9 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.rl-dl dd{margin:0}
+.rl-next{background:var(--cream);border-left:3px solid var(--red);padding:10px 12px;border-radius:0 10px 10px 0;margin-bottom:10px}
+.rl-next span{display:block;font:800 10px Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:3px}
+.rl-next b{font-size:13.5px}
+.rl-log{max-height:260px;overflow:auto;margin-top:8px;display:grid;gap:6px}
+.rl-log p{margin:0;font-size:12.5px;padding:8px 10px;background:var(--cream);border-radius:10px;margin-right:18px}
+.rl-log p.c{background:var(--ink);color:#fff;margin:0 0 0 18px}
+.rl-log p span{display:block;font:800 9px Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.65;margin-bottom:2px}

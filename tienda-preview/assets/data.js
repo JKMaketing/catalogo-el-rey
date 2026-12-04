@@ -199,5 +199,19 @@ window.REY = (() => {
     delivery: 'Envío GRATIS en Pereira, Dosquebradas, Santa Rosa de Cabal, Manizales, Armenia y Cartago; +$40.000 en 55 municipios del Eje Cafetero y norte del Valle. Solo zonas urbanas; en zona rural entregamos en el casco urbano.'
   };
 
-  return { products, ship, stores, reviews, reviewsUrl, homes, landings, kb, FABRICS };
+  // Campaña de temporada: se cambia aquí y se actualizan menú, banner, contador, tienda y metadatos.
+  // end = fecha real del evento (no de la promoción). Al pasar, el contador se oculta solo.
+  const campaign = {
+    nav: 'Navidad', tab: '🎁 Navidad', kicker: 'Temporada de Navidad', ghost: 'NAVIDAD',
+    shopT: 'Navidad en El Rey', shopK: 'Temporada de Navidad',
+    shopP: 'Selección de Navidad: precios especiales, base cama gratis y combos. Hasta agotar unidades.',
+    h2: 'Que diciembre los encuentre durmiendo como reyes.',
+    p: 'Para estrenar casa antes de que lleguen las visitas o para regalarles descanso a los papás. Base cama gratis con el Gran Duque doble, envío gratis en 6 ciudades y cuotas con Addi o Sistecrédito.',
+    tag: 'Hasta agotar unidades · entregas antes del 24 por confirmar',
+    label: 'Faltan para Nochebuena', end: '2026-12-24T00:00:00-05:00', after: 'Promociones vigentes hasta agotar unidades.',
+    cta: 'Ver la selección de Navidad →', items: ['colchon-gran-duque', 'cama-gran-duque-lujo', 'sala-venecia'],
+    seo: { t: 'Navidad en El Rey · Promociones de temporada', d: 'Selección de Navidad: Gran Duque con base cama gratis, Cama Gran Duque de Lujo, Sala Venecia y más. Envío gratis en 6 ciudades.' }
+  };
+
+  return { products, ship, stores, reviews, reviewsUrl, homes, landings, kb, FABRICS, campaign };
 })();

@@ -152,7 +152,7 @@ V.home = () => {
   '<section class="section"><div class="wrap"><span class="kicker rv">Dos marcas, un mismo hogar</span><h2 class="rv">¿Qué quieres renovar hoy?</h2><div class="worlds">' +
   '<a class="world rv" href="' + url('colchones/') + '" data-link><img src="' + img('h-gd') + '" alt="" loading="lazy"><div class="in"><span class="kicker">Colchones El Rey</span><h3>Tu descanso, a tu medida.</h3><p>Colchones, camas y almohadas de fábrica. Levántate sin dolor de espalda y con energía de rey.</p><div class="pills"><span>Gran Duque</span><span>Camas de lujo</span><span>Almohadas</span></div></div></a>' +
   '<a class="world rv d1" href="' + url('muebles/') + '" data-link><img src="' + img('h-venecia') + '" alt="" loading="lazy"><div class="in"><span class="kicker">Muebles El Rey</span><h3>Una sala que dice “quédate”.</h3><p>Salas, esquineras y comedores. Elige la tela y mira el color en la foto antes de comprar.</p><div class="pills"><span>Salas</span><span>Comedores</span><span>Complementos</span></div></div></a></div></div></section>' +
-  quiz() +
+  reina() + quiz() +
   '<section class="section" style="padding-top:20px"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap"><div><span class="kicker rv">Los favoritos del Eje Cafetero</span><h2 class="rv">Lo que más se llevan.</h2></div><a class="link" href="' + url('tienda/') + '" data-link>Ver toda la tienda →</a></div><div class="grid">' + best.map(card).join('') + '</div></div></section>' +
   homeBand(R.homes[0], true) +
   '<section class="section"><div class="wrap"><span class="kicker rv">Compra por espacio</span><h2 class="rv">Cada rincón, resuelto.</h2><div class="rooms">' +
@@ -166,14 +166,29 @@ function novedades() {
 function proyectosTeaser() {
   return '<section class="section"><div class="wrap"><a class="proj-teaser rv" href="' + url('proyectos/') + '" data-link><div><span class="kicker">Proyectos a la medida</span><h2>¿Amoblas un hotel, un negocio o tu casa completa?</h2><p>Colchones, camas, salas y comedores por volumen, con asesoría y cotización por escrito.</p><span class="btn">Cotizar mi proyecto →</span></div><div class="proj-icons"><span>🏢</span><span>🏨</span><span>🏠</span></div></a></div></section>';
 }
+const RS = [
+  ['home', 'Nos mudamos en diciembre', 'Nos entregan el apartamento el 15 y todavía no tenemos ni dónde dormir.', 'sc:mudanza'],
+  ['users', 'Recién casados', 'Uno se mueve toda la noche y el otro se despierta con cualquier cosa.', 'sc:pareja'],
+  ['heart', 'Dolor de espalda', 'Me levanto más cansado de lo que me acuesto. Ya no sé si es el colchón.', 'sc:espalda'],
+  ['gift', 'Regalo para los papás', 'Quiero darles a mis papás el colchón que se merecen después de tantos años.', 'sc:papas'],
+  ['family', 'Llegan las visitas', 'Vienen los suegros en Navidad y la sala ya no da más.', 'sc:visitas'],
+  ['paw', 'Niños y mascotas', 'Tengo dos niños y un perro. Necesito una sala que aguante y se limpie fácil.', 'sc:mascotas'],
+  ['wallet', 'Presupuesto justo', 'Quiero algo bueno, pero no me lo puedo gastar todo de una vez.', 'sc:cuotas'],
+  ['bed', 'El colchón ya se hundió', 'Mi colchón tiene como diez años y ya tiene la forma de mi cuerpo.', 'sc:hundido']
+];
+function reina() {
+  return '<section class="section reina-sec" id="reina"><div class="wrap"><div class="reina-head rv"><span class="reina-av">' + icon('crown') + '</span><div><span class="kicker">Reina · tu asesora virtual</span><h2>Cuéntale lo que te pasa. <em>Ella te entiende.</em></h2><p>Pregunta antes de recomendar, recuerda tu nombre y lo que le cuentas, te da precios reales y, cuando quieras, te pasa con una persona del almacén. Elige la situación que más se parece a la tuya:</p></div></div>' +
+    '<div class="reina-grid">' + RS.map((c, i) => '<button class="reina-card rv d' + (i % 4) + '" data-chat="' + c[3] + '"><span class="ic">' + icon(c[0]) + '</span><small>' + c[1] + '</small><q>' + esc(c[2]) + '</q><span class="go">Hablar con Reina →</span></button>').join('') + '</div>' +
+    '<p class="small muted reina-note">Reina siempre aclara que es una asistente virtual y no inventa precios, tiempos de entrega ni existencias: lo que no sabe, lo confirma con el almacén.</p></div></section>';
+}
 function bfBanner() {
-  const items = ['colchon-gran-duque', 'sala-venecia', 'cama-gran-duque-lujo'].map(byId);
-  return '<section class="section" style="padding-bottom:0"><div class="wrap"><div class="bf-banner rv"><div><span class="kicker">Temporada Black Friday</span><h2>Lo que tu casa pedía, al precio que estabas esperando.</h2><p>Selección especial El Rey mientras duren las unidades. Base cama gratis, precios especiales y envío gratis en 6 ciudades.</p><a class="bf-tag" href="' + url('promos/') + '" data-link>Hasta agotar unidades</a><div class="bf-strip">' +
-    items.map(p => '<a href="' + url('producto/' + p.id + '/') + '" data-link><img src="' + img(p.imgs[0], 400) + '" alt=""><span>' + esc(p.name) + '<b>' + money(p.price) + '</b></span></a>').join('') + '</div></div>' +
-    '<div><p class="small" style="color:#bdb3a4;margin:0 0 8px">Termina en</p><div class="countdown" id="countdown"><div><b>00</b><small>días</small></div><div><b>00</b><small>horas</small></div><div><b>00</b><small>min</small></div><div><b>00</b><small>seg</small></div></div><a class="btn gold shine" style="margin-top:22px" href="' + url('promos/') + '" data-link>Ver todas las promos →</a></div></div></div></section>';
+  const C = R.campaign, items = C.items.map(byId).filter(Boolean), live = new Date(C.end).getTime() > Date.now();
+  return '<section class="section" style="padding-bottom:0"><div class="wrap"><div class="bf-banner rv" data-ghost="' + esc(C.ghost) + '"><div><span class="kicker">' + esc(C.kicker) + '</span><h2>' + esc(C.h2) + '</h2><p>' + esc(C.p) + '</p><a class="bf-tag" href="' + url('promos/') + '" data-link>' + esc(C.tag) + '</a><div class="bf-strip">' +
+    items.map(p => '<a href="' + url('producto/' + p.id + '/') + '" data-link><img src="' + img(p.imgs[0], 400) + '" alt="" width="400" height="400" loading="lazy"><span>' + esc(p.name) + '<b>' + money(p.price) + '</b></span></a>').join('') + '</div></div>' +
+    '<div>' + (live ? '<p class="small" style="color:#bdb3a4;margin:0 0 8px">' + esc(C.label) + '</p><div class="countdown" id="countdown"><div><b>00</b><small>días</small></div><div><b>00</b><small>horas</small></div><div><b>00</b><small>min</small></div><div><b>00</b><small>seg</small></div></div>' : '<p style="color:#d8d0c3;margin:0">' + esc(C.after) + '</p>') + '<a class="btn gold shine" style="margin-top:22px" href="' + url('promos/') + '" data-link>' + esc(C.cta) + '</a></div></div></div></section>';
 }
 function quiz() {
-  return '<section class="section"><div class="wrap"><div class="quiz rv"><div><span class="kicker">Asesoría en 30 segundos</span><h2>¿No sabes cuál elegir? Te guiamos.</h2><p>Tres preguntas y te mostramos la opción que mejor encaja con tu espacio, tu forma de dormir y tu presupuesto.</p><p class="small muted">También puedes hablar con nuestra guía 👑 abajo a la derecha.</p></div><div class="quiz-q" id="quiz"></div></div></div></section>';
+  return '<section class="section"><div class="wrap"><div class="quiz rv"><div><span class="kicker">Asesoría en 30 segundos</span><h2>¿No sabes cuál elegir? Te guiamos.</h2><p>Tres preguntas y te mostramos la opción que mejor encaja con tu espacio, tu forma de dormir y tu presupuesto.</p><p class="small muted">¿Prefieres conversar? Reina, nuestra asesora virtual, te atiende abajo a la derecha.</p></div><div class="quiz-q" id="quiz"></div></div></div></section>';
 }
 const QZ = [
   { q: '¿Qué quieres renovar?', k: 'what', o: [['🛏️', 'Mi descanso', 'sleep'], ['🛋️', 'Mi sala', 'sala'], ['🍽️', 'Mi comedor', 'comedor'], ['🏠', 'Todo: estreno casa', 'all']] },
@@ -232,7 +247,7 @@ const SHOP = {
   'muebles': { t: 'Muebles El Rey', k: 'Salas y comedores', pre: { brand: ['muebles'] } },
   'muebles/salas': { t: 'Salas', k: 'Muebles El Rey', pre: { brand: ['muebles'], cat: ['salas'] } },
   'muebles/comedores': { t: 'Comedores', k: 'Muebles El Rey', pre: { brand: ['muebles'], cat: ['comedores'] } },
-  'promos': { t: 'Black Friday El Rey', k: 'Promociones', pre: { promo: true } },
+  'promos': { t: R.campaign.shopT, k: R.campaign.shopK, pre: { promo: true } },
   'novedades': { t: 'Novedades', k: 'Recién llegados al almacén', pre: { nuevo: true } }
 };
 const CATS = { colchones: 'Colchones', camas: 'Camas', almohadas: 'Almohadas', salas: 'Salas', comedores: 'Comedores', complementos: 'Complementos' };
@@ -241,8 +256,8 @@ const SIZES = ['Sencillo', 'Semidoble', 'Doble', 'Queen', 'King'];
 let F = {};
 V.shop = key => {
   const cfg = SHOP[key]; F = { brand: [], cat: [], room: [], size: [], color: [], max: 4000000, q: '', sort: 'rel', ...JSON.parse(JSON.stringify(cfg.pre)) };
-  const tabs = [['tienda', 'Todo'], ['colchones', 'Colchones El Rey'], ['muebles', 'Muebles El Rey'], ['muebles/salas', 'Salas'], ['muebles/comedores', 'Comedores'], ['novedades', '✨ Novedades'], ['promos', '🔥 Black Friday']];
-  return '<section class="shop-head"><div class="wrap"><div class="crumbs"><a href="' + url('') + '" data-link>Inicio</a> / ' + cfg.t + '</div><span class="kicker">' + cfg.k + '</span><h1 style="font-size:clamp(34px,5vw,60px);margin-bottom:6px">' + cfg.t + '</h1>' + (key === 'promos' ? '<p>Selección Black Friday: precios especiales, base cama gratis y combos. Hasta agotar unidades.</p>' : '<p>Filtra por medida, color, espacio y precio. Envío gratis en 6 ciudades del Eje Cafetero.</p>') + '<div class="tabs">' + tabs.map(t => '<a href="' + url(t[0] + '/') + '" data-link class="' + (t[0] === key ? 'on' : '') + '">' + t[1] + '</a>').join('') + '</div></div></section>' +
+  const tabs = [['tienda', 'Todo'], ['colchones', 'Colchones El Rey'], ['muebles', 'Muebles El Rey'], ['muebles/salas', 'Salas'], ['muebles/comedores', 'Comedores'], ['novedades', '✨ Novedades'], ['promos', R.campaign.tab]];
+  return '<section class="shop-head"><div class="wrap"><div class="crumbs"><a href="' + url('') + '" data-link>Inicio</a> / ' + cfg.t + '</div><span class="kicker">' + cfg.k + '</span><h1 style="font-size:clamp(34px,5vw,60px);margin-bottom:6px">' + cfg.t + '</h1>' + (key === 'promos' ? '<p>' + esc(R.campaign.shopP) + '</p>' : '<p>Filtra por medida, color, espacio y precio. Envío gratis en 6 ciudades del Eje Cafetero.</p>') + '<div class="tabs">' + tabs.map(t => '<a href="' + url(t[0] + '/') + '" data-link class="' + (t[0] === key ? 'on' : '') + '">' + t[1] + '</a>').join('') + '</div></div></section>' +
     (key === 'promos' ? '<div style="margin-top:-10px">' + bfBanner() + '</div>' : '') +
     '<div class="wrap shop"><aside class="filters" id="filters">' + filtersHTML() + '</aside><div><div class="toolbar"><button class="btn sm dark filter-toggle" id="ftog">Filtros</button><input class="search-in" id="q" placeholder="Busca: Gran Duque, sala gris, comedor…" aria-label="Buscar"><select id="sort" aria-label="Ordenar"><option value="rel">Recomendados</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option><option value="new">Más vendidos</option></select></div><div class="active-chips" id="chips"></div><p class="count small" id="count"></p><div class="grid" id="results"></div></div></div>';
 };
@@ -676,8 +691,8 @@ addEventListener('scroll', () => { if (ticking) return; ticking = true; requestA
   ticking = false }) }, { passive: true });
 let cdT;
 function countdown() {
-  const end = new Date('2026-11-30T23:59:59-05:00').getTime(); clearInterval(cdT);
-  const f = () => { const el = $('#countdown'); if (!el) return clearInterval(cdT); let s = Math.max(0, (end - Date.now()) / 1000 | 0); const v = [s / 86400 | 0, (s % 86400) / 3600 | 0, (s % 3600) / 60 | 0, s % 60]; $$('b', el).forEach((b, i) => b.textContent = String(v[i]).padStart(2, '0')) };
+  const end = new Date(R.campaign.end).getTime(); clearInterval(cdT);
+  const f = () => { const el = $('#countdown'); if (!el) return clearInterval(cdT); let s = Math.max(0, (end - Date.now()) / 1000 | 0); if (!s) { clearInterval(cdT); el.outerHTML = '<p style="color:#d8d0c3">' + esc(R.campaign.after) + '</p>'; return } const v = [s / 86400 | 0, (s % 86400) / 3600 | 0, (s % 3600) / 60 | 0, s % 60]; $$('b', el).forEach((b, i) => b.textContent = String(v[i]).padStart(2, '0')) };
   f(); cdT = setInterval(f, 1000);
 }
 

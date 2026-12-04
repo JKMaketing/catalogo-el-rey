@@ -7,7 +7,7 @@
 (() => {
 'use strict';
 let H, el, open = false;
-const ctx = { last: null, options: [], need: null, size: null, budget: null, city: null, name: null, who: null, dims: null, objections: 0, turns: 0 };
+const ctx = { last: null, options: [], need: null, size: null, budget: null, city: null, name: null, who: null, dims: null, objections: 0, turns: 0, askName: false, await: null, phone: null, scen: null, mood: null, obj: [], seen: [], log: [], intent: null, id: 'L' + Date.now().toString(36).slice(-6).toUpperCase() };
 const norm = s => ' ' + String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/(?<!\d)[.,]|[.,](?!\d)/g, ' ').replace(/[¿?¡!;:()"“”]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
 const has = (q, re) => re.test(q);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -17,7 +17,7 @@ const vary = arr => arr[ctx.turns % arr.length];
 function mount() {
   if (el) return;
   el = document.createElement('div'); el.className = 'chat'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Asistente El Rey');
-  el.innerHTML = '<div class="chat-top"><span class="av">👑</span><div><b>Reina · Guía El Rey</b><small>Asistente automático · responde al instante</small></div><button class="x" aria-label="Cerrar asistente">×</button></div><div class="msgs" id="msgs" aria-live="polite"></div><div class="chips" id="chips"></div><form id="chatF"><label class="sr" for="chatIn">Escribe tu pregunta</label><input id="chatIn" autocomplete="off" maxlength="300" placeholder="Escribe tu duda…"><button aria-label="Enviar">➤</button></form>';
+  el.innerHTML = '<div class="chat-top"><span class="av">👑</span><div><b>Reina</b><small>Asesora virtual de El Rey · te paso con una persona cuando quieras</small></div><button class="x" aria-label="Cerrar asistente">×</button></div><div class="msgs" id="msgs" aria-live="polite"></div><div class="chips" id="chips"></div><form id="chatF"><label class="sr" for="chatIn">Escribe tu pregunta</label><input id="chatIn" autocomplete="off" maxlength="300" placeholder="Escribe tu duda…"><button aria-label="Enviar">➤</button></form>';
   document.body.append(el);
   el.querySelector('.x').onclick = close;
   el.querySelector('#chatF').onsubmit = e => { e.preventDefault(); const i = el.querySelector('#chatIn'), v = i.value.trim(); if (!v) return; i.value = ''; user(v) };
@@ -28,7 +28,7 @@ function mount() {
     const g = e.target.closest('[data-bgo]'); if (g) { e.preventDefault(); H.go(g.getAttribute('href')); if (innerWidth < 600) close() }
   });
 }
-function add(html, me) { const m = document.createElement('div'); m.className = 'msg' + (me ? ' me' : ''); m.innerHTML = html; el.querySelector('#msgs').append(m); scroll(); return m }
+function add(html, me) { const tx = String(html).replace(/<[^>]+>/g, ' ').replace(/s+/g, ' ').trim(); if (tx && !/^…?$/.test(tx)) { ctx.log.push([me ? 'c' : 'r', tx.slice(0, 220)]); if (ctx.log.length > 30) ctx.log.shift() } const m = document.createElement('div'); m.className = 'msg' + (me ? ' me' : ''); m.innerHTML = html; el.querySelector('#msgs').append(m); scroll(); return m }
 function scroll() { const b = el.querySelector('#msgs'); b.scrollTop = b.scrollHeight }
 function chips(list) { el.querySelector('#chips').innerHTML = (list || []).map(c => '<button data-c="' + H.esc(c) + '">' + H.esc(c) + '</button>').join('') }
 function pcard(p, si) {
@@ -46,10 +46,16 @@ async function bot(parts, ch) {
     else if (k === 'h') { const w = document.createElement('div'); w.innerHTML = v; el.querySelector('#msgs').append(w.firstChild) }
     scroll(); await sleep(240);
   }
+  shown.forEach(x => { if (!ctx.seen.includes(x.id)) ctx.seen.push(x.id) });
   if (shown.length === 1) { ctx.last = shown[0]; ctx.options = [] } else if (shown.length > 1) { ctx.options = shown.map(p => p.id); ctx.last = null }
   chips(ch);
 }
-function user(t) { add(H.esc(t), true); chips([]); H.track('ChatMessage', { name: t.slice(0, 40) }); ctx.turns++; reply(t) }
+function user(t) {
+  const sc = /^sc:/.test(t) && SC[t.slice(3)];
+  add(H.esc(sc ? sc.say : t), true); chips([]); H.track('ChatMessage', { name: (sc ? 'Escenario ' + t.slice(3) : t).slice(0, 40) }); ctx.turns++;
+  if (sc) { ctx.scen = t.slice(3); saveLead(); return bot(sc.run(), sc.ch).then(saveLead) }
+  Promise.resolve(reply(t)).then(saveLead);
+}
 
 /* ───── Conocimiento ───── */
 const P = () => H.R.products, byId = id => H.byId(id);
@@ -140,7 +146,7 @@ function scFit(p, si, dims) {
   return '📏 Imagínate tu cuarto de ' + roomTxt + ' m con la ' + p.sizes[si].l.split(' ')[0].toLowerCase() + ' (' + w + ' × ' + l + '): te quedan unos <b>' + side + ' cm a cada lado</b> y ' + (foot / 100).toFixed(1).replace('.', ',') + ' m a los pies. ' + (side < 60 ? 'Caben mesas de noche pequeñas; queda justo pero cómodo.' : 'Caben las mesas de noche y circulas tranquilo.');
 }
 function scCouple() { return '🛏️ Si duermen dos: en la <b>doble (140)</b> cada uno tiene 70 cm, en la <b>queen (160)</b> 80 cm y en la <b>king (200)</b> 1 metro. Si alguno se mueve mucho o mide más de 1,80 m, la queen se agradece.' }
-function scPay(v, noTail) { return '💳 Haciendo cuentas: ' + H.money(v) + ' a <b>12 cuotas</b> con tarjeta quedaría alrededor de <b>' + cuota(v, 12) + ' al mes</b> (y a 6 cuotas, ~' + cuota(v, 6) + '); el valor exacto lo pone tu banco.' + (noTail ? '' : ' Si no tienes tarjeta, con <b>Addi o Sistecrédito</b> te aprueban en minutos.') }
+function scPay(v, noTail) { return '💳 Haciendo cuentas: ' + H.money(v) + ' a <b>12 cuotas</b> con tarjeta quedaría alrededor de <b>' + cuota(v, 12) + ' al mes</b> (y a 6 cuotas, ~' + cuota(v, 6) + '); el valor exacto lo pone tu banco.' + (noTail ? '' : ' Si no tienes tarjeta, con <b>Addi o Sistecrédito</b> solicitas el crédito en línea.') }
 function scShip(v, c) { if (!c) return ''; return free(c) ? '🚚 Y como estás en <b>' + c + '</b>, el envío es <b>GRATIS</b>: pagas ' + H.money(v) + ' y listo.' : '🚚 Con envío a <b>' + c + '</b> (+' + H.money(H.R.ship.fee) + ', zona urbana) te queda en <b>' + H.money(v + H.R.ship.fee) + '</b>.' }
 function scNight(p) { return p.id === 'colchon-gran-duque' || p.id === 'cama-gran-duque-lujo' ? '✨ Míralo así: con 5 años de garantía en el colchón, ' + H.money(p.price) + ' sale a menos de <b>' + H.money(Math.ceil(p.price / (5 * 365) / 10) * 10) + ' por noche</b>. Menos que un tinto, para dormir como un rey.' : '' }
 function scCombo(p) { const c = (p.combo || []).map(byId).find(Boolean); if (!c) return ''; return '🎁 Si lo combinas con <b>' + c.name + '</b>, el combo queda en <b>' + H.money(p.price + c.price * 0.95) + '</b> y te ahorras ' + H.money(c.price * 0.05) + ' (5% en el complemento).' }
@@ -181,7 +187,7 @@ function pickSize(p, B) {
 }
 function fitPool(pool, B, defIds) {
   let fit = pool.map(p => [p, pickSize(p, B)]).filter(([, i]) => i >= 0);
-  if (B) fit.sort((a, b) => b[0].sizes[b[1]].p - a[0].sizes[a[1]].p);
+  if (B) fit.sort((a, b) => (ctx.sortAsc ? -1 : 1) * (b[0].sizes[b[1]].p - a[0].sizes[a[1]].p));
   else if (defIds) fit.sort((a, b) => (defIds.indexOf(a[0].id) + 1 || 99) - (defIds.indexOf(b[0].id) + 1 || 99));
   return fit;
 }
@@ -209,7 +215,7 @@ function recommend() {
   }
   if (need === 'sala') {
     const pool = P().filter(p => p.cat === 'salas');
-    let fit = B ? pool.filter(p => p.price <= B).sort((a, b) => b.price - a.price) : (ctx.who === 'visitas' ? ['sala-boston', 'sala-nube'] : ['sala-venecia', 'sala-imperial']).map(byId), honest = false;
+    let fit = B ? pool.filter(p => p.price <= B).sort((a, b) => (ctx.sortAsc ? -1 : 1) * (b.price - a.price)) : (ctx.who === 'visitas' ? ['sala-boston', 'sala-nube'] : ['sala-venecia', 'sala-imperial']).map(byId), honest = false;
     if (!fit.length) { fit = pool.slice().sort((a, b) => a.price - b.price); honest = true }
     return [[['t', honest ? 'Te soy sincera: dentro de ' + H.money(B) + ' no tengo una sala, pero lo más cercano es esto y a cuotas se siente mucho menos:' : ctx.who === 'visitas' ? 'Si recibes visitas seguido, una esquinera o una sala amplia da puestos para todos:' : B ? 'Salas que entran en ' + H.money(B) + ':' : 'Estas son las salas que más se llevan:'], ...fit.slice(0, 2).map(p => ['p', p]), ['t', honest ? scPay(fit[0].price) : 'En Venecia, Boston y Roma tocas el color en la ficha y ves la foto real con esa tela 🎨']], ['Apartamento pequeño', 'Ver colores', 'Cuotas', 'Envío']];
   }
@@ -217,31 +223,145 @@ function recommend() {
   return [[['t', 'Cuéntame qué quieres renovar y te guío: ¿descanso, sala o comedor?']], ['Quiero un colchón', 'Busco sala', 'Comedor', 'Proyecto para negocio']];
 }
 
+/* ───── Lado humano: nombre, ánimo y reconocimiento ───── */
+const N = () => ctx.name ? ', ' + ctx.name : '';
+const ex = t => '<span class="ex">' + t + '</span>';
+const cap = w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+const askNameLine = () => { if (ctx.name || ctx.askName === 'no') return ''; ctx.askName = true; return 'Por cierto, ¿cómo te llamas? Me gusta saber con quién hablo 😊' };
+const STOP = /^(si|no|ok|okay|gracias|hola|listo|dale|bueno|claro|vale|cuotas|envio|garantia|medidas|colores|pagar|nada|ninguno|ninguna|tal vez|quizas|depende|todo|ambos|familia|pareja|solo|sola|doble|queen|king|sencillo|semidoble|sala|comedor|colchon|cama|promos|resumen|perfecto|genial|super|chevere|seguir aqui|cuanto|precio|ayuda|asesor|ninguna)$/;
+function nameOf(raw, q) {
+  const m = raw.match(/(?:me llamo|mi nombre es)\s+([A-Za-zÁÉÍÓÚÑáéíóúñ]{3,})/i) || raw.match(/(?:^|\s)(?:soy|habla|te habla|le habla)\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})/);
+  if (m && !cityOf(' ' + norm(m[1]).trim() + ' ')) return cap(m[1]);
+  if (ctx.askName !== true) return null;
+  const t = raw.trim(); if (!/^[A-Za-zÁÉÍÓÚÑáéíóúñ]{3,}( [A-Za-zÁÉÍÓÚÑáéíóúñ]{3,})?[.!]?$/.test(t)) return null;
+  const w = norm(t).trim(); if (STOP.test(w) || productOf(q) || catOf(q) || sizeOf(q) || whoOf(q) || cityOf(q) || /^(hola|buenas|gracias|chao|quiero|busco|tengo|necesito|para|cual|como|donde|cuando|mejor|prefiero|renovar|somos|mide)/.test(w) || /\b(ver|pagar|armar|hablar|enviar|enviarme|apartamento|pequeno|colores|cuidados|carrito|promos|novedades|asesor|cotizacion|tarjeta|todo|toda|casa|regalo|sala|cama|precio|entrega|pago|medida|llegar|probar|navidad|visitas|ninos|cuotas|envio)\b/.test(w)) return null;
+  return t.replace(/[.!]$/, '').split(' ').map(cap).join(' ');
+}
+function moodOf(q) {
+  if (has(q, /no entiendo|no me sirve|no me ayuda|no me respond|pesim|mal servicio|molest|aburrid|ya te dije|ya lo dije|ya pregunte|no sirves|inutil|que fastidio/)) return 'frustrado';
+  if (has(q, /urgente|\burge\b|lo necesito (ya|hoy|para manana)|para hoy|para manana|antes del 24|antes de navidad|rapido|cuanto antes|lo antes posible|me entregan pronto/)) return 'urgente';
+  if (has(q, /no se cual|no se que (elegir|escoger|comprar)|indecis|ayudame a (decidir|elegir)|estoy perdid|me enredo|me enreda|muchas opciones|que me recomiendas|cual me recomiendas/)) return 'indeciso';
+  return null;
+}
+const OBJ = [['precio', /caro|costoso|no me alcanza|esta duro|mucha plata|rebaj|descuento|mas barato/], ['lo va a pensar', /lo pienso|lo voy a pensar|pensarlo|consultarlo|hablarlo con|lo hablo/], ['confianza', /confia|estafa|es seguro|fraude|no confio|miedo/], ['competencia', /otro lado|otra tienda|mas barato en|homecenter|falabella|alkosto|mercado libre/], ['tiempo de entrega', /cuando me llega|cuanto (se )?demora|cuanto tarda|tiempo de entrega/], ['durabilidad', /se hunde|cuanto dura|calidad/], ['firmeza', /muy duro|muy blando|firmeza/]];
+function nextQ() {
+  if (!ctx.need) return ['¿Qué quieres mejorar primero: tu descanso, la sala o el comedor?', ['Mi descanso', 'La sala', 'El comedor']];
+  if (ctx.need === 'sleep' && !ctx.who) return ['¿Duermes solo, en pareja o con niños o mascotas?', ['Duermo solo', 'En pareja', 'Familia con niños']];
+  if (ctx.need === 'sala' && !ctx.who) return ['¿Cuántas personas usan la sala normalmente? ¿Recibes visitas seguido?', ['Somos 2', 'Somos 4', 'Recibo visitas']];
+  if (!ctx.budget) return ['¿Qué presupuesto te gustaría cuidar? Sin pena: así no te muestro cosas que no van contigo.', ['Hasta 1 millón', 'Hasta 2 millones', 'Hasta 3 millones']];
+  if (!ctx.city) return ['¿En qué municipio estás? Así te digo de una si el envío es gratis.', ['Pereira', 'Dosquebradas', 'Cartago', 'Armenia']];
+  return null;
+}
+function summary() {
+  const r = [];
+  if (ctx.name) r.push(['Nombre', ctx.name]);
+  if (ctx.need) r.push(['Busca', NEED_TXT[ctx.need]]);
+  if (ctx.who) r.push(['Para', WHO_TXT[ctx.who]]);
+  if (ctx.size) r.push(['Medida', ctx.size]);
+  if (ctx.budget && ctx.budget < 9e9) r.push(['Presupuesto', 'hasta ' + H.money(ctx.budget)]);
+  if (ctx.city) r.push(['Municipio', ctx.city + (free(ctx.city) ? ' · envío gratis' : ' · envío ' + H.money(H.R.ship.fee))]);
+  const it = ctx.seen.slice(-3).map(id => (byId(id) || {}).name).filter(Boolean); if (it.length) r.push(['Te gustó', it.join(', ')]);
+  if (H.cart().length) r.push(['Carrito', H.cart().length + ' producto(s)']);
+  if (ctx.obj.length) r.push(['Dudas', ctx.obj.join(', ')]);
+  if (!r.length) r.push(['Aún', 'no me has contado mucho']);
+  return '<div class="pcard" style="display:block;padding:12px 14px"><b>Tu resumen' + (ctx.name ? ', ' + H.esc(ctx.name) : '') + '</b>' + r.map(x => '<div class="small" style="margin-top:4px"><span class="muted">' + x[0] + ':</span> ' + H.esc(x[1]) + '</div>').join('') + '</div>';
+}
+function saveLead() {
+  if (!H || ctx.turns < 1) return;
+  const L = H.store.get('rey.leads', []), utm = H.store.get('rey.utm', {}), cart = H.cart(), nq = nextQ();
+  let sc = 10 + (ctx.need ? 10 : 0) + (ctx.who || ctx.size ? 10 : 0) + (ctx.budget ? 10 : 0) + (ctx.city ? 10 : 0) + (ctx.seen.length ? 10 : 0) + (cart.length ? 15 : 0) + (ctx.phone ? 20 : 0) + (ctx.intent === 'pagar' ? 15 : 0) - (ctx.mood === 'frustrado' ? 10 : 0);
+  sc = Math.max(5, Math.min(100, sc));
+  const stage = ctx.intent === 'pagar' ? 'Listo para pagar' : ctx.phone ? 'Cotizado' : ctx.obj.includes('lo va a pensar') ? 'Seguimiento' : ctx.turns > 1 ? 'Conversando' : 'Nuevo';
+  const next = ctx.mood === 'frustrado' || ctx.intent === 'asesor' ? 'Asesor humano toma la conversación ya (SLA 5 min)' : ctx.mood === 'urgente' ? 'Asesor confirma hoy disponibilidad y fecha de entrega' : ctx.intent === 'pagar' ? 'Si no paga en 30 min: plantilla de carrito con el producto exacto' : ctx.obj.includes('lo va a pensar') ? 'Resumen + video del producto en 2 h (dentro de la ventana de 24 h)' : ctx.obj.includes('precio') ? 'Ofrecer cuotas (Addi/Sistecrédito) y combo con 5% en complementos' : ctx.phone ? 'Enviar cotización por WhatsApp y asignar asesor de la sede más cercana' : !ctx.name ? 'Reina sigue: pedir nombre y entender la necesidad' : nq ? 'Reina sigue: ' + nq[0].split('?')[0].replace('¿', '') : 'Proponer cierre: link de pago o cotización';
+  const lead = { id: ctx.id, name: ctx.name || 'Visitante web', phone: ctx.phone, source: Object.keys(utm).length ? Object.entries(utm).map(([k, v]) => k + '=' + v).join(' · ') : 'Web · chat con Reina', scen: ctx.scen, need: ctx.need ? NEED_TXT[ctx.need] : null, who: ctx.who ? WHO_TXT[ctx.who] : null, size: ctx.size, budget: ctx.budget && ctx.budget < 9e9 ? ctx.budget : null, city: ctx.city, interests: ctx.seen.slice(-4).map(id => (byId(id) || {}).name).filter(Boolean), obj: ctx.obj.slice(), mood: ctx.mood, cart: cart.length, stage, score: sc, next, log: ctx.log.slice(-14), at: Date.now() };
+  const i = L.findIndex(x => x.id === ctx.id); if (i < 0) L.unshift(lead); else L[i] = lead;
+  H.store.set('rey.leads', L.slice(0, 20));
+}
+
+/* ───── Banco de situaciones: empatía + ejemplo hipotético + una sola pregunta ───── */
+const GD = () => byId('colchon-gran-duque');
+const SC = {
+  hola: { say: 'Hola Reina 👋', ch: ['Quiero dormir mejor', 'Me mudo', 'Renovar la sala', 'Es un regalo'], run: () => [['t', '¡Hola! Qué gusto tenerte por aquí. Soy Reina, la asesora virtual de El Rey 👑 Virtual, sí, pero con añoooos de colchones en la memoria.'], ['t', 'Antes de mostrarte nada me gusta escuchar: ¿qué está pasando en tu casa? ¿Algo que no te deja descansar, una sala que pide cambio o un estreno?'], ['t', askNameLine()]] },
+  mudanza: { say: 'Nos entregan el apartamento el 15 y todavía no tenemos ni dónde dormir.', ch: ['Dónde dormir', 'La sala', 'Todo el apartamento', 'Me entregan pronto'], run: () => { ctx.need = null; return [['t', '¡Qué emoción, casa nueva! 🏡 Y qué estrés también' + N() + ': entre cajas, trasteo y papeles, lo último que uno quiere es pasar la primera noche en el piso.'], ['t', 'Te pongo un ejemplo (imaginario, pero pasa mucho):' + ex('Una pareja recibe las llaves a mitad de diciembre. Primero resuelve dónde dormir: un Gran Duque doble, que trae la base cama gratis. Ya instalados, eligen con calma la sala para recibir a la familia en Navidad. Todo con una sola entrega coordinada y a cuotas.')], ['p', GD(), sizeIdx(GD(), 'Doble')], ['t', '¿Qué es lo más urgente para ti: dónde dormir, la sala o el comedor? Si ya tienes la fecha de entrega del apartamento, cuéntamela y la tengo en cuenta.'], ['t', askNameLine()]] } },
+  pareja: { say: 'Uno se mueve toda la noche y el otro se despierta con cualquier cosa.', ch: ['Mide 3 x 3 m', 'Mide 3 x 4 m', 'Mejor la doble', 'Cuotas'], run: () => { ctx.need = 'sleep'; ctx.who = 'pareja'; return [['t', 'Ay, eso de que uno se mueva y el otro se despierte es más común de lo que crees' + N() + ', y desgasta: al otro día los dos amanecen de mal genio 😅'], ['t', 'Te pongo un ejemplo con números:' + ex('En una cama doble (140 cm) cada uno tiene 70 cm: menos que una cama sencilla. En una queen (160) ganan 10 cm cada uno, y en una king (200) tienen un metro por persona. Muchas veces el problema no es la pareja: es el espacio.')], ['t', 'El que más eligen las parejas es el Gran Duque. Lo ideal es que vengan a probarlo juntos, acostados como duermen en casa: ahí se nota la diferencia.'], ['p', GD(), sizeIdx(GD(), 'Queen')], ['t', '¿Cuánto mide su habitación? Con eso les digo si les cabe la queen sin quedar apretados.'], ['t', askNameLine()]] } },
+  espalda: { say: 'Me levanto más cansado de lo que me acuesto. Ya no sé si es el colchón.', ch: ['Más de 8 años', 'Duermo solo', 'En pareja', '¿Lo puedo probar?'], run: () => { ctx.need = 'sleep'; return [['t', 'Levantarse más cansado de lo que uno se acostó es muy frustrante' + N() + '. Te entiendo de verdad.'], ['t', 'Primero lo honesto: no soy médica. Si el dolor es fuerte o frecuente, vale la pena consultarlo con un profesional de salud.'], ['t', 'Te pongo un ejemplo (imaginario, pero muy común):' + ex('Alguien dice "yo duermo bien", pero su colchón tiene nueve años y ya cedió en el centro. Se acuesta en uno firme, se queda callado un minuto y dice: "con razón". El cuerpo se acostumbra a dormir mal sin darse cuenta.')], ['t', 'Quienes buscan soporte suelen elegir el Gran Duque: sensación de firmeza, doble pillow top y 40 cm de altura.'], ['p', GD(), sizeIdx(GD(), ctx.size)], ['t', '¿Hace cuánto tienes tu colchón actual? ¿Duermes solo o en pareja?'], ['t', askNameLine()]] } },
+  regalo: { say: 'Quiero regalar un colchón esta Navidad.', ch: ['Para mis papás', 'Para mi pareja', 'Para mi hijo que se independiza'], run: () => { ctx.need = 'sleep'; return [['t', '¡Qué lindo regalar descanso' + N() + '! 🎁 Es de esos regalos que se usan todas las noches y se agradecen cada mañana.'], ['t', '¿Para quién es? Así te ayudo a acertar con la medida sin dañar la sorpresa.'], ['t', askNameLine()]] } },
+  papas: { say: 'Quiero darles a mis papás el colchón que se merecen después de tantos años.', ch: ['Doble', 'Queen', 'No sé la medida', 'Viven en Pereira'], run: () => { ctx.need = 'sleep'; ctx.who = 'pareja'; return [['t', '¡Qué detalle tan bonito' + N() + '! 🎁 Después de todo lo que nos dieron, regalarles descanso es de los regalos que se usan todas las noches.'], ['t', 'Te pongo un ejemplo (imaginario):' + ex('Una hija vive en Bogotá y sus papás en Dosquebradas. Ella paga desde el celular, a cuotas, y el asesor coordina la entrega directamente con ellos. En Navidad los papás estrenan cama y ella se entera por la foto que le mandan al WhatsApp.')], ['p', GD(), sizeIdx(GD(), 'Doble')], ['t', 'Para no fallar: ¿en qué municipio viven tus papás y qué medida tiene su cama? Si no sabes la medida, tranqui: se la averiguamos sin dañar la sorpresa 😉 (las fechas de entrega se confirman con el almacén).'], ['t', askNameLine()]] } },
+  visitas: { say: 'Vienen los suegros en Navidad y la sala ya no da más.', ch: ['Somos 4', 'Somos 6', 'Apartamento pequeño', 'Ver colores'], run: () => { ctx.need = 'sala'; ctx.who = 'visitas'; return [['t', 'En diciembre la casa se llena, ¡y qué rico' + N() + '! Lo que no es tan rico es que alguien termine durmiendo en un colchón inflable 😅'], ['t', 'Te pongo un ejemplo (imaginario):' + ex('Una familia recibe a los suegros para las novenas. Con un sofá cama, la sala sirve de día para rezar la novena y comer buñuelos, y de noche se convierte en la cama de los invitados. Cero colchones en el piso.')], ['p', byId('sofa-cama')], ['p', byId('sala-boston')], ['t', '¿Cuántas personas se sientan normalmente en tu sala? Y si sabes cuánto mide la pared donde va, mejor.'], ['t', askNameLine()]] } },
+  mascotas: { say: 'Tengo dos niños y un perro. Necesito una sala que aguante y se limpie fácil.', ch: ['Ver colores en la foto', 'Hablar con asesor', 'Cuotas'], run: () => { ctx.need = 'sala'; ctx.who = 'familia'; return [['t', 'Con niños y un perro la sala vive aventuras todos los días 😄 Te entiendo' + N() + ': uno quiere algo bonito, pero que aguante la vida real.'], ['t', 'Te pongo un ejemplo (imaginario):' + ex('Una mamá elige su sala en un tono que disimula el uso diario, como el gris o el oliva, y le pone una manta al puesto favorito del perro. Años después la sala sigue viéndose bien y el perro sigue convencido de que es suya.')], ['p', byId('sala-boston')], ['p', byId('sala-roma')], ['t', 'Te soy sincera: si alguna tela tiene tratamiento antifluidos te lo confirma el asesor con la ficha de la tela; no te lo voy a prometer sin verlo. ¿Qué colores tiene tu espacio? Te ayudo a combinar.'], ['t', askNameLine()]] } },
+  cuotas: { say: 'Quiero algo bueno, pero no me lo puedo gastar todo de una vez.', ch: ['Hasta 1 millón', 'Hasta 2 millones', 'No tengo tarjeta'], run: () => { const v = GD().price; return [['t', 'Querer algo bueno y cuidar el bolsillo no son cosas opuestas' + N() + '. Al contrario: es comprar con cabeza.'], ['t', 'Te pongo un ejemplo con números:' + ex('Un Gran Duque doble de ' + H.money(v) + ' a 12 cuotas con tarjeta queda alrededor de ' + cuota(v, 12) + ' al mes, y trae la base cama gratis. Es como pagar un plan de celular por dormir bien todas las noches.')], ['t', 'Si no tienes tarjeta, con Addi o Sistecrédito solicitas el crédito en línea. ¿Qué presupuesto te gustaría manejar? Te muestro lo mejor dentro de ese valor, sin presionarte.'], ['t', askNameLine()]] } },
+  hundido: { say: 'Mi colchón tiene como diez años y ya tiene la forma de mi cuerpo.', ch: ['Duermo solo', 'En pareja', '¿Recogen el viejo?', 'Cuotas'], run: () => { ctx.need = 'sleep'; return [['t', 'Diez años es toda una vida para un colchón' + N() + ': ya cumplió 😄'], ['t', 'Te pongo un ejemplo (imaginario, pero seguro te suena):' + ex('El colchón se va hundiendo tan despacio que uno no lo nota. Hasta que duerme una noche en otro lado, en un hotel o donde un familiar, y se levanta como nuevo. Esa es la señal: no eras tú, era el colchón.')], ['t', 'La buena noticia: hoy el Gran Duque doble trae la base cama gratis, así que renuevas las dos cosas de una.'], ['p', GD(), sizeIdx(GD(), ctx.size || 'Doble')], ['t', '¿Duermes solo o en pareja?'], ['t', askNameLine()]] } },
+  primer: { say: 'Es mi primer apartamento y quiero arrancar bien.', ch: ['Hasta 1 millón', 'Apartamento pequeño', 'Cuotas'], run: () => [['t', '¡Felicitaciones' + N() + '! 🏡 El primer apartamento propio se recuerda toda la vida.'], ['t', 'Te pongo un ejemplo (imaginario):' + ex('Alguien que estrena apartaestudio empieza por lo que usa todos los días: un buen colchón. La sala llega después, y si el espacio es pequeño, un sofá cama hace doble turno para cuando llegan los amigos.')], ['p', byId('colchon-pillow-confort')], ['p', byId('sofa-cama')], ['t', '¿Qué presupuesto quieres cuidar para empezar? Lo armamos por partes, sin afán.'], ['t', askNameLine()]] },
+  bebe: { say: 'Viene un bebé en camino y queremos organizar la habitación.', ch: ['Queen', 'King', 'Hablar con asesor'], run: () => { ctx.need = 'sleep'; ctx.who = 'familia'; return [['t', '¡Qué alegría tan grande' + N() + '! Felicitaciones.'], ['t', 'Te soy sincera: en la tienda en línea no tenemos cunas; si hay en el almacén, te lo confirma el asesor.'], ['t', 'Te pongo un ejemplo (imaginario):' + ex('Muchas familias descubren a los pocos meses que el bebé termina en la cama de los papás a las 3 a. m. Por eso algunas aprovechan y pasan de doble a queen o king: ese espacio extra se agradece.')], ['p', GD(), sizeIdx(GD(), 'Queen')], ['t', '¿Cuánto mide la habitación? Así te digo si cabe una medida más grande.']] } }
+};
+const SC_RE = [['papas', /mis papas|mis padres|para mi mama|para mi papa|a mi mama|a mi papa/], ['regalo', /regalo|regalar|aguinaldo/], ['mudanza', /mudanza|me mudo|nos mudamos|trasteo|casa nueva|apartamento nuevo|estreno (casa|apartamento)|me entregan el apartamento|nos entregan/], ['pareja', /recien casad|nos casamos|me case|se mueve mucho|se mueve toda|ronca|me despierta|nos despertamos/], ['mascotas', /perro|gato|mascota|se ensucia|antifluid|ninos pequenos/], ['hundido', /hundid|ya tiene (la )?forma|se le salen los resortes|resortes salidos|tiene (\d+|ocho|nueve|diez|doce|quince) anos|mas de (\d+|ocho|diez) anos/], ['visitas', /llegan (las )?visitas|vienen (mis|los) (suegros|papas|familiares|primos)|novena|vienen a quedarse/], ['primer', /primer apartamento|me independic|se independiza|vivo sol[oa] por primera|estudiante|universidad/], ['bebe', /\bbebe\b|embarazad|cuna/]];
+
 /* ───── Respuesta principal ───── */
 function reply(raw) {
   const q = norm(raw);
-  const found = { p: productOf(q) || ordinal(q), cat: catOf(q), size: sizeOf(q), who: whoOf(q), budget: budgetOf(q), dims: dimsOf(q), city: cityOf(q) };
+  const found = { p: productOf(q) || ordinal(q), cat: catOf(q), size: sizeOf(q), who: whoOf(q), budget: /^[\s+()-]*(57)?[\s-]*3\d{2}[\s-]*\d{3}[\s-]*\d{4}\s*$/.test(raw) ? null : budgetOf(q), dims: dimsOf(q), city: cityOf(q) };
   if (found.size) ctx.size = found.size; if (found.who) ctx.who = found.who; if (found.budget) ctx.budget = found.budget; if (found.dims) ctx.dims = found.dims; if (found.city) ctx.city = found.city;
-  const nm = raw.match(/(?:me llamo|mi nombre es|soy)\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)/); if (nm) ctx.name = nm[1];
+  
   if (found.p) { ctx.last = found.p; ctx.need = group(found.p) }
   else if (found.cat) { if (ctx.last && group(ctx.last) !== found.cat) ctx.last = null; ctx.need = found.cat }
   const p = ctx.last, rc = recap(found), pre = rc ? [['t', rc]] : [];
   const say = (parts, ch) => bot(pre.concat(parts.filter(x => x[1] !== '')), ch);
   const askWhich = topic => say([['t', '¿De cuál producto te cuento ' + topic + '? Dime el nombre (por ejemplo Gran Duque, Venecia, Orión) o ábrelo en la tienda y te respondo con su ficha.']], ['Gran Duque', 'Sala Venecia', 'Comedor Orión']);
 
+  // Celular para la cotización
+  if (ctx.await === 'phone') {
+    const d = raw.replace(/\D/g, '').replace(/^57(?=3\d{9}$)/, '');
+    if (/^3\d{9}$/.test(d)) {
+      ctx.phone = d; ctx.await = null; ctx.intent = ctx.intent || 'cotizacion';
+      const co = H.store.get('rey.co', {}); H.store.set('rey.co', { ...co, nombre: co.nombre || ctx.name || '', cel: d, optin: true, mun: co.mun || ctx.city || '' });
+      H.track('Lead', { name: 'Cotización por WhatsApp desde Reina' });
+      return say([['t', '¡Listo' + N() + '! 👑 Quedó anotado el •••' + d.slice(-4) + '.'], ['h', summary()], ['t', 'En la versión real te llegaría ahora mismo la cotización a tu WhatsApp desde la línea principal de El Rey, con fotos, precios y el link de pago. Un asesor de la sede más cercana la revisa y te escribe si hace falta algo.'], ['h', '<a class="btn sm dark" href="' + H.url('crm/') + '#reina-leads" data-bgo>Ver mi ficha en el CRM →</a>']], ['Pagar ahora', 'Seguir aquí']);
+    }
+    if (has(q, /prefiero no|no gracias|no quiero|mejor no|ahora no/)) { ctx.await = null; return say([['t', '¡Sin problema' + N() + '! Tu número es tuyo 😊 Te dejo el resumen aquí mismo para que lo tengas a mano:'], ['h', summary()]], ['Pagar ahora', 'Seguir aquí']) }
+    if (d.length >= 7) return say([['t', 'Mmm, ese número no me cuadra 🤔 Debe tener 10 dígitos y empezar por 3, por ejemplo 310 123 4567. ¿Me lo confirmas?']], ['Prefiero no darlo']);
+    ctx.await = null;
+  }
+  // Nombre
+  const nm2 = nameOf(raw, q);
+  if (nm2) {
+    const first = !ctx.name; ctx.name = nm2; ctx.askName = false;
+    if (norm(raw).trim().split(' ').length <= 3) { const nq = nextQ(); return say([['t', vary(['¡Mucho gusto, ' + nm2 + '! 👑', '¡Qué nombre tan bonito, ' + nm2 + '! Mucho gusto 👑', '¡Encantada, ' + nm2 + '! 👑'])], ['t', first && (ctx.scen || ctx.need) ? 'Sigamos con lo tuyo. ' + (nq ? nq[0] : '¿Te muestro las opciones o prefieres que te envíe la cotización?') : (nq ? nq[0] : '¿En qué te ayudo?')]], nq ? nq[1] : ['Enviarme la cotización', 'Pagar ahora']) }
+  }
+  if (has(q, /prefiero no decirlo|no te digo mi nombre/)) { ctx.askName = 'no'; const nq = nextQ(); return say([['t', '¡Claro, sin problema! Aquí lo importante eres tú, no tu nombre 😊'], ['t', nq ? nq[0] : '¿En qué te ayudo?']], nq ? nq[1] : ['Quiero un colchón', 'Busco sala']) }
+  // Objeciones y ánimo (alimentan la ficha del CRM)
+  OBJ.forEach(([k, re]) => { if (re.test(q) && !ctx.obj.includes(k)) ctx.obj.push(k) });
+  const mood = moodOf(q); if (mood) ctx.mood = mood;
+  if (mood === 'frustrado') return say([['t', 'Perdóname' + N() + ', no te estoy ayudando como mereces y eso no me gusta.'], ['t', 'Te propongo algo: te paso ya mismo con una persona del almacén, con todo lo que hablamos escrito para que no tengas que repetir nada. ¿Te parece?']], ['Sí, con una persona', 'Sigamos aquí']);
+  if (has(q, /eres (un |una )?(robot|bot|humana|humano|persona|real|maquina|ia\b)|hablo con (un |una )?(robot|bot|persona|humano|maquina)|eres de verdad|inteligencia artificial|eres virtual/)) return say([['t', 'Te respondo con la verdad' + N() + ': soy Reina, una asesora <b>virtual</b> de El Rey. No soy una persona, pero conozco los productos, precios y condiciones reales de la tienda.'], ['t', 'Y cuando quieras, te paso con alguien del almacén con todo lo que hablamos escrito.']], ['Hablar con asesor', 'Seguir aquí']);
+  if (has(q, /sigamos aqui/)) { const nq = nextQ(); return say([['t', '¡Gracias por la paciencia' + N() + '! Vamos paso a paso. ' + (nq ? nq[0] : '¿Qué te gustaría saber?')]], nq ? nq[1] : ['Medidas', 'Envío', 'Cuotas']) }
+  if (has(q, /resumen|que llevas|que sabes de mi|lo que hablamos/)) return say([['t', 'Esto es lo que tengo claro de ti hasta ahora' + N() + ':'], ['h', summary()], ['t', '¿Te lo envío por WhatsApp para que lo tengas a mano o lo revisen en familia?']], ['Enviarme la cotización', 'Seguir aquí']);
+  if (has(q, /cotizacion|enviame|mandame|me lo mandas|me la mandas|enviarme|por whatsapp el resumen/) && !has(q, /proyecto|hotel|negocio/)) {
+    if (ctx.phone) return say([['t', 'Ya la tengo lista para el •••' + ctx.phone.slice(-4) + '. En la versión real te llega en segundos 👑'], ['h', summary()]], ['Pagar ahora', 'Seguir aquí']);
+    ctx.await = 'phone';
+    const it = H.cart().length ? 'lo que tienes en el carrito' : ctx.seen.length ? ctx.seen.slice(-2).map(id => byId(id).name).join(' y ') : 'las opciones que hablamos';
+    return say([['t', 'Con todo el gusto' + N() + '. Te armo la cotización con ' + H.esc(it) + ' y te la envío por WhatsApp desde la línea principal de El Rey.'], ['t', '¿A qué celular te la mando? (10 dígitos, empieza por 3). Solo lo usamos para tu cotización y tu compra; si algún día escribes BAJA, no te volvemos a escribir.']], ['Prefiero no darlo']);
+  }
+  if (mood === 'urgente' && !found.p) return say([['t', 'Te entiendo' + N() + ': hay cosas que no dan espera, y más en diciembre.'], ['t', 'Te soy sincera: no te puedo prometer una fecha sin verificar inventario y ruta. Lo que sí hago es marcar tu caso como <b>urgente</b> para que un asesor te confirme hoy mismo si alcanzamos' + (ctx.city ? ' a ' + ctx.city : '') + '.'], ['t', ctx.city ? '¿Te envío la cotización por WhatsApp para que el asesor la tome de una?' : '¿En qué municipio estás?']], ctx.city ? ['Enviarme la cotización', 'Hablar con asesor'] : ['Pereira', 'Dosquebradas', 'Cartago', 'Armenia']);
+  if (mood === 'indeciso') { const nq = nextQ(); return say([['t', 'Tranqui' + N() + ', para eso estoy. Elegir entre tantas opciones cansa a cualquiera.'], ['t', 'Hagámoslo fácil: te hago un par de preguntas cortas y te digo cuál, con la razón. ' + (nq ? nq[0] : '¿Te muestro mi recomendación?')]], nq ? nq[1] : ['¿Cuál me conviene?']) }
+  // Situaciones de vida que el cliente cuenta con sus palabras
+  if (!has(q, /recog|llevan el viejo|retiran/)) for (const [k, re] of SC_RE) if (re.test(q) && ctx.scen !== k) { ctx.scen = k; return say(SC[k].run(), SC[k].ch) }
+  // Personas en la sala o el comedor
+  const ppl = q.match(/somos (\d+)|(\d+) personas/);
+  if (ppl && !found.p) { const n = +(ppl[1] || ppl[2]); if (ctx.need === 'comedor') { const [parts, ch] = recommend(); return say(parts, ch) } ctx.need = 'sala'; if (n >= 5) ctx.who = 'visitas'; else if (!ctx.who) ctx.who = 'familia'; const [parts, ch] = recommend(); return say([['t', n >= 5 ? 'Con ' + n + ' personas conviene una esquinera o una sala amplia, para que nadie quede de pie.' : 'Para ' + n + ' personas, una sala de 3 puestos con poltronas o una esquinera compacta funciona muy bien.']].concat(parts), ch) }
+
   // Botones de navegación (frases exactas de los chips): van antes que las reglas por palabra clave
   if (has(q, /ver todas las novedades/)) { H.go(H.url('novedades/')); return say([['t', 'Te llevé a Novedades ✨ Ahí está todo lo recién llegado al almacén.']], ['Cuotas', 'Envío']) }
   if (has(q, /ver productos para proyectos/)) { H.go(H.url('proyectos/')); return say([['t', 'Te llevé a Proyectos: ahí ves productos sugeridos y el formulario de cotización.']], ['Hablar con asesor']) }
   if (has(q, /ver colores en la foto/)) { const s = p && p.recolor ? p : byId('sala-venecia'); H.go(H.url('producto/' + s.id + '/')); return say([['t', 'Te abrí la ficha de <b>' + H.esc(s.name) + '</b>: toca los círculos de color y la foto cambia a esa tela 🎨']], ['¿Puedo ver la tela real?']) }
   if (has(q, /tela real|muestra fisica|muestra de tela|muestras de tela/)) return say([['t', 'Claro: antes de despachar te enviamos por WhatsApp foto o video de la tela real, o la ves en el almacén.']], ['Hablar con asesor', 'Pagar ahora']);
-  if (has(q, /es para mi casa|hogar completo|amoblar (mi|la|toda)/)) return say([['t', '¡Qué emoción, casa nueva o renovada! 🏠 Podemos armarte un paquete completo: colchón y cama para las habitaciones, sala y comedor, con una sola entrega coordinada.'], ['t', 'Por ejemplo: Cama Gran Duque de Lujo + Sala Venecia + Comedor Orión. El valor final y los descuentos por volumen te los confirmamos en la cotización.'], ['h', '<a class="btn sm" href="' + H.url('proyectos/') + '#proj-form" data-bgo>Cotizar mi hogar →</a>']], ['Quiero un colchón', 'Busco sala', 'Hablar con asesor']);
+  if (has(q, /es para mi casa|hogar completo|amoblar (mi|la|toda)|todo el apartamento|toda la casa/)) return say([['t', '¡Qué emoción, casa nueva o renovada! 🏠 Podemos armarte un paquete completo: colchón y cama para las habitaciones, sala y comedor, con una sola entrega coordinada.'], ['t', 'Por ejemplo: Cama Gran Duque de Lujo + Sala Venecia + Comedor Orión. El valor final y los descuentos por volumen te los confirmamos en la cotización.'], ['h', '<a class="btn sm" href="' + H.url('proyectos/') + '#proj-form" data-bgo>Cotizar mi hogar →</a>']], ['Quiero un colchón', 'Busco sala', 'Hablar con asesor']);
 
   // Acciones directas
   if (has(q, /pagar ahora|finalizar compra|ir a pagar|quiero pagar|como compro|comprar ya|\blo quiero\b|\bla quiero\b|me lo llevo|me la llevo|listo compro/) && !has(q, /pensar|pienso/)) {
     if (!H.cart().length && p) H.addToCart(p.id, sizeIdx(p, ctx.size), null, 1, 0, true);
     if (!H.cart().length) return say([['t', '¡Qué emoción! Primero elijamos tu producto. ¿Buscas colchón, cama o sala?']], ['Quiero un colchón', 'Busco sala', 'Comedor']);
-    H.go(H.url('checkout/'));
-    return say([['t', '¡Así se habla! 👑 Te llevé al pago: son 3 pasos (tus datos, la entrega y el pago). Al elegir tu municipio te dice de una si el envío es gratis. Aquí sigo por si te surge una duda.']], ['¿Es seguro pagar aquí?', '¿Cuándo me llega?', 'Pagar a cuotas']);
+    ctx.intent = 'pagar'; H.go(H.url('checkout/'));
+    return say([['t', '¡Así se habla' + N() + '! 👑 Te llevé al pago: son 3 pasos (tus datos, la entrega y el pago). Al elegir tu municipio te dice de una si el envío es gratis. Aquí sigo por si te surge una duda.']], ['¿Es seguro pagar aquí?', '¿Cuándo me llega?', 'Pagar a cuotas']);
   }
   if (has(q, /ver carrito|mi carrito/)) { H.openCart(); return say([['t', 'Ahí tienes tu carrito 🛒. Si llevas colchón y mueble, pagas una sola vez y cada marca recibe lo suyo con su factura.']], ['Pagar ahora', 'Armar combo']) }
   if (has(q, /armar combo|\bcombo\b/) && !(found.p && found.p.id === 'colchon-resortado-confort' && !has(q, /armar/))) {
@@ -249,14 +369,15 @@ function reply(raw) {
     return say([['t', '¡Me encanta la idea! Con <b>' + H.esc(base.name) + '</b> combinan perfecto estos. En la ficha marcas los complementos y te descontamos 5% en ellos:'], ...c.map(x => ['p', x]), ['t', scCombo(base)]], ['Pagar ahora', 'Ver ficha de ' + base.name]);
   }
   if (has(q, /ver ficha de/)) { const t = productOf(q); if (t) { H.go(H.url('producto/' + t.id + '/')); return say([['t', 'Te abrí la ficha de <b>' + H.esc(t.name) + '</b> 👉 ahí eliges medida, color y cantidad.']], ['Envío', 'Cuotas', 'Garantía']) } }
-  if (has(q, /ver todas las promos|ver promociones/)) { H.go(H.url('promos/')); return say([['t', 'Te llevé a las promociones de temporada 🔥']], ['Quiero un colchón', 'Busco sala']) }
+  if (has(q, /ver todas las promos|ver promociones/)) { H.go(H.url('promos/')); return say([['t', 'Te llevé a la selección de Navidad 🎁']], ['Quiero un colchón', 'Busco sala']) }
   if (has(q, /ver novedades|novedad|que hay de nuevo|lo nuevo|recien llegad|que llego|lo ultimo/)) { const ns = P().filter(x => x.nuevo); return say([['t', '✨ ¡Y espera, que hay más! Esto es lo último que llegó al almacén:'], ...ns.slice(0, 3).map(x => ['p', x])], ['Ver todas las novedades', 'Cuotas', 'Envío']) }
   if (has(q, /proyecto|hotel|hostal|airbnb|finca|negocio|empresa|oficina|consultorio|por volumen|al por mayor|mayorista|muchos colchones|varias camas|varios colchones/)) {
     const hot = has(q, /hotel|hostal|airbnb|finca/), nh = (q.match(/(\d+) (habitaciones|cuartos|camas|alcobas)/) || [])[1];
     return say([['t', '¡Qué chévere! Eso lo atendemos con mucho gusto ' + (hot ? '🏨' : '🏢') + ' Para ' + (hot ? 'hoteles, hostales y fincas' : 'negocios, oficinas y hogares completos') + ' armamos una <b>propuesta a la medida</b>: productos, telas, cantidades y entrega coordinada, con cotización por escrito.'], ['t', hot ? 'Imagínate ' + (nh ? 'tus ' + nh + ' habitaciones' : 'un hostal de 8 habitaciones') + ': te cotizamos ' + (nh ? nh + ' colchones Gran Duque (o la referencia que prefieras)' : 'los colchones y camas') + ' en un solo paquete, y una sala para el lobby que haga que los huéspedes quieran quedarse. Los descuentos por volumen se confirman en la cotización.' : 'Por ejemplo, una sala de espera con una esquinera Imperial y un set de mesa auxiliar + puff, o el amoblado completo de un apartamento para arrendar. Los descuentos por volumen se confirman en la cotización.'], ['h', '<a class="btn sm" href="' + H.url('proyectos/') + '#proj-form" data-bgo>Cotizar mi proyecto →</a>']], ['Hablar con asesor', 'Ver productos para proyectos']);
   }
-  if (has(q, /hablar con (un )?asesor|asesora|humano|persona real|llamar|vendedor|whatsapp/)) {
-    return say([['t', '¡Con todo el gusto! Te paso con un asesor de la línea principal. Le dejo tu consulta escrita para que no tengas que repetir nada:'], ['h', '<a class="btn wa sm" target="_blank" rel="noopener" href="' + H.waLink('Hola El Rey, vengo de la página web.' + (p ? ' Me interesa ' + p.name + (ctx.size && isBed(p) ? ' en ' + ctx.size.toLowerCase() : '') + '.' : '') + (ctx.city ? ' Estoy en ' + ctx.city + '.' : '') + (ctx.budget ? ' Presupuesto: ' + H.money(ctx.budget) + '.' : '') + (H.cart().length ? '\n' + H.cartText() : '')) + '">💬 Abrir WhatsApp con mi consulta</a>']], ['Seguir aquí']);
+  if (has(q, /hablar con (un )?asesor|asesora|humano|persona real|con una persona|llamar|vendedor|whatsapp/)) {
+    ctx.intent = 'asesor';
+    return say([['t', '¡Con todo el gusto! Te paso con un asesor de la línea principal. Le dejo tu consulta escrita para que no tengas que repetir nada:'], ['h', '<a class="btn wa sm" target="_blank" rel="noopener" href="' + H.waLink('Hola El Rey' + (ctx.name ? ', soy ' + ctx.name : '') + ', vengo de la página web.' + (p ? ' Me interesa ' + p.name + (ctx.size && isBed(p) ? ' en ' + ctx.size.toLowerCase() : '') + '.' : '') + (ctx.city ? ' Estoy en ' + ctx.city + '.' : '') + (ctx.budget ? ' Presupuesto: ' + H.money(ctx.budget) + '.' : '') + (H.cart().length ? '\n' + H.cartText() : '')) + '">💬 Abrir WhatsApp con mi consulta</a>']], ['Seguir aquí']);
   }
   if (has(q, /seguir aqui/)) return say([['t', '¡Perfecto! Sigo contigo. ¿Qué más te gustaría saber?']], ['Medidas', 'Envío', 'Cuotas', 'Garantía']);
 
@@ -288,8 +409,10 @@ function reply(raw) {
     ctx.objections++;
     if (ctx.budget) {
       if (!ctx.need && p) ctx.need = group(p);
-      const [parts, ch] = recommend(), first = parts.find(x => x[0] === 'p'), honest = parts.some(x => x[0] === 't' && /Te soy sincera/.test(x[1]));
-      return say([['t', vary(['Perfecto, cuidemos ese presupuesto 💪', 'Listo, trabajemos con ese presupuesto', 'Claro que sí, ajustémonos a tu bolsillo'])], ...parts, ['t', first && !honest ? scPay(first[1].sizes[first[2] ?? first[1].defSize ?? 0].p) : '']], ch);
+      const cheapAsk = has(q, /caro|costoso|muy alto|mucha plata|no me alcanza|esta duro|esta pesado|economico|mas barato|no tengo tanto/) && !found.budget; ctx.sortAsc = cheapAsk;
+      const [parts, ch] = recommend(), first = parts.find(x => x[0] === 'p'), honest = parts.some(x => x[0] === 't' && /Te soy sincera/.test(x[1])); ctx.sortAsc = false;
+      if (cheapAsk) { const i = parts.findIndex(x => x[0] === 't'); if (i >= 0 && !honest) parts[i] = ['t', 'Empecemos por la opción que más cuida el bolsillo' + (ctx.need === 'sleep' ? ', sin sacrificar el descanso:' : ', sin sacrificar la calidad:')] }
+      return say([['t', cheapAsk ? 'Te entiendo' + N() + ', es una compra importante y está bien cuidarla.' : vary(['Perfecto, cuidemos ese presupuesto 💪', 'Listo, trabajemos con ese presupuesto', 'Claro que sí, ajustémonos a tu bolsillo'])], ...parts, ['t', first && !honest ? scPay(first[1].sizes[first[2] ?? first[1].defSize ?? 0].p) : '']], ch);
     }
     const it = p && p.price ? p : byId('colchon-gran-duque');
     return say([['t', 'Te entiendo, es una compra importante y está bien pensarla. Eso sí: es algo que vas a usar todos los días por años.'], ['t', scNight(it) || ('<b>' + H.esc(it.name) + '</b> está en ' + H.money(it.price) + '.')], ['t', scPay(it.price)], ['t', '¿Qué presupuesto te gustaría manejar? Te muestro lo mejor dentro de ese valor, sin presionarte.']], ['Hasta 700 mil', 'Hasta 1 millón', 'Hasta 2 millones', 'Pagar a cuotas']);
@@ -297,7 +420,7 @@ function reply(raw) {
   // Lo voy a pensar / consultar
   if (has(q, /lo pienso|lo voy a pensar|pensarlo|quiero pensar|pensar(lo)? bien|despues|luego miro|mas tarde|otro dia|consultarlo|hablarlo con|preguntarle a mi|mi pareja decide|no estoy segur|no se todavia|lo hablo/)) {
     ctx.objections++;
-    return say([['t', '¡Claro que sí! Las decisiones del hogar se toman en familia y con calma.'], ['t', 'Te propongo algo: te mando el resumen por WhatsApp para que lo revisen juntos' + (p && p.promo ? '. Solo ten en cuenta que la promoción de ' + H.esc(p.name) + ' es hasta agotar unidades.' : '.')], ['h', '<a class="btn wa sm" target="_blank" rel="noopener" href="' + H.waLink(H.cart().length ? H.cartText() + '\n(Lo estoy pensando, ¿me guardan la promo?)' : 'Hola El Rey, me interesa ' + (p ? p.name : 'un producto') + ', lo estoy pensando con mi familia') + '">💬 Enviarme el resumen por WhatsApp</a>'], ['t', '¿Hay alguna duda que te frene? Muchas veces es la medida, la entrega o el pago, y eso lo resolvemos ya mismo.']], ['La medida', 'La entrega', 'El pago', 'Quiero verlo en persona']);
+    return say([['t', '¡Claro que sí! Las decisiones del hogar se toman en familia y con calma.'], ['t', 'Te propongo algo: te envío el resumen por WhatsApp para que lo revisen juntos con calma' + (p && p.promo ? '. Solo ten en cuenta que la promoción de ' + H.esc(p.name) + ' es hasta agotar unidades.' : '.')], ['t', 'Te pongo un ejemplo (imaginario):' + ex('Muchas parejas lo deciden en la noche, mirando juntas las fotos y el video en el celular. Al otro día ya saben qué quieren y solo preguntan por la entrega.')], ['t', '¿Hay alguna duda que te frene? Muchas veces es la medida, la entrega o el pago, y eso lo resolvemos ya mismo.']], ['Enviarme la cotización', 'La medida', 'La entrega', 'El pago']);
   }
   // Confianza / compra en línea
   if (has(q, /confia|confiable|estafa|es seguro|seguro pagar|fraude|es real|legal|no confio|miedo|por internet|en linea es seguro|me roban/)) {
@@ -335,13 +458,13 @@ function reply(raw) {
 
   // Envío
   if (has(q, /envio|domicilio|entrega|llega a|despacho|transporte|flete|mandan|envian/) || (found.city && !found.p && !found.cat)) {
-    if (ctx.city) { return say([['t', free(ctx.city) ? '¡Buenas noticias! El envío a <b>' + ctx.city + '</b> es <b>GRATIS</b> 🎉' : 'A <b>' + ctx.city + '</b> llegamos con envío de <b>' + H.money(H.R.ship.fee) + '</b> (zona urbana; si es rural, entregamos en el casco urbano).'], ['t', p ? scShip(p.sizes[sizeIdx(p, ctx.size)].p, ctx.city) : ''], ['t', 'Después de la compra un asesor te escribe para agendar el día y la franja.']], ['Pagar ahora', 'Quiero un colchón', 'Busco sala']) }
+    if (ctx.city) { return say([['t', free(ctx.city) ? '¡Buenas noticias! El envío a <b>' + ctx.city + '</b> es <b>GRATIS</b> 🎉' : 'A <b>' + ctx.city + '</b> llegamos con envío de <b>' + H.money(H.R.ship.fee) + '</b> (zona urbana; si es rural, entregamos en el casco urbano).'], ['t', p ? 'Con tu <b>' + H.esc(p.name) + '</b> pagas <b>' + H.money(p.sizes[sizeIdx(p, ctx.size)].p + (free(ctx.city) ? 0 : H.R.ship.fee)) + '</b> con el envío incluido.' : ''], ['t', 'Después de la compra un asesor te escribe para agendar el día y la franja' + (ctx.mood === 'urgente' ? '; como lo necesitas pronto, tu caso va marcado como urgente.' : '.')]], ctx.mood === 'urgente' ? ['Enviarme la cotización', 'Hablar con asesor', 'Pagar ahora'] : ['Pagar ahora', 'Enviarme la cotización', 'Hablar con asesor']) }
     return say([['t', '🚚 ' + H.R.kb.delivery], ['t', '¿En qué municipio estás? Te digo exacto cuánto te sale.']], ['Pereira', 'Dosquebradas', 'Cartago', 'Armenia', 'Chinchiná']);
   }
   // Pagos
   if (has(q, /cuota|credito|addi|sistecredito|financ|pse|nequi|tarjeta|\bpagos?\b|como pago|contraentrega|efectivo|no tengo tarjeta/)) {
     const pp = p || (ctx.options[0] && byId(ctx.options[0])), v = pp ? pp.sizes[sizeIdx(pp, ctx.size)].p : null;
-    return say([['t', '💳 Puedes pagar con <b>' + H.R.kb.pay + '</b>.'], ['t', has(q, /no tengo tarjeta|sin tarjeta/) ? 'Sin tarjeta no hay problema: con <b>Addi o Sistecrédito</b> te aprueban en minutos, o pagas por PSE o Nequi.' : ''], ['t', v ? scPay(v, has(q, /no tengo tarjeta|sin tarjeta/)) : 'Si me dices qué producto te gusta, te hago la cuenta de cuánto te queda la cuota.'], ['t', 'Si llevas productos de las dos marcas, pagas una sola vez y cada una recibe lo suyo con su factura.']], ['Pagar ahora', 'Quiero un colchón', 'Busco sala']);
+    return say([['t', '💳 Puedes pagar con <b>' + H.R.kb.pay + '</b>.'], ['t', has(q, /no tengo tarjeta|sin tarjeta/) ? 'Sin tarjeta no hay problema: con <b>Addi o Sistecrédito</b> solicitas el crédito en línea, o pagas por PSE o Nequi.' : ''], ['t', v ? scPay(v, has(q, /no tengo tarjeta|sin tarjeta/)) : 'Si me dices qué producto te gusta, te hago la cuenta de cuánto te queda la cuota.'], ['t', 'Si llevas productos de las dos marcas, pagas una sola vez y cada una recibe lo suyo con su factura.']], ['Pagar ahora', 'Quiero un colchón', 'Busco sala']);
   }
   // Garantía
   if (has(q, /garantia/)) return p ? say(warranty(p), ['Pagar ahora', 'Cuidados', 'Hablar con asesor']) : say([['t', '🛡️ El <b>Gran Duque</b> tiene 5 años de garantía (no cubre el forro por humedad). En los demás productos la garantía es de fábrica y sus condiciones exactas te las confirma el asesor. ¿Cuál te interesa?']], ['Gran Duque', 'Sala Venecia', 'Comedor Orión']);
@@ -371,7 +494,7 @@ function reply(raw) {
     }
     const [parts, ch] = recommend(); return say(parts, ch);
   }
-  if (has(q, /ver promos|promo|oferta|black|friday|gratis|descuento/)) { const ps = P().filter(x => x.promo).slice(0, 3); return say([['t', '🔥 ¡Temporada Black Friday en El Rey! Estas son las que más se están llevando:'], ...ps.map(x => ['p', x]), ['t', 'La base cama gratis del Gran Duque es hasta agotar unidades: ¡corre por la tuya!']], ['Ver todas las promos', 'Cuotas', 'Envío']) }
+  if (has(q, /ver promos|promo|oferta|black|friday|navidad|temporada|gratis|descuento/)) { const ps = P().filter(x => x.promo).slice(0, 3); return say([['t', (has(q, /black|friday/) ? 'El Black Friday ya pasó, ¡pero llegó la temporada de Navidad! 🎁 ' : '🎁 ¡Temporada de Navidad en El Rey! ') + 'Estas son las que más se están llevando:'], ...ps.map(x => ['p', x]), ['t', 'La base cama gratis del Gran Duque es hasta agotar unidades: ¡corre por la tuya!']], ['Ver todas las promos', 'Cuotas', 'Envío']) }
 
   // No sé: honestidad + guía
   return say([['t', 'Mmm, esa no me la sé con certeza y no quiero inventarte nada.'], ['t', 'Te puedo ayudar con productos, medidas, colores, envíos, cuotas, garantía y proyectos para negocios u hoteles. O si prefieres, te paso con un asesor con tu pregunta ya escrita.']], ['Quiero un colchón', 'Busco sala', 'Envío', 'Hablar con asesor']);
@@ -382,13 +505,14 @@ function greet() {
   if (p) { ctx.last = p; ctx.need = group(p); return bot([['t', '¡Hola! 👑 Veo que te gusta <b>' + H.esc(p.name) + '</b>, ¡buen ojo!'], ['t', isBed(p) ? '¿Te ayudo con la medida, la garantía, el envío o las cuotas?' : '¿Te ayudo con los colores, qué incluye, el envío o las cuotas?']], isBed(p) ? ['¿Qué medida me sirve?', 'Garantía', 'Envío', 'Cuotas'] : ['Colores', '¿Qué incluye?', 'Envío', 'Cuotas']) }
   if (path.includes('/proyectos/')) return bot([['t', '¡Hola! 👑 ¿Tienes un proyecto para tu negocio, hotel o casa? Cuéntame qué espacio quieres amoblar y te oriento antes de cotizar.']], ['Es para un hotel', 'Es para un negocio', 'Es para mi casa']);
   if (H.cart().length) return bot([['t', '¡Hola de nuevo! Tienes ' + H.cart().length + ' producto(s) esperándote en el carrito 🛒 ¿Te ayudo a terminar la compra o tienes alguna duda?']], ['Pagar ahora', '¿Es seguro pagar aquí?', 'Envío', 'Cuotas']);
-  return bot([['t', '¡Hola! Soy Reina, la guía de El Rey. ¡Añoooos vendiendo colchones! 👑'], ['t', '¿Qué quieres renovar hoy? Te ayudo a elegir lo mejor para tu casa y tu bolsillo.']], ['Quiero un colchón', 'Busco sala', 'Comedor', 'Ver promos']);
+  ctx.askName = true;
+  return bot([['t', '¡Hola! Soy Reina, la asesora virtual de El Rey 👑 ¡Añoooos vendiendo colchones nos respaldan!'], ['t', '¿Con quién tengo el gusto? Y cuéntame, ¿qué quieres renovar hoy? Te escucho sin afán.']], ['Quiero dormir mejor', 'Busco sala', 'Me mudo', 'Es un regalo']);
 }
 function openChat(q, helpers) {
   H = helpers || H; mount();
   document.getElementById('nudge')?.classList.remove('on');
   el.classList.add('on'); open = true; document.getElementById('chatBtn').style.display = 'none';
-  if (!el.querySelector('.msg')) { H.track('ChatOpen', {}); greet().then(() => { if (q) user(q) }) } else if (q) user(q);
+  if (!el.querySelector('.msg')) { H.track('ChatOpen', {}); if (q && /^sc:/.test(q)) { if (q === 'sc:hola') user(q); else bot([['t', '¡Hola! Soy Reina, la asesora virtual de El Rey 👑 Cuéntame, te escucho.']]).then(() => user(q)) } else greet().then(() => { if (q) user(q) }) } else if (q) user(q);
   setTimeout(() => innerWidth > 600 && el.querySelector('#chatIn').focus(), 350);
 }
 function close() { if (!el) return; el.classList.remove('on'); open = false; document.getElementById('chatBtn').style.display = '' }
