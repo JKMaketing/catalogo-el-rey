@@ -1,0 +1,420 @@
+/* ═══════════════════════════════════════════════════════════════
+   El Rey · Edición Lujo (V4)
+   Capa visual sobre style.css: marfil, carbón, vino de marca y champaña.
+   Serif editorial (Cormorant Garamond) + sans de interfaz (Manrope).
+   ═══════════════════════════════════════════════════════════════ */
+.lujo{--red:#9B1B20;--red-d:#7A1418;--gold:#B8955A;--gold-l:#D9C29A;--gold-t:#8A6D3B;--ink:#1A1714;--ink2:#4A423B;--muted:#7D7368;--cream:#F6F1E9;--sand:#EDE4D6;--line:#E3D9C8;--white:#FFFDF9;--r:3px;--sh:0 30px 60px -36px rgba(26,23,20,.45);--serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;--sans:Manrope,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+.lujo{background:var(--white);color:var(--ink);font:15.5px/1.75 var(--sans);letter-spacing:.005em}
+.lujo *{font-family:var(--sans)}
+.lujo h1,.lujo h2,.lujo h3,.lujo .serif{font-family:var(--serif);font-weight:500;letter-spacing:-.012em;color:var(--ink)}
+.lujo h1{font-size:clamp(46px,6.2vw,94px);line-height:.98;margin:.15em 0 .3em}
+.lujo h2{font-size:clamp(36px,4.2vw,60px);line-height:1.02;margin:.15em 0 .35em}
+.lujo h3{font-size:clamp(22px,1.9vw,27px);font-weight:600;line-height:1.15}
+.lujo h4{font-family:var(--sans);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:11.5px}
+.lujo p{color:var(--ink2)}
+.lujo h1 em,.lujo h2 em{font-style:italic;color:var(--red)}
+.lujo .kicker{font:600 11px/1 var(--sans);letter-spacing:.3em;color:var(--gold-t);gap:12px}
+.lujo .kicker::before{width:30px;height:1px}
+.lujo .section{padding:104px 0}
+.lujo .wrap{max-width:1360px;padding:0 clamp(20px,3.4vw,48px)}
+.lujo :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:2px}
+.lujo ::selection{background:var(--gold-l);color:var(--ink)}
+
+/* Botones: rectos, en versalitas, sin brillos */
+.lujo .btn{border-radius:2px;font:600 12px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;padding:19px 30px;min-height:54px;background:var(--red);transition:background .35s,color .35s,box-shadow .35s,transform .35s var(--ease)}
+.lujo .btn:hover{background:var(--ink);box-shadow:none;transform:none}
+.lujo .btn.shine::after{display:none}
+.lujo .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.lujo .btn.ghost:hover{background:var(--ink);color:var(--white)}
+.lujo .btn.dark{background:var(--ink)}.lujo .btn.dark:hover{background:var(--red)}
+.lujo .btn.gold{background:var(--gold-l);color:var(--ink)}.lujo .btn.gold:hover{background:var(--white)}
+.lujo .btn.wa{background:var(--wa)}.lujo .btn.wa:hover{background:#178c46}
+.lujo .btn.sm{padding:13px 18px;min-height:44px;font-size:11px}
+.lujo .link{font-weight:600;font-size:12px;letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid var(--red);padding-bottom:4px}
+
+/* Barra de preview y header */
+.lujo .preview-flag{background:var(--ink);color:var(--gold-l);font:500 10.5px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:8px 14px}
+.lujo .preview-flag span{color:#fff;font-weight:700}
+.lujo .preview-flag a{color:#fff;border-bottom:1px solid var(--gold);padding-bottom:1px;white-space:nowrap}
+.lujo header.site{background:rgba(255,253,249,.9);border-bottom:1px solid var(--line)}
+.lujo header.site.scrolled{box-shadow:0 10px 30px -26px rgba(0,0,0,.5)}
+.lujo .hbar{height:84px}
+.lujo .nav{gap:2px;margin-left:22px}
+.lujo .nav a{font:600 11.5px/1 var(--sans);letter-spacing:.17em;text-transform:uppercase;padding:12px 12px;border-radius:0;position:relative;background:none}
+.lujo .nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:1px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
+.lujo .nav a:hover,.lujo .nav a.on{background:none;color:var(--red)}
+.lujo .nav a:hover::after,.lujo .nav a.on::after{transform:none}
+.lujo .nav a.bf{background:none;color:var(--red)}
+.lujo .nav a.bf::before{content:"";display:inline-block;width:5px;height:5px;background:var(--gold);transform:rotate(45deg);margin-right:8px;vertical-align:2px}
+.lujo .nav a.hiw{color:var(--gold-t)}
+.lujo .icon-btn{border-radius:50%;border-color:var(--line);background:transparent}
+.lujo .icon-btn:hover{border-color:var(--ink);background:var(--white)}
+.lujo .badge-count{background:var(--red);font:700 10.5px/20px var(--sans)}
+.lujo .progress{height:2px;background:linear-gradient(90deg,var(--red),var(--gold))}
+
+/* Hero editorial */
+.lujo .lux-hero{background:radial-gradient(90% 120% at 85% 10%,#EFE6D8 0%,var(--cream) 55%,var(--white) 100%);overflow:hidden;position:relative}
+.lujo .lux-hero .wrap{display:grid;grid-template-columns:1fr 1.02fr;gap:clamp(30px,5vw,80px);align-items:center;min-height:min(780px,calc(100vh - 120px));padding-top:56px;padding-bottom:64px}
+.lujo .eyebrow{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 10.5px/1.4 var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--gold-t)}
+.lujo .eyebrow i{width:5px;height:5px;background:var(--gold);transform:rotate(45deg);display:inline-block}
+.lujo .lux-hero h1{margin:22px 0 26px}
+.lujo .lux-hero h1 em{display:block;font-weight:400;color:var(--red)}
+.lujo .lux-hero p.lead{font-size:clamp(16.5px,1.3vw,19px);line-height:1.75;max-width:520px;color:var(--ink2)}
+.lujo .lux-hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin:34px 0 44px}
+.lujo .lux-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0;max-width:600px;border-top:1px solid var(--line)}
+.lujo .lux-facts div{padding:18px 18px 0 0}
+.lujo .lux-facts div+div{padding-left:18px;border-left:1px solid var(--line)}
+.lujo .lux-facts dt{font:600 10px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--gold-t);margin-bottom:8px}
+.lujo .lux-facts dd{margin:0;font:500 19px/1.25 var(--serif);color:var(--ink)}
+.lujo .lux-art{position:relative;margin:0;height:min(680px,58vw);min-height:460px}
+.lujo .lux-art .lux-arch{position:absolute;right:0;top:0;width:76%;height:94%;border-radius:999px 999px 0 0;overflow:hidden;background:var(--sand);box-shadow:var(--sh)}
+.lujo .lux-art .lux-arch img{width:100%;height:100%;object-fit:cover;animation:kenburns 18s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1.02)}to{transform:scale(1.09) translate(-1.5%,1%)}}
+.lujo .lux-art .lux-inset{position:absolute;left:0;bottom:4%;width:40%;aspect-ratio:4/5;overflow:hidden;border:10px solid var(--white);box-shadow:var(--sh);background:var(--sand)}
+.lujo .lux-art .lux-inset img{width:100%;height:100%;object-fit:cover}
+.lujo .lux-tag{position:absolute;left:8%;top:12%;background:rgba(255,253,249,.94);backdrop-filter:blur(8px);padding:16px 20px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:2px;max-width:230px;transition:transform .4s var(--ease)}
+.lujo .lux-tag:hover{transform:translateY(-3px)}
+.lujo .lux-tag small{font:600 9.5px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--gold-t)}
+.lujo .lux-tag b{font:600 20px/1.15 var(--serif);margin-top:6px}
+.lujo .lux-tag span{font:500 13px var(--sans);color:var(--red)}
+.lujo .lux-art figcaption{position:absolute;right:0;bottom:-26px;font:italic 400 14px var(--serif);color:var(--muted)}
+
+/* Temporada de Navidad */
+.lujo .bf-banner{background:radial-gradient(120% 140% at 0% 0%,#4A1518 0%,#2A1214 38%,#161311 75%);border-radius:2px;padding:clamp(34px,5vw,72px)}
+.lujo .bf-banner::before{content:"Navidad";font:italic 400 clamp(110px,16vw,240px)/1 var(--serif);color:rgba(217,194,154,.07);right:-10px;bottom:-50px}
+.lujo .bf-banner h2{color:#fff;font-weight:400}
+.lujo .bf-banner p{color:#d9cfc2}
+.lujo .bf-tag{background:transparent;border:1px solid rgba(217,194,154,.45);color:var(--gold-l);border-radius:0;font:600 10.5px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:9px 14px;display:inline-block}
+.lujo .countdown div{border:1px solid rgba(217,194,154,.3);background:rgba(255,255,255,.03);border-radius:0}
+.lujo .countdown b{font:500 46px/1 var(--serif);color:#fff}
+.lujo .countdown small{font:600 9.5px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold-l)}
+.lujo .bf-strip a{border-radius:0;background:rgba(255,255,255,.04)}
+.lujo .bf-strip img{border-radius:0}
+.lujo .bf-strip b{font:500 17px var(--serif);color:var(--gold-l)}
+
+/* Dos mundos, espacios y bandas */
+.lujo .world{border-radius:2px;min-height:560px}
+.lujo .world::after{background:linear-gradient(180deg,transparent 35%,rgba(20,16,13,.82))}
+.lujo .world .in{padding:clamp(26px,3vw,46px)}
+.lujo .world h3{font:400 clamp(34px,3.4vw,52px)/1.02 var(--serif);color:#fff;letter-spacing:-.01em}
+.lujo .world .pills span{background:transparent;border:1px solid rgba(255,255,255,.4);border-radius:0;font:600 10.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:9px 12px}
+.lujo .room{border-radius:2px}
+.lujo .room span{font:400 34px/1 var(--serif);left:26px;bottom:24px}
+.lujo .room span small{font:600 10.5px/1.6 var(--sans);letter-spacing:.2em;text-transform:uppercase;margin-top:8px}
+.lujo .home-band h2{color:#fff;font-weight:400}
+.lujo .home-band::after{background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(18,14,11,.72))}
+.lujo .spot{background:rgba(255,253,249,.92);color:var(--ink);font-family:var(--serif)}
+.lujo .lp-hero h1{color:#fff;font-weight:400}
+.lujo .lp-hero::after{background:linear-gradient(90deg,rgba(18,14,11,.82),rgba(18,14,11,.12))}
+
+/* Quiz */
+.lujo .quiz{background:var(--sand);border-radius:2px}
+.lujo .quiz-q{border-radius:2px;box-shadow:var(--sh);background:var(--white)}
+.lujo .quiz-q h3{font-size:28px}
+.lujo .quiz-steps i{height:2px;border-radius:0}
+.lujo .opt{border-radius:2px;border:1px solid var(--line);font:500 14px var(--sans);background:var(--white)}
+.lujo .opt:hover{border-color:var(--ink);transform:none;background:var(--cream)}
+.lujo .quiz-result img{border-radius:2px}
+
+/* Tarjetas de producto */
+.lujo .grid{gap:clamp(18px,2.2vw,34px)}
+.lujo .card .ph{border-radius:2px;background:#EFE8DC}
+.lujo .tag{border-radius:0;font:700 9.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;padding:7px 10px;background:var(--white)}
+.lujo .tag.red{background:var(--red)}.lujo .tag.dark{background:var(--ink);color:var(--gold-l)}.lujo .tag.gold{background:var(--gold-l);color:var(--ink)}
+.lujo .card .brandname{font-size:10px;letter-spacing:.24em;color:var(--gold-t);font-weight:600;margin-top:18px}
+.lujo .card h3{font:600 23px/1.15 var(--serif);margin:6px 0 4px}
+.lujo .card .tl{font-size:13px}
+.lujo .price{font:600 23px var(--serif);color:var(--ink);letter-spacing:0}
+.lujo .price small{font:500 11.5px var(--sans)}
+.lujo .card .swatch-row i{width:12px;height:12px}
+
+/* Razones, video, reseñas, sedes y preguntas */
+.lujo .why{gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lujo .why a{background:transparent;border-radius:0;padding:34px 28px}
+.lujo .why a+a{border-left:1px solid var(--line)}
+.lujo .why a:hover{box-shadow:none;transform:none;background:var(--cream)}
+.lujo .why b{font:500 25px/1.2 var(--serif);margin:16px 0 6px}
+.lujo .why a .go{font:600 10.5px var(--sans);letter-spacing:.2em;text-transform:uppercase;margin-top:14px}
+.lujo .vid{border-radius:2px}
+.lujo .stats div{border-top:1px solid var(--ink)}
+.lujo .stats b{font:400 64px/1 var(--serif);color:var(--red)}
+.lujo .stats span{font-size:12px;letter-spacing:.04em}
+.lujo .reviews-wrap{background:var(--cream)}
+.lujo .rev{border-radius:2px;box-shadow:none;border:1px solid var(--line);background:var(--white);padding:30px}
+.lujo .rev q{font:italic 400 21px/1.45 var(--serif)}
+.lujo .rev .av{background:var(--ink);color:var(--gold-l);font:500 17px var(--serif)}
+.lujo .stars{color:var(--gold)}
+.lujo .store{border-radius:2px;padding:32px}
+.lujo .faq summary{font:500 23px/1.3 var(--serif)}
+.lujo .faq summary::after{color:var(--gold);font-family:var(--sans);font-weight:300}
+.lujo .proj-teaser{border-radius:2px;background:linear-gradient(120deg,#1A1714,#2A2019)}
+.lujo .proj-teaser h2{color:#fff;font-weight:400}
+.lujo .proj-icons span{border-color:rgba(217,194,154,.3)}
+.lujo .proj-icons .ei{color:var(--gold-l)}
+
+/* Reina · sección del home */
+.lujo .reina-sec{background:#161311;color:#EFE7DA;position:relative;overflow:hidden}
+.lujo .reina-sec::before{content:"";position:absolute;inset:auto -10% -40% auto;width:60vw;height:60vw;border-radius:50%;background:radial-gradient(circle,rgba(155,27,32,.28),transparent 65%);pointer-events:none}
+.lujo .reina-sec .wrap{position:relative}
+.lujo .reina-sec h2{color:#fff;font-weight:400}
+.lujo .reina-sec p{color:#cbbfae}
+.lujo .reina-sec .kicker{color:var(--gold-l)}
+.lujo .reina-head{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(30px,5vw,80px);align-items:end;margin-bottom:48px}
+.lujo .reina-id{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start}
+.lujo .reina-av{width:76px;height:76px;border-radius:50%;border:1px solid rgba(217,194,154,.5);display:grid;place-items:center;position:relative}
+.lujo .reina-av::after{content:"";position:absolute;right:4px;bottom:6px;width:12px;height:12px;border-radius:50%;background:#3ddc84;border:2px solid #161311}
+.lujo .reina-av .ei{width:32px;height:32px;color:var(--gold-l)}
+.lujo .reina-pillars{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid rgba(217,194,154,.2)}
+.lujo .reina-pillars li{padding:16px 16px 16px 0;font-size:13.5px;color:#bdb1a0;border-bottom:1px solid rgba(217,194,154,.2)}
+.lujo .reina-pillars li:nth-child(2n){padding-left:16px;border-left:1px solid rgba(217,194,154,.2)}
+.lujo .reina-pillars b{display:block;font:500 22px/1.2 var(--serif);color:#fff;margin-bottom:4px}
+.lujo .reina-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(217,194,154,.16);border:1px solid rgba(217,194,154,.16)}
+.lujo .reina-card{background:#161311;border:0;color:#EFE7DA;text-align:left;padding:30px 26px 26px;display:flex;flex-direction:column;gap:12px;cursor:pointer;min-height:250px;transition:background .4s}
+.lujo .reina-card:hover{background:#221B17}
+.lujo .reina-card .ic .ei{width:26px;height:26px;color:var(--gold-l)}
+.lujo .reina-card small{font:600 10px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--gold-l)}
+.lujo .reina-card q{font:italic 400 21px/1.35 var(--serif);color:#fff;quotes:"“" "”";flex:1}
+.lujo .reina-card .go{font:600 10.5px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#cbbfae;transition:color .3s}
+.lujo .reina-card:hover .go{color:var(--gold-l)}
+.lujo .reina-note{color:#8f8475!important;margin-top:22px;max-width:760px}
+
+/* Tienda, producto, carrito y checkout */
+.lujo .shop-head{background:var(--cream);padding:56px 0 34px}
+.lujo .shop-head h1{font-weight:400}
+.lujo .crumbs{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.lujo .tabs a{border-radius:0;font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.lujo .tabs a.on{background:var(--ink);color:#fff}
+.lujo .filters,.lujo .summary,.lujo .panel,.lujo .ship-calc,.lujo .combo,.lujo .upsell{border-radius:2px}
+.lujo .fgroup h4{font-size:10.5px}
+.lujo .gmain,.lujo .thumbs button,.lujo .thumbs img{border-radius:2px}
+.lujo .pinfo h1{font-weight:400;font-size:clamp(40px,4.4vw,62px)}
+.lujo .pprice .price{font-size:36px}
+.lujo .size,.lujo .rc,.lujo .combo-item,.lujo .qtybox,.lujo .field input,.lujo .field select,.lujo .field textarea,.lujo .toolbar select,.lujo .search-in,.lujo .ship-calc select{border-radius:2px}
+.lujo .size.on,.lujo .rc.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.lujo .optlabel{font:700 10.5px var(--sans);letter-spacing:.2em}
+.lujo .drawer{background:var(--white)}
+.lujo .dhead h3{font-size:28px}
+.lujo .stepper div.on{color:var(--red)}
+.lujo .totals .grand{font-family:var(--serif)}
+.lujo .pay-box{border-radius:2px}
+.lujo .pay-top{background:linear-gradient(135deg,#1A1714,#3A1316)}
+
+/* Reina · ventana de chat */
+.lujo .chat-launch{background:var(--ink);border-radius:999px;padding:7px 22px 7px 7px;font:600 13px var(--sans);box-shadow:0 20px 40px -18px rgba(0,0,0,.6);border:1px solid rgba(217,194,154,.35)}
+.lujo .chat-launch .t{display:flex;flex-direction:column;line-height:1.2;text-align:left}
+.lujo .chat-launch .t small{font:600 9px/1.2 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold-l)}
+.lujo .chat-launch .av{background:linear-gradient(135deg,var(--red),#5E1013)}
+.lujo .chat{border-radius:4px;background:var(--white)}
+.lujo .chat-top{background:linear-gradient(135deg,#1A1714 0%,#2F1517 100%);border-bottom:1px solid rgba(217,194,154,.25)}
+.lujo .chat-top b{font:500 21px/1 var(--serif);letter-spacing:.01em}
+.lujo .chat-top .av{background:transparent;border:1px solid rgba(217,194,154,.6)}
+.lujo .chat-top .av .ei{color:var(--gold-l)}
+.lujo .msgs{background:var(--cream)}
+.lujo .msg{border-radius:14px 14px 14px 3px;box-shadow:none;border:1px solid var(--line);background:var(--white);font-size:14.5px}
+.lujo .msg.me{background:var(--ink);border-color:var(--ink);border-radius:14px 14px 3px 14px}
+.lujo .msg .ex{display:block;border-left:2px solid var(--gold);padding:2px 0 2px 10px;margin:8px 0 2px;font:italic 400 16px/1.4 var(--serif);color:var(--ink2)}
+.lujo .msg .sig{display:block;font-size:11px;color:var(--muted);margin-top:6px;letter-spacing:.04em}
+.lujo .chips{border-top:1px solid var(--line);background:var(--white)}
+.lujo .chips button{border-radius:999px;font:600 12px var(--sans);border-color:var(--line)}
+.lujo .chips button:hover{border-color:var(--ink);color:var(--ink);background:var(--cream)}
+.lujo .chat form button{background:var(--red);border-radius:50%}
+.lujo .chat input{border-radius:999px;border:1px solid var(--line);font:15px var(--sans)}
+.lujo .pcard{border-radius:3px;background:var(--white)}
+.lujo .pcard b{font:600 16px/1.15 var(--serif)}
+.lujo .pcard .acts button,.lujo .pcard .acts a{border-radius:2px;font:600 10.5px var(--sans);letter-spacing:.08em}
+.lujo .chat-nudge{border-radius:3px;border:1px solid var(--line);background:var(--white)}
+
+/* Pie de página */
+.lujo footer.site{background:#14110F;color:#bdb1a0;margin-top:0;padding:80px 0 34px}
+.lujo footer.site h4{color:var(--gold-l);font-size:10.5px;letter-spacing:.26em}
+.lujo footer.site a:hover{color:#fff}
+.lujo .paylogos a{border-radius:0}
+.lujo .legal{border-top:1px solid rgba(217,194,154,.15)}
+
+/* Toast y registro de píxel */
+.lujo .toast{border-radius:3px}
+
+/* ═══ Página «Cómo funciona» ═══ */
+.lujo .hiw-hero{background:#161311;color:#EFE7DA;padding:90px 0 70px;position:relative;overflow:hidden}
+.lujo .hiw-hero::after{content:"";position:absolute;right:-15%;top:-30%;width:70vw;height:70vw;border-radius:50%;background:radial-gradient(circle,rgba(155,27,32,.3),transparent 62%);pointer-events:none}
+.lujo .hiw-hero .wrap{position:relative;z-index:2}
+.lujo .hiw-hero h1{color:#fff;font-weight:400;max-width:980px}
+.lujo .hiw-hero p{color:#cbbfae;max-width:760px;font-size:17px}
+.lujo .hiw-hero .kicker{color:var(--gold-l)}
+.lujo .hiw-toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:34px}
+.lujo .hiw-toc a{border:1px solid rgba(217,194,154,.35);color:#EFE7DA;padding:10px 14px;font:600 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;transition:background .3s,color .3s}
+.lujo .hiw-toc a:hover{background:var(--gold-l);color:var(--ink)}
+.lujo .hiw-sec{padding:96px 0;border-bottom:1px solid var(--line)}
+.lujo .hiw-sec.alt{background:var(--cream)}
+.lujo .hiw-sec.dark{background:#161311;color:#EFE7DA;border-bottom:0}
+.lujo .hiw-sec.dark h2,.lujo .hiw-sec.dark h3{color:#fff}
+.lujo .hiw-sec.dark p{color:#cbbfae}
+.lujo .hiw-sec.dark .kicker{color:var(--gold-l)}
+.lujo .hiw-intro{max-width:820px;margin-bottom:44px}
+.lujo .fic-label{display:inline-flex;gap:8px;align-items:center;border:1px dashed var(--gold);color:var(--gold-t);font:700 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;padding:7px 10px;margin-bottom:16px}
+.lujo .hiw-sec.dark .fic-label{color:var(--gold-l)}
+/* Línea de tiempo del proceso */
+.lujo .proc{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.lujo .proc>div{background:var(--white);padding:28px 24px;position:relative;min-height:230px;display:flex;flex-direction:column}
+.lujo .proc .n{font:400 46px/1 var(--serif);color:var(--gold)}
+.lujo .proc h3{font-size:22px;margin:12px 0 8px}
+.lujo .proc p{font-size:13.5px;margin:0 0 12px;flex:1}
+.lujo .proc .who{font:700 9.5px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+/* Historia de ficción */
+.lujo .story{display:grid;grid-template-columns:320px 1fr;gap:clamp(24px,4vw,60px);align-items:start}
+.lujo .story-cast{position:sticky;top:110px;border:1px solid rgba(217,194,154,.25);padding:26px}
+.lujo .story-cast h3{font-size:30px;margin:0 0 6px}
+.lujo .story-cast dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:18px 0 0;font-size:13px}
+.lujo .story-cast dt{color:var(--gold-l);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:10px;padding-top:3px}
+.lujo .story-cast dd{margin:0;color:#e3d9c8}
+.lujo .story-score{margin-top:18px}
+.lujo .story-score i{display:block;height:3px;background:rgba(255,255,255,.12);position:relative;margin-top:8px}
+.lujo .story-score i b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .6s var(--ease)}
+.lujo .story-steps{display:grid;gap:0}
+.lujo .chap{display:grid;grid-template-columns:96px 1fr;gap:24px;padding:30px 0;border-top:1px solid rgba(217,194,154,.18);opacity:.35;transition:opacity .5s}
+.lujo .chap.on{opacity:1}
+.lujo .chap .when{font:italic 400 22px/1.1 var(--serif);color:var(--gold-l)}
+.lujo .chap .when small{display:block;font:600 9.5px/1.4 var(--sans);font-style:normal;letter-spacing:.18em;text-transform:uppercase;color:#8f8475;margin-top:6px}
+.lujo .chap h3{font-size:26px;margin:0 0 8px}
+.lujo .chap .bub{background:rgba(255,255,255,.05);border:1px solid rgba(217,194,154,.15);padding:12px 14px;margin:8px 0;font-size:14px;color:#efe7da;max-width:620px;border-radius:3px}
+.lujo .chap .bub.r{border-left:2px solid var(--gold)}
+.lujo .chap .bub.c{margin-left:auto;background:rgba(155,27,32,.18);border-color:rgba(155,27,32,.4)}
+.lujo .chap .bub span{display:block;font:700 9.5px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-l);margin-bottom:4px}
+.lujo .chap .sys{font-size:12px;color:#a99d8c;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.lujo .chap .sys code{background:rgba(217,194,154,.1);color:var(--gold-l);padding:3px 7px;font:600 11px ui-monospace,Consolas,monospace;border-radius:2px}
+.lujo .story-ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.lujo .hiw-sec.dark .btn.ghost{color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.lujo .hiw-sec.dark .btn.ghost:hover{background:#fff;color:var(--ink)}
+/* Arquitectura */
+.lujo .arch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.lujo .layer{border:1px solid var(--line);background:var(--white);padding:26px;border-radius:2px}
+.lujo .layer h3{font-size:24px;margin:0 0 4px}
+.lujo .layer .sub{font:700 9.5px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold-t)}
+.lujo .layer ul{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:10px;font-size:13.5px}
+.lujo .layer li{padding-left:16px;position:relative;color:var(--ink2)}
+.lujo .layer li::before{content:"";position:absolute;left:0;top:.7em;width:6px;height:1px;background:var(--red)}
+.lujo .layer li b{color:var(--ink)}
+.lujo .flowline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:30px 0 0;font-size:12px}
+.lujo .flowline span{border:1px solid var(--line);background:var(--white);padding:9px 12px;font-weight:600}
+.lujo .flowline i{color:var(--gold);font-style:normal}
+.lujo pre.code{background:#161311;color:#e3d9c8;padding:20px;font:12.5px/1.6 ui-monospace,Consolas,monospace;overflow:auto;border-radius:2px;margin:0}
+/* Tablas */
+.lujo table.lux{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--white)}
+.lujo table.lux th,.lujo table.lux td{padding:14px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.lujo table.lux th{font:700 10px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-t);background:var(--cream)}
+.lujo table.lux td:first-child{font-weight:700;color:var(--ink)}
+.lujo table.lux .best{background:#FBF6EC}
+.lujo .tbl-wrap{overflow-x:auto;border:1px solid var(--line)}
+.lujo .ok{color:#2e7d4f;font-weight:700}.lujo .mid{color:#a36b12;font-weight:700}.lujo .no{color:var(--red);font-weight:700}
+/* Auditoría */
+.lujo .audit{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.lujo .audit>div{border:1px solid var(--line);padding:26px;background:var(--white)}
+.lujo .audit h3{font-size:24px;margin:0 0 4px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.lujo .audit h3 span{font:600 11px var(--sans);letter-spacing:.14em;color:var(--gold-t)}
+.lujo .audit ul{padding-left:18px;margin:12px 0 0;font-size:13.5px;display:grid;gap:7px}
+.lujo .audit li.fix::marker{content:"✓  ";color:#2e7d4f}
+.lujo .audit li.gap::marker{content:"→  ";color:var(--red)}
+/* Checklist */
+.lujo .golive{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.lujo .golive>div{border-top:2px solid var(--ink);padding-top:16px}
+.lujo .golive h3{font-size:22px;margin:0 0 10px}
+.lujo .golive label{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.lujo .golive input{accent-color:var(--red);margin-top:4px}
+.lujo .golive small{display:block;color:var(--muted);font-size:11.5px}
+.lujo .meter{height:3px;background:var(--line);margin:24px 0 8px;position:relative}
+.lujo .meter b{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .5s}
+/* Simulador */
+.lujo .sim{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(24px,4vw,60px);align-items:start}
+.lujo .sim-in{display:grid;gap:18px}
+.lujo .sim-in label{display:grid;gap:6px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--ink2)}
+.lujo .sim-in label span{display:flex;justify-content:space-between}
+.lujo .sim-in label output{font:600 18px var(--serif);color:var(--ink)}
+.lujo .sim-in input[type=range]{accent-color:var(--red);width:100%}
+.lujo .sim-out{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+.lujo .sim-out div{background:var(--white);padding:22px}
+.lujo .sim-out small{display:block;font:700 9.5px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold-t)}
+.lujo .sim-out b{display:block;font:500 32px/1.1 var(--serif);margin-top:6px}
+.lujo .sim-out .big{grid-column:1/-1;background:#161311;color:#fff}
+.lujo .sim-out .big b{font-size:44px;color:var(--gold-l)}
+.lujo .sim-out .big small{color:#cbbfae}
+.lujo .levers{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.lujo .levers>div{padding:24px;border:1px solid var(--line);background:var(--white)}
+.lujo .levers b{display:block;font:500 22px/1.2 var(--serif);margin-bottom:6px}
+.lujo .levers p{font-size:13.5px;margin:0}
+.lujo .levers .kpi-t{display:block;margin-top:10px;font:700 9.5px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+/* Guiones de Reina */
+.lujo .reina-rules{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.lujo .reina-rules>div{border:1px solid rgba(217,194,154,.2);padding:24px}
+.lujo .reina-rules b{display:block;font:500 22px var(--serif);color:#fff;margin-bottom:6px}
+.lujo .reina-rules p{font-size:13.5px;margin:0}
+.lujo .obj{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:26px}
+.lujo .obj>div{background:var(--white);padding:20px 22px}
+.lujo .obj q{display:block;font:italic 400 20px/1.3 var(--serif);color:var(--ink);margin-bottom:8px}
+.lujo .obj p{font-size:13.5px;margin:0}
+
+/* Responsive */
+@media (max-width:1100px){
+ .lujo .nav a{padding:12px 8px;letter-spacing:.12em;font-size:11px}
+ .lujo .reina-grid{grid-template-columns:repeat(2,1fr)}
+ .lujo .proc{grid-template-columns:repeat(2,1fr)}
+ .lujo .arch-grid,.lujo .golive,.lujo .levers,.lujo .reina-rules{grid-template-columns:1fr 1fr}
+}
+@media (max-width:900px){
+ .lujo .nav{background:var(--white);padding-top:96px}
+ .lujo .nav a{font-size:13px;padding:16px 4px;border-bottom:1px solid var(--line)}
+ .lujo .nav a::after{display:none}
+ .lujo .lux-hero .wrap{grid-template-columns:1fr;min-height:auto;padding-top:34px;gap:34px}
+ .lujo .lux-art{height:auto;aspect-ratio:1/1.02;min-height:0}
+ .lujo .lux-art .lux-arch{width:78%}
+ .lujo .section,.lujo .hiw-sec{padding:72px 0}
+ .lujo .reina-head{grid-template-columns:1fr}
+ .lujo .why a+a{border-left:0}
+ .lujo .why a{border-bottom:1px solid var(--line)}
+ .lujo .story{grid-template-columns:1fr}
+ .lujo .story-cast{position:static}
+ .lujo .sim,.lujo .audit{grid-template-columns:1fr}
+ .lujo .obj{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+ .lujo .hbar{height:66px}
+ .lujo .preview-flag{font-size:9.5px;letter-spacing:.08em}
+ .lujo h1,.lujo .lux-hero h1{font-size:44px}
+ .lujo h2{font-size:36px}
+ .lujo .lux-facts{grid-template-columns:1fr}
+ .lujo .lux-facts div,.lujo .lux-facts div+div{padding:14px 0;border-left:0;border-bottom:1px solid var(--line)}
+ .lujo .lux-tag{left:0;top:6%;max-width:200px;padding:12px 14px}
+ .lujo .lux-tag b{font-size:17px}
+ .lujo .lux-art .lux-inset{width:44%;border-width:6px}
+ .lujo .reina-grid,.lujo .proc,.lujo .arch-grid,.lujo .golive,.lujo .levers,.lujo .reina-rules{grid-template-columns:1fr}
+ .lujo .reina-card{min-height:0}
+ .lujo .reina-pillars{grid-template-columns:1fr}
+ .lujo .reina-pillars li:nth-child(2n){padding-left:0;border-left:0}
+ .lujo .reina-id{grid-template-columns:1fr}
+ .lujo .chap{grid-template-columns:1fr;gap:8px}
+ .lujo .sim-out{grid-template-columns:1fr}
+ .lujo .countdown b{font-size:34px}
+ .lujo .room span{font-size:24px}
+ .lujo .chat-launch{padding:7px}
+}
+
+/* CRM · leads de Reina */
+.lujo .rl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.lujo .rl{border-radius:2px;background:var(--white)}
+.lujo .rl-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.lujo .rl-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:16px 0;font-size:13px}
+.lujo .rl-dl dt{font:700 9.5px/1.9 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-t)}
+.lujo .rl-dl dd{margin:0}
+.lujo .rl-next{background:var(--cream);border-left:2px solid var(--red);padding:10px 12px;margin-bottom:10px}
+.lujo .rl-next span{display:block;font:700 9.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.lujo .rl-next b{font-size:13.5px}
+.lujo .rl details summary{cursor:pointer;color:var(--ink2)}
+.lujo .rl-log{max-height:260px;overflow:auto;margin-top:8px;display:grid;gap:6px}
+.lujo .rl-log p{margin:0;font-size:12.5px;padding:8px 10px;background:var(--cream);border-radius:2px}
+.lujo .rl-log p.c{background:var(--ink);color:#fff;margin-left:18px}
+.lujo .rl-log p span{display:block;font:700 9px var(--sans);letter-spacing:.16em;text-transform:uppercase;opacity:.7;margin-bottom:2px}
+.lujo .crm .phone{border-radius:28px}
+.lujo .hiw-hero h1 em,.lujo .hiw-sec.dark h2 em,.lujo .reina-sec h2 em{color:var(--gold-l)}
+.lujo :is(h1,h2,h3,.serif) *{font-family:inherit}
+.lujo .story>*,.lujo .chap>div{min-width:0}
+.lujo .chap .bub{width:fit-content;max-width:min(620px,100%)}
+.lujo .chat form button .ei{color:#fff;width:20px;height:20px}
