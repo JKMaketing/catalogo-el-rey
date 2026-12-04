@@ -173,7 +173,7 @@ window.REY = (() => {
   const homes = [
     { img: 'h-vancouver', place: 'Pereira', title: 'Una sala para recibir', spots: [{ x: 50, y: 58, id: 'sala-vancouver' }] },
     { img: 'h-orion', place: 'Eje Cafetero', title: 'Comidas largas, mejores conversaciones', spots: [{ x: 48, y: 62, id: 'comedor-orion' }] },
-    { img: 'h-gd', place: 'Eje Cafetero', title: 'Dormir como un rey', spots: [{ x: 52, y: 62, id: 'colchon-gran-duque' }, { x: 30, y: 40, id: 'almohada-viscoelastica' }] },
+    { img: 'h-gd', place: 'Eje Cafetero', title: 'Una habitación para descansar', spots: [{ x: 52, y: 62, id: 'colchon-gran-duque' }, { x: 30, y: 40, id: 'almohada-viscoelastica' }] },
     { img: 'h-roma', place: 'Eje Cafetero', title: 'Luz, vista y calma', spots: [{ x: 45, y: 60, id: 'sala-roma' }] },
     { img: 'h-venecia', place: 'Eje Cafetero', title: 'Terciopelo que invita a quedarse', spots: [{ x: 40, y: 62, id: 'sala-venecia' }] },
     { img: 'h-capriani', place: 'Eje Cafetero', title: 'Clásico que nunca falla', spots: [{ x: 55, y: 60, id: 'sala-capriani' }] }
@@ -182,9 +182,9 @@ window.REY = (() => {
   // Landings para pauta (subpáginas)
   const landings = {
     'colchones-pereira': { kicker: 'COLCHONES EN PEREIRA', h: 'En Pereira preferimos dormir como se debe.', p: 'Fábrica y punto de venta en la vía Cerritos. Envío gratis en Pereira y Dosquebradas.', img: 'h-gd', filter: p => p.brand === C, city: 'Pereira' },
-    'colchones-cartago': { kicker: 'COLCHONES EN CARTAGO', h: 'Cartago ya duerme como un rey.', p: 'Visítanos en la carrera 6 con calle 11 o compra aquí: envío gratis en Cartago.', img: 'h-almacen', filter: p => p.brand === C, city: 'Cartago' },
+    'colchones-cartago': { kicker: 'COLCHONES EN CARTAGO', h: 'Colchones El Rey en Cartago.', p: 'Visítanos en la carrera 6 con calle 11 o compra aquí: envío gratis en Cartago.', img: 'h-almacen', filter: p => p.brand === C, city: 'Cartago' },
     'salas-eje-cafetero': { kicker: 'SALAS EN EL EJE CAFETERO', h: 'La sala que tu casa estaba esperando.', p: 'Elige el color en la foto, recíbela en casa y págala a cuotas con Addi o Sistecrédito.', img: 'h-venecia', filter: p => p.cat === 'salas' },
-    'habitacion': { kicker: 'HABITACIÓN', h: 'Tu habitación, tu reino.', p: 'Colchones, camas y almohadas para que despiertes sin dolor y con energía de rey.', img: 'h-gd', filter: p => p.room === 'habitacion' },
+    'habitacion': { kicker: 'HABITACIÓN', h: 'Todo para tu habitación.', p: 'Colchones, camas y almohadas para que despiertes descansado y sin dolor.', img: 'h-gd', filter: p => p.room === 'habitacion' },
     'sala': { kicker: 'SALA', h: 'La vida pasa en la sala. Hazle espacio.', p: 'Salas, esquineras y complementos en telas que eliges desde tu celular.', img: 'h-vancouver', filter: p => p.room === 'sala' },
     'comedor': { kicker: 'COMEDOR', h: 'Que nadie se quiera levantar de la mesa.', p: 'Comedores con cubierta efecto mármol y sillas tapizadas.', img: 'h-orion', filter: p => p.room === 'comedor' },
     'apartamento-nuevo': { kicker: 'ESTRENAS APARTAMENTO', h: 'Amuebla tu apartamento nuevo en una sola compra.', p: 'Colchón + sala + comedor con envío gratis en 6 ciudades y cuotas con Addi o Sistecrédito.', img: 'h-roma', filter: p => p.bestseller }
@@ -192,7 +192,7 @@ window.REY = (() => {
 
   // Base de conocimiento del asistente
   const kb = {
-    slogan: 'Somos Colchones El Rey, ¡añoooos vendiendo colchones! 👑',
+    slogan: 'Colchones El Rey · colchones y muebles de fábrica en el Eje Cafetero',
     pay: 'Tarjeta débito/crédito, PSE, Nequi y crédito con Addi o Sistecrédito',
     credit: 'Addi y Sistecrédito',
     warrantyGD: '5 años de garantía en el Gran Duque (no cubre el forro por humedad)',
@@ -205,7 +205,7 @@ window.REY = (() => {
     nav: 'Navidad', tab: '🎁 Navidad', kicker: 'Temporada de Navidad', ghost: 'NAVIDAD',
     shopT: 'Navidad en El Rey', shopK: 'Temporada de Navidad',
     shopP: 'Selección de Navidad: precios especiales, base cama gratis y combos. Hasta agotar unidades.',
-    h2: 'Que diciembre los encuentre durmiendo como reyes.',
+    h2: 'Estrena colchón y sala antes de Navidad.',
     p: 'Para estrenar casa antes de que lleguen las visitas o para regalarles descanso a los papás. Base cama gratis con el Gran Duque doble, envío gratis en 6 ciudades y cuotas con Addi o Sistecrédito.',
     tag: 'Hasta agotar unidades · entregas antes del 24 por confirmar',
     label: 'Faltan para Nochebuena', end: '2026-12-24T00:00:00-05:00', after: 'Promociones vigentes hasta agotar unidades.',
