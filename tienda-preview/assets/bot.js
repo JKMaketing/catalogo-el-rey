@@ -36,11 +36,11 @@ function pcard(p, si) {
   return '<div class="pcard"><img src="' + H.img(p.imgs[0], 400) + '" alt=""><div><b>' + H.esc(p.name) + '</b><span class="small muted">' + H.esc(p.sizes[s].l) + '</span><div class="price">' + H.money(p.sizes[s].p) + '</div><div class="acts"><button data-badd="' + p.id + '|' + s + '">Agregar</button><a href="' + H.url('producto/' + p.id + '/') + '" data-bgo>Ver ficha</a></div></div></div>';
 }
 async function bot(parts, ch) {
-  const typing = add('<span class="typing"><i></i><i></i><i></i></span>');
-  await sleep(Math.min(1300, 420 + String(parts[0]?.[1] || '').length * 6));
-  typing.remove();
-  const shown = [];
+  chips([]);
+  const shown = []; let first = true;
   for (const [k, v, s] of parts) {
+    if (k !== 'p' && !v) continue;
+    if (k === 't') { const len = String(v).replace(/<[^>]+>/g, '').length, typing = add('<span class="typing"><i></i><i></i><i></i></span>'); await sleep(first ? Math.min(1300, 450 + len * 6) : Math.min(1100, 350 + len * 4)); typing.remove(); first = false }
     if (k === 't') add(v);
     else if (k === 'p') { shown.push(v); const w = document.createElement('div'); w.innerHTML = pcard(v, s); el.querySelector('#msgs').append(w.firstChild) }
     else if (k === 'h') { const w = document.createElement('div'); w.innerHTML = v; el.querySelector('#msgs').append(w.firstChild) }
@@ -207,7 +207,7 @@ function recommend() {
     if (ctx.size && ctx.size !== 'Doble' && top.length === 1 && top[0][0].id === 'colchon-gran-duque') out.push(['t', 'En medida ' + ctx.size.toLowerCase() + ' el que manejamos es el Gran Duque; los demás colchones vienen en 1,40 × 1,90. Ten en cuenta: esa medida tiene precio de referencia y te lo confirma el asesor.']);
     const si = p => (top.find(x => x[0] === p) || [0, p.defSize ?? 0])[1];
     const first = top[0][0];
-    if (ctx.who === 'pareja' || ctx.who === 'familia') out.push(['t', scCouple()]);
+    if ((ctx.who === 'pareja' || ctx.who === 'familia') && !ctx.coupleShown) { ctx.coupleShown = true; out.push(['t', scCouple()]) }
     if (ctx.dims) out.push(['t', scFit(first, si(first), ctx.dims)]);
     if (ctx.city) out.push(['t', scShip(first.sizes[si(first)].p, ctx.city)]);
     if (note) out.push(['t', scPay(first.sizes[si(first)].p)]);
@@ -227,7 +227,7 @@ function recommend() {
 const N = () => ctx.name ? ', ' + ctx.name : '';
 const ex = t => '<span class="ex">' + t + '</span>';
 const cap = w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
-const askNameLine = () => { if (ctx.name || ctx.askName === 'no') return ''; ctx.askName = true; return '¿Cómo te llamas? Así te atiendo de forma personalizada.' };
+const askNameLine = () => { if (ctx.name || ctx.askName === 'no' || ctx.nameAsked) return ''; ctx.askName = true; ctx.nameAsked = true; return '¿Cómo te llamas? Así te atiendo de forma personalizada.' };
 const STOP = /^(si|no|ok|okay|gracias|hola|listo|dale|bueno|claro|vale|cuotas|envio|garantia|medidas|colores|pagar|nada|ninguno|ninguna|tal vez|quizas|depende|todo|ambos|familia|pareja|solo|sola|doble|queen|king|sencillo|semidoble|sala|comedor|colchon|cama|promos|resumen|perfecto|genial|super|chevere|seguir aqui|cuanto|precio|ayuda|asesor|ninguna)$/;
 function nameOf(raw, q) {
   const m = raw.match(/(?:me llamo|mi nombre es)\s+([A-Za-zÁÉÍÓÚÑáéíóúñ]{3,})/i) || raw.match(/(?:^|\s)(?:soy|habla|te habla|le habla)\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})/);
@@ -245,7 +245,7 @@ function moodOf(q) {
 }
 const OBJ = [['precio', /caro|costoso|no me alcanza|esta duro|mucha plata|rebaj|descuento|mas barato/], ['lo va a pensar', /lo pienso|lo voy a pensar|pensarlo|consultarlo|hablarlo con|lo hablo/], ['confianza', /confia|estafa|es seguro|fraude|no confio|miedo/], ['competencia', /otro lado|otra tienda|mas barato en|homecenter|falabella|alkosto|mercado libre/], ['tiempo de entrega', /cuando me llega|cuanto (se )?demora|cuanto tarda|tiempo de entrega/], ['durabilidad', /se hunde|cuanto dura|calidad/], ['firmeza', /muy duro|muy blando|firmeza/]];
 function nextQ() {
-  if (!ctx.need) return ['¿Qué quieres mejorar primero: tu descanso, la sala o el comedor?', ['Mi descanso', 'La sala', 'El comedor']];
+  if (!ctx.need) return ['¿Por dónde empezamos: tu descanso, la sala o el comedor?', ['Mi descanso', 'La sala', 'El comedor']];
   if (ctx.need === 'sleep' && !ctx.who) return ['¿Duermes solo, en pareja o con niños o mascotas?', ['Duermo solo', 'En pareja', 'Familia con niños']];
   if (ctx.need === 'sala' && !ctx.who) return ['¿Cuántas personas usan la sala normalmente? ¿Recibes visitas seguido?', ['Somos 2', 'Somos 4', 'Recibo visitas']];
   if (!ctx.budget) return ['¿Qué presupuesto te gustaría cuidar? Sin pena: así no te muestro cosas que no van contigo.', ['Hasta 1 millón', 'Hasta 2 millones', 'Hasta 3 millones']];
@@ -278,13 +278,14 @@ function saveLead() {
   H.store.set('rey.leads', L.slice(0, 20));
 }
 
-/* ───── Banco de situaciones: empatía + ejemplo hipotético + una sola pregunta ───── */
+/* ───── Banco de situaciones (interno): el cliente no las ve como menú. El bot las reconoce en lo que
+   escribe (SC_RE) y responde con empatía + ejemplo hipotético + una sola pregunta. ───── */
 const GD = () => byId('colchon-gran-duque');
 const SC = {
-  hola: { say: 'Hola', ch: ['Quiero un colchón', 'Busco sala', 'Comedor', 'Hablar con asesor'], run: () => [['t', 'Hola, soy El Rey, el asesor virtual de Colchones y Muebles El Rey. Te ayudo con productos, medidas, precios, envíos y formas de pago.'], ['t', 'Para recomendarte bien, cuéntame qué necesitas. Si te sirve, empieza por una de estas situaciones:'], ['h', sugg()], ['t', askNameLine()]] },
+  hola: { say: 'Hola', ch: [], run: () => { ctx.askName = true; ctx.nameAsked = true; return [['t', 'Hola, soy El Rey, el asesor virtual de Colchones y Muebles El Rey. Estoy aquí para ayudarte a elegir con calma.'], ['t', '¿Con quién tengo el gusto?']] } },
   mudanza: { say: 'Nos entregan el apartamento el 15 y todavía no tenemos ni dónde dormir.', ch: ['Dónde dormir', 'La sala', 'Todo el apartamento', 'Me entregan pronto'], run: () => { ctx.need = null; return [['t', 'Felicitaciones por la casa nueva' + N() + '. Una mudanza tiene muchos frentes; lo primero es resolver dónde dormir desde la primera noche.'], ['t', 'Te pongo un ejemplo (imaginario, pero pasa mucho):' + ex('Una pareja recibe las llaves a mitad de diciembre. Primero resuelve dónde dormir: un Gran Duque doble, que trae la base cama gratis. Ya instalados, eligen con calma la sala para recibir a la familia en Navidad. Todo con una sola entrega coordinada y a cuotas.')], ['p', GD(), sizeIdx(GD(), 'Doble')], ['t', '¿Qué es lo más urgente para ti: dónde dormir, la sala o el comedor? Si ya tienes la fecha de entrega del apartamento, cuéntamela y la tengo en cuenta.'], ['t', askNameLine()]] } },
   pareja: { say: 'Uno se mueve toda la noche y el otro se despierta con cualquier cosa.', ch: ['Mide 3 x 3 m', 'Mide 3 x 4 m', 'Mejor la doble', 'Cuotas'], run: () => { ctx.need = 'sleep'; ctx.who = 'pareja'; return [['t', 'Que uno se mueva y el otro se despierte es más común de lo que parece' + N() + ', y afecta el descanso de los dos.'], ['t', 'Te pongo un ejemplo con números:' + ex('En una cama doble (140 cm) cada uno tiene 70 cm: menos que una cama sencilla. En una queen (160) ganan 10 cm cada uno, y en una king (200) tienen un metro por persona. Muchas veces el problema no es la pareja: es el espacio.')], ['t', 'El que más eligen las parejas es el Gran Duque. Los invitamos a visitarnos y probarlo juntos en el almacén: es la mejor forma de tomar la decisión.'], ['p', GD(), sizeIdx(GD(), 'Queen')], ['t', '¿Cuánto mide su habitación? Con eso les digo si les cabe la queen sin quedar apretados.'], ['t', askNameLine()]] } },
-  espalda: { say: 'Me levanto más cansado de lo que me acuesto. Ya no sé si es el colchón.', ch: ['Más de 8 años', 'Duermo solo', 'En pareja', '¿Lo puedo probar?'], run: () => { ctx.need = 'sleep'; return [['t', 'Levantarse más cansado de lo que uno se acostó es muy frustrante' + N() + '. Te entiendo de verdad.'], ['t', 'Primero lo importante: no soy médico. Si el dolor es fuerte o frecuente, vale la pena consultarlo con un profesional de salud.'], ['t', 'Te pongo un ejemplo (imaginario, pero muy común):' + ex('Alguien dice "yo duermo bien", pero su colchón tiene nueve años y ya cedió en el centro. Se acuesta en uno firme, se queda callado un minuto y dice: "con razón". El cuerpo se acostumbra a dormir mal sin darse cuenta.')], ['t', 'Quienes buscan soporte suelen elegir el Gran Duque: sensación de firmeza, doble pillow top y 40 cm de altura.'], ['p', GD(), sizeIdx(GD(), ctx.size)], ['t', '¿Hace cuánto tienes tu colchón actual? ¿Duermes solo o en pareja?'], ['t', askNameLine()]] } },
+  espalda: { say: 'Me levanto más cansado de lo que me acuesto. Ya no sé si es el colchón.', ch: ['Más de 8 años', 'Duermo solo', 'En pareja', '¿Lo puedo probar?'], run: () => { ctx.need = 'sleep'; return [['t', 'Levantarse más cansado de lo que uno se acostó es muy frustrante' + N() + '. Te entiendo de verdad.'], ['t', ctx.pain ? 'Primero lo importante: no soy médico. Si el dolor es fuerte o frecuente, vale la pena consultarlo con un profesional de salud.' : ''], ['t', 'Te pongo un ejemplo (imaginario, pero muy común):' + ex('Alguien dice "yo duermo bien", pero su colchón tiene nueve años y ya cedió en el centro. Se acuesta en uno firme, se queda callado un minuto y dice: "con razón". El cuerpo se acostumbra a dormir mal sin darse cuenta.')], ['t', 'Quienes buscan soporte suelen elegir el Gran Duque: sensación de firmeza, doble pillow top y 40 cm de altura.'], ['p', GD(), sizeIdx(GD(), ctx.size)], ['t', '¿Hace cuánto tienes tu colchón actual? ¿Duermes solo o en pareja?'], ['t', askNameLine()]] } },
   regalo: { say: 'Quiero regalar un colchón esta Navidad.', ch: ['Para mis papás', 'Para mi pareja', 'Para mi hijo que se independiza'], run: () => { ctx.need = 'sleep'; return [['t', 'Un colchón es un regalo que se usa todas las noches' + N() + '.'], ['t', '¿Para quién es? Así te ayudo a acertar con la medida sin dañar la sorpresa.'], ['t', askNameLine()]] } },
   papas: { say: 'Quiero darles a mis papás el colchón que se merecen después de tantos años.', ch: ['Doble', 'Queen', 'No sé la medida', 'Viven en Pereira'], run: () => { ctx.need = 'sleep'; ctx.who = 'pareja'; return [['t', 'Es un muy buen regalo' + N() + ': un colchón nuevo se nota desde la primera noche.'], ['t', 'Te pongo un ejemplo (imaginario):' + ex('Una hija vive en Bogotá y sus papás en Dosquebradas. Ella paga desde el celular, a cuotas, y el asesor coordina la entrega directamente con ellos. En Navidad los papás estrenan cama y ella se entera por la foto que le mandan al WhatsApp.')], ['p', GD(), sizeIdx(GD(), 'Doble')], ['t', 'Para no fallar: ¿en qué municipio viven tus papás y qué medida tiene su cama? Si no sabes la medida, la confirmamos sin dañar la sorpresa (las fechas de entrega se confirman con el almacén).'], ['t', askNameLine()]] } },
   visitas: { say: 'Vienen los suegros en Navidad y la sala ya no da más.', ch: ['Somos 4', 'Somos 6', 'Apartamento pequeño', 'Ver colores'], run: () => { ctx.need = 'sala'; ctx.who = 'visitas'; return [['t', 'En diciembre es normal recibir más visitas' + N() + '. La idea es que todos tengan dónde sentarse y, si se quedan, dónde dormir.'], ['t', 'Te pongo un ejemplo (imaginario):' + ex('Una familia recibe a los suegros para las novenas. Con un sofá cama, la sala sirve de día para rezar la novena y comer buñuelos, y de noche se convierte en la cama de los invitados. Cero colchones en el piso.')], ['p', byId('sofa-cama')], ['p', byId('sala-boston')], ['t', '¿Cuántas personas se sientan normalmente en tu sala? Y si sabes cuánto mide la pared donde va, mejor.'], ['t', askNameLine()]] } },
@@ -294,11 +295,8 @@ const SC = {
   primer: { say: 'Es mi primer apartamento y quiero arrancar bien.', ch: ['Hasta 1 millón', 'Apartamento pequeño', 'Cuotas'], run: () => [['t', 'Felicitaciones por tu primer apartamento' + N() + '.'], ['t', 'Te pongo un ejemplo (imaginario):' + ex('Alguien que estrena apartaestudio empieza por lo que usa todos los días: un buen colchón. La sala llega después, y si el espacio es pequeño, un sofá cama hace doble turno para cuando llegan los amigos.')], ['p', byId('colchon-pillow-confort')], ['p', byId('sofa-cama')], ['t', '¿Qué presupuesto quieres cuidar para empezar? Lo armamos por partes, sin afán.'], ['t', askNameLine()]] },
   bebe: { say: 'Viene un bebé en camino y queremos organizar la habitación.', ch: ['Queen', 'King', 'Hablar con asesor'], run: () => { ctx.need = 'sleep'; ctx.who = 'familia'; return [['t', 'Felicitaciones' + N() + '.'], ['t', 'Para ser claros: en la tienda en línea no tenemos cunas; si hay en el almacén, te lo confirma el asesor.'], ['t', 'Te pongo un ejemplo (imaginario):' + ex('Muchas familias descubren a los pocos meses que el bebé termina en la cama de los papás a las 3 a. m. Por eso algunas aprovechan y pasan de doble a queen o king: ese espacio extra se agradece.')], ['p', GD(), sizeIdx(GD(), 'Queen')], ['t', '¿Cuánto mide la habitación? Así te digo si cabe una medida más grande.']] } }
 };
-const SC_RE = [['papas', /mis papas|mis padres|para mi mama|para mi papa|a mi mama|a mi papa/], ['regalo', /regalo|regalar|aguinaldo/], ['mudanza', /mudanza|me mudo|nos mudamos|trasteo|casa nueva|apartamento nuevo|estreno (casa|apartamento)|me entregan el apartamento|nos entregan/], ['pareja', /recien casad|nos casamos|me case|se mueve mucho|se mueve toda|ronca|me despierta|nos despertamos/], ['mascotas', /perro|gato|mascota|se ensucia|antifluid|ninos pequenos/], ['hundido', /hundid|ya tiene (la )?forma|se le salen los resortes|resortes salidos|tiene (\d+|ocho|nueve|diez|doce|quince) anos|mas de (\d+|ocho|diez) anos/], ['visitas', /llegan (las )?visitas|vienen (mis|los) (suegros|papas|familiares|primos)|novena|vienen a quedarse/], ['primer', /primer apartamento|me independic|se independiza|vivo sol[oa] por primera|estudiante|universidad/], ['bebe', /\bbebe\b|embarazad|cuna/]];
+const SC_RE = [['papas', /mis papas|mis padres|para mi mama|para mi papa|a mi mama|a mi papa/], ['regalo', /regalo|regalar|aguinaldo/], ['mudanza', /mudanza|me mudo|nos mudamos|trasteo|casa nueva|apartamento nuevo|estreno (casa|apartamento)|me entregan el apartamento|nos entregan/], ['pareja', /recien casad|nos casamos|me case|se mueve mucho|se mueve toda|ronca|me despierta|nos despertamos/], ['mascotas', /perro|gato|mascota|se ensucia|antifluid|ninos pequenos/], ['hundido', /hundid|ya tiene (la )?forma|se le salen los resortes|resortes salidos|tiene (\d+|ocho|nueve|diez|doce|quince) anos|mas de (\d+|ocho|diez) anos/], ['visitas', /llegan (las )?visitas|vienen (mis|los) (suegros|papas|familiares|primos)|novena|vienen a quedarse/], ['primer', /primer apartamento|me independic|se independiza|vivo sol[oa] por primera|estudiante|universidad/], ['bebe', /\bbebe\b|embarazad|cuna/], ['espalda', /me levanto (mas |muy )?cansad|amanezco (cansad|con dolor|adolorid)|me levanto con dolor|dolor de espalda|me duele la espalda|no descanso|duermo mal/], ['cuotas', /no me lo puedo gastar|pagar de a poco|pagar por partes|no (lo )?puedo pagar de (una|contado)|no tengo (toda )?la plata|a cuotas sin tarjeta|algo bueno pero (barato|economico)/]];
 
-/* ───── Situaciones frecuentes: sugerencias dentro del chat ───── */
-const SUGG = [['sc:mudanza', 'Nos mudamos y no tenemos dónde dormir'], ['sc:espalda', 'Me levanto con dolor de espalda'], ['sc:pareja', 'En pareja, uno se mueve y el otro se despierta'], ['sc:hundido', 'Mi colchón ya se hundió'], ['sc:papas', 'Quiero regalar un colchón a mis papás'], ['sc:visitas', 'Vienen visitas y la sala no alcanza'], ['sc:mascotas', 'Necesito una sala resistente (niños o mascotas)'], ['sc:cuotas', 'Quiero algo bueno pagando a cuotas']];
-const sugg = () => '<div class="sugg"><span>Situaciones frecuentes</span>' + SUGG.map(([k, t]) => '<button data-c="' + k + '">' + H.esc(t) + '</button>').join('') + '</div>';
 
 /* ───── Respuesta principal ───── */
 function reply(raw) {
@@ -329,12 +327,12 @@ function reply(raw) {
   const nm2 = nameOf(raw, q);
   if (nm2) {
     const first = !ctx.name; ctx.name = nm2; ctx.askName = false;
-    if (norm(raw).trim().split(' ').length <= 3) { const nq = nextQ(); return say([['t', vary(['Mucho gusto, ' + nm2 + '.', 'Un gusto, ' + nm2 + '.', 'Encantado de atenderte, ' + nm2 + '.'])], ['t', first && (ctx.scen || ctx.need) ? 'Sigamos con lo tuyo. ' + (nq ? nq[0] : '¿Te muestro las opciones o prefieres que te envíe la cotización?') : (nq ? nq[0] : '¿En qué te ayudo?')]], nq ? nq[1] : ['Enviarme la cotización', 'Pagar ahora']) }
+    if (norm(raw).trim().split(' ').length <= 3) { const nq = nextQ(); return say([['t', vary(['Mucho gusto, ' + nm2 + '.', 'Un gusto, ' + nm2 + '.', 'Encantado de atenderte, ' + nm2 + '.'])], ['t', first && (ctx.scen || ctx.need) ? 'Sigamos. ' + (nq ? nq[0] : '¿Te muestro las opciones o prefieres que te envíe la cotización?') : (!ctx.need && !ctx.scen ? 'Cuéntame, ¿qué te trae por aquí? Puede ser algo de tu descanso, de la sala o del comedor; lo que me cuentes me ayuda a recomendarte mejor.' : nq ? nq[0] : '¿En qué te ayudo?')]], !ctx.need && !ctx.scen ? [] : nq ? nq[1] : ['Enviarme la cotización', 'Pagar ahora']) }
   }
   if (has(q, /prefiero no decirlo|no te digo mi nombre/)) { ctx.askName = 'no'; const nq = nextQ(); return say([['t', 'Sin problema.'], ['t', nq ? nq[0] : '¿En qué te ayudo?']], nq ? nq[1] : ['Quiero un colchón', 'Busco sala']) }
   // Objeciones y ánimo (alimentan la ficha del CRM)
   OBJ.forEach(([k, re]) => { if (re.test(q) && !ctx.obj.includes(k)) ctx.obj.push(k) });
-  const mood = moodOf(q); if (mood) ctx.mood = mood;
+  const mood = moodOf(q); if (mood) ctx.mood = mood; ctx.pain = has(q, /dolor|duele|adolorid/);
   if (mood === 'frustrado') return say([['t', 'Disculpa' + N() + ', no te estoy dando la ayuda que necesitas.'], ['t', 'Te propongo algo: te paso ya mismo con una persona del almacén, con todo lo que hablamos escrito para que no tengas que repetir nada. ¿Te parece?']], ['Sí, con una persona', 'Sigamos aquí']);
   if (has(q, /eres (un |una )?(robot|bot|humana|humano|persona|real|maquina|ia\b)|hablo con (un |una )?(robot|bot|persona|humano|maquina)|eres de verdad|inteligencia artificial|eres virtual/)) return say([['t', 'Te respondo con la verdad' + N() + ': soy El Rey, el asesor <b>virtual</b> de la tienda. No soy una persona, pero conozco los productos, precios y condiciones reales de la tienda.'], ['t', 'Y cuando quieras, te paso con alguien del almacén con todo lo que hablamos escrito.']], ['Hablar con asesor', 'Seguir aquí']);
   if (has(q, /sigamos aqui/)) { const nq = nextQ(); return say([['t', '¡Gracias por la paciencia' + N() + '! Vamos paso a paso. ' + (nq ? nq[0] : '¿Qué te gustaría saber?')]], nq ? nq[1] : ['Medidas', 'Envío', 'Cuotas']) }
@@ -386,7 +384,7 @@ function reply(raw) {
   if (has(q, /seguir aqui/)) return say([['t', '¡Perfecto! Sigo contigo. ¿Qué más te gustaría saber?']], ['Medidas', 'Envío', 'Cuotas', 'Garantía']);
 
   // Saludo, agradecimiento, despedida
-  if (has(q, /^ (hola|buenas|buenos dias|buenas tardes|buenas noches|buen dia|hey|que mas|quiubo|ola|holi) /) && q.split(' ').length < 9 && !found.p && !found.cat) return say([['t', 'Hola' + (ctx.name ? ', ' + ctx.name : '') + '. Bienvenido a El Rey. ¿Qué quieres mejorar en tu casa? Te ayudo a elegir.']], ['Quiero un colchón', 'Busco sala', 'Comedor', 'Ver promos']);
+  if (has(q, /^ (hola|buenas|buenos dias|buenas tardes|buenas noches|buen dia|hey|que mas|quiubo|ola|holi) /) && q.split(' ').length < 9 && !found.p && !found.cat) return say([['t', 'Hola' + (ctx.name ? ', ' + ctx.name : '') + '. Bienvenido a El Rey. ' + (ctx.name || ctx.nameAsked ? 'Cuéntame, ¿qué te gustaría mejorar en casa?' : '¿Con quién tengo el gusto?')]], []);
   if (has(q, / (gracias|muchas gracias|mil gracias|chevere|genial|super|perfecto|listo|vale|de una) /) && q.split(' ').length < 8 && !found.p) return say([['t', 'Con gusto' + (ctx.name ? ', ' + ctx.name : '') + '. Aquí estoy para lo que necesites.']], ['Ver promos', 'Pagar ahora']);
   if (has(q, / (chao|adios|hasta luego|nos vemos) /)) return say([['t', '¡Que estés muy bien! Cuando quieras seguimos; tu carrito queda guardado. También te esperamos en nuestros almacenes de Cerritos y Cartago.']], []);
 
@@ -416,7 +414,7 @@ function reply(raw) {
       const cheapAsk = has(q, /caro|costoso|muy alto|mucha plata|no me alcanza|esta duro|esta pesado|economico|mas barato|no tengo tanto/) && !found.budget; ctx.sortAsc = cheapAsk;
       const [parts, ch] = recommend(), first = parts.find(x => x[0] === 'p'), honest = parts.some(x => x[0] === 't' && /Para ser claros/.test(x[1])); ctx.sortAsc = false;
       if (cheapAsk) { const i = parts.findIndex(x => x[0] === 't'); if (i >= 0 && !honest) parts[i] = ['t', 'Empecemos por la opción que más cuida el bolsillo' + (ctx.need === 'sleep' ? ', sin sacrificar el descanso:' : ', sin sacrificar la calidad:')] }
-      return say([['t', cheapAsk ? 'Te entiendo' + N() + ', es una compra importante y está bien cuidarla.' : vary(['Perfecto, cuidemos ese presupuesto 💪', 'Listo, trabajemos con ese presupuesto', 'Claro que sí, ajustémonos a tu bolsillo'])], ...parts, ['t', first && !honest ? scPay(first[1].sizes[first[2] ?? first[1].defSize ?? 0].p) : '']], ch);
+      return say([['t', cheapAsk ? 'Te entiendo' + N() + ', es una compra importante y está bien cuidarla.' : vary(['Perfecto, cuidemos ese presupuesto 💪', 'Listo, trabajemos con ese presupuesto', 'Claro que sí, ajustémonos a tu bolsillo'])], ...parts, ['t', first && !honest ? scPay(first[1].sizes[first[2] ?? first[1].defSize ?? 0].p) : ''], ['t', nextQ() ? nextQ()[0] : '']], nextQ() ? nextQ()[1] : ch);
     }
     const it = p && p.price ? p : byId('colchon-gran-duque');
     return say([['t', 'Te entiendo, es una compra importante y está bien pensarla. Eso sí: es algo que vas a usar todos los días por años.'], ['t', scNight(it) || ('<b>' + H.esc(it.name) + '</b> está en ' + H.money(it.price) + '.')], ['t', scPay(it.price)], ['t', '¿Qué presupuesto te gustaría manejar? Te muestro lo mejor dentro de ese valor, sin presionarte.']], ['Hasta 700 mil', 'Hasta 1 millón', 'Hasta 2 millones', 'Pagar a cuotas']);
@@ -496,7 +494,8 @@ function reply(raw) {
       const gd = byId('colchon-gran-duque');
       return say([['t', 'Perfecto. El más pedido es el <b>Gran Duque</b>: doble pillow top, 40 cm, sensación de firmeza y en medida doble <b>la base cama es GRATIS</b>.'], ['p', gd, sizeIdx(gd, 'Doble')], ['t', 'Para recomendarte bien: ¿duermes solo, en pareja o con niños o mascotas?']], ['Duermo solo', 'En pareja', 'Familia con niños', 'Algo más económico']);
     }
-    const [parts, ch] = recommend(); return say(parts, ch);
+    // Después de recomendar, la conversación sigue con UNA pregunta (presupuesto o municipio)
+    const [parts, ch] = recommend(), nq = nextQ(); return nq ? say(parts.concat([['t', nq[0]]]), nq[1]) : say(parts, ch);
   }
   if (has(q, /ver promos|promo|oferta|black|friday|navidad|temporada|gratis|descuento/)) { const ps = P().filter(x => x.promo).slice(0, 3); return say([['t', (has(q, /black|friday/) ? 'El Black Friday ya pasó, ¡pero llegó la temporada de Navidad! 🎁 ' : '🎁 ¡Temporada de Navidad en El Rey! ') + 'Estas son las que más se están llevando:'], ...ps.map(x => ['p', x]), ['t', 'La base cama gratis del Gran Duque es hasta agotar unidades.']], ['Ver todas las promos', 'Cuotas', 'Envío']) }
 
@@ -509,8 +508,8 @@ function greet() {
   if (p) { ctx.last = p; ctx.need = group(p); return bot([['t', 'Hola. Veo que estás mirando <b>' + H.esc(p.name) + '</b>.'], ['t', isBed(p) ? '¿Te ayudo con la medida, la garantía, el envío o las cuotas?' : '¿Te ayudo con los colores, qué incluye, el envío o las cuotas?']], isBed(p) ? ['¿Qué medida me sirve?', 'Garantía', 'Envío', 'Cuotas'] : ['Colores', '¿Qué incluye?', 'Envío', 'Cuotas']) }
   if (path.includes('/proyectos/')) return bot([['t', 'Hola. ¿Tienes un proyecto para tu negocio, hotel o casa? Cuéntame qué espacio quieres amoblar y te oriento antes de cotizar.']], ['Es para un hotel', 'Es para un negocio', 'Es para mi casa']);
   if (H.cart().length) return bot([['t', '¡Hola de nuevo! Tienes ' + H.cart().length + ' producto(s) esperándote en el carrito 🛒 ¿Te ayudo a terminar la compra o tienes alguna duda?']], ['Pagar ahora', '¿Es seguro pagar aquí?', 'Envío', 'Cuotas']);
-  ctx.askName = true;
-  return bot([['t', 'Hola, soy El Rey, el asesor virtual de Colchones y Muebles El Rey. ¿Con quién tengo el gusto?'], ['t', 'Cuéntame qué necesitas o elige la situación que más se parezca a la tuya:'], ['h', sugg()]], ['Quiero un colchón', 'Busco sala', 'Comedor', 'Hablar con asesor']);
+  ctx.askName = true; ctx.nameAsked = true;
+  return bot([['t', 'Hola, soy El Rey, el asesor virtual de Colchones y Muebles El Rey. Estoy aquí para ayudarte a elegir con calma.'], ['t', '¿Con quién tengo el gusto?']], []);
 }
 function openChat(q, helpers) {
   H = helpers || H; mount();
