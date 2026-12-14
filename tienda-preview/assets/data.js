@@ -213,5 +213,20 @@ window.REY = (() => {
     seo: { t: 'Navidad en El Rey · Promociones de temporada', d: 'Selección de Navidad: Gran Duque con base cama gratis, Cama Gran Duque de Lujo, Sala Venecia y más. Envío gratis en 6 ciudades.' }
   };
 
-  return { products, ship, stores, reviews, reviewsUrl, homes, landings, kb, FABRICS, campaign };
+  // Configuración de producción. Lo que diga 'por confirmar' lo entrega El Rey (GUIA_DESARROLLO.md, sección 6).
+  // check-launch.cjs bloquea la salida en vivo mientras quede algo pendiente aquí.
+  const site = {
+    measurement: { gtm: '', ga4: '', metaPixel: '' }, // IDs reales de El Rey (fase 7). GA4 y el píxel se configuran dentro de GTM.
+    payments: 'simulado',   // 'simulado' | 'real' (fase 4)
+    chatApi: '',            // URL del orquestador del asistente (fase 5). Vacío = asistente por reglas.
+    legalDraft: true,       // false cuando El Rey y su abogado aprueben los textos legales
+    legalUpdated: 'por confirmar',
+    privacyEmail: 'por confirmar',
+    sellers: [
+      { brand: 'colchones', name: 'Colchones El Rey', razon: 'por confirmar', nit: 'por confirmar', addr: 'Vía Cerritos–Pereira, antes del Hotel Sonesta', email: 'por confirmar', phone: '320 677 7716' },
+      { brand: 'muebles', name: 'Muebles El Rey', razon: 'por confirmar', nit: 'por confirmar', addr: 'por confirmar', email: 'por confirmar', phone: 'por confirmar' }
+    ]
+  };
+
+  return { products, ship, stores, reviews, reviewsUrl, homes, landings, kb, FABRICS, campaign, site };
 })();

@@ -75,15 +75,18 @@ const fx = s => s.replace(EMO_RE, m => { if (KEEP.includes(m)) return m; const k
 const _iah = Element.prototype.insertAdjacentHTML; Element.prototype.insertAdjacentHTML = function (pos, html) { EMO_RE.lastIndex = 0; const ok = typeof html === 'string' && EMO_RE.test(html); EMO_RE.lastIndex = 0; return _iah.call(this, pos, ok ? fx(html) : html) };
 window.REY_ICON = icon; window.REY_FX = fx;
 
-/* ───── Medición (simulada): Meta Pixel + GA4 + recorrido para el CRM ───── */
+/* ───── Medición: eventos al dataLayer (GTM los envía a GA4 y al píxel de Meta) + recorrido para el CRM.
+   Cada evento lleva event_id para deduplicar con los eventos del servidor (API de Conversiones). ───── */
 window.dataLayer = window.dataLayer || [];
 const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|fbclid|gclid|ctwa)/.test(k)));
 if (Object.keys(utm).length) store.set('rey.utm', utm);
 function track(ev, data = {}) {
+  const event_id = ev + '.' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const e = { ev, ...data, t: new Date().toLocaleTimeString('es-CO') };
-  window.dataLayer.push(e);
+  window.dataLayer.push({ event: ev, event_id, ...data, ...store.get('rey.utm', {}) });
   const j = store.get('rey.journey', []); j.push(e); store.set('rey.journey', j.slice(-40));
   const log = $('#pixelLog'); if (log) { const d = document.createElement('div'); d.textContent = '▸ ' + ev + (data.name ? ' · ' + data.name : '') + (data.value ? ' · ' + money(data.value) : ''); log.append(d); log.scrollTop = 1e6; }
+  return event_id;
 }
 
 /* ───── Carrito ───── */
@@ -592,12 +595,13 @@ function render() {
   else if (r === 'hogares') html = V.hogares();
   else if (r === 'proyectos') { html = V.proyectos(); after = bindProyectos }
   else if (r === 'checkout') { CO.step = 1; html = V.checkout(); after = () => cart.length && bindCO() }
+  else if (r.startsWith('legal/')) { html = '<div id="legalRoot" style="min-height:60vh"></div>'; after = () => loadScript('legal.js').then(() => { const k = r.split('/')[1]; $('#legalRoot').outerHTML = window.ReyLegal.has(k) ? window.ReyLegal.render(k, { R, esc, url }) : V.notFound() }) }
   else if (r === 'propuesta') html = V.propuesta();
   else if (r === 'crm') { html = V.crm(); after = () => loadScript('crm.js').then(() => window.ReyCRM.mount($('#crmRoot'), { R, img, money, esc, url, store, track })) }
   else html = V.notFound();
   app.innerHTML = html; after && after();
   const pr = r.startsWith('producto/') && byId(r.split('/')[1]);
-  document.title = pr ? pr.name + ' · ' + money(pr.price) + ' · ' + brandName(pr.brand) : r === '' ? 'El Rey · Colchones y Muebles en el Eje Cafetero' : SHOP[r] ? SHOP[r].t + ' · El Rey' : R.landings[r] ? R.landings[r].h + ' · El Rey' : ({ hogares: 'Hogares del Eje Cafetero · El Rey', proyectos: 'Proyectos para negocios, hotelería y hogar · El Rey', checkout: 'Finalizar compra · El Rey', crm: 'Preview CRM · El Rey', propuesta: 'Propuesta técnica · El Rey' })[r] || 'El Rey';
+  document.title = pr ? pr.name + ' · ' + money(pr.price) + ' · ' + brandName(pr.brand) : r === '' ? 'El Rey · Colchones y Muebles en el Eje Cafetero' : SHOP[r] ? SHOP[r].t + ' · El Rey' : R.landings[r] ? R.landings[r].h + ' · El Rey' : ({ hogares: 'Hogares del Eje Cafetero · El Rey', proyectos: 'Proyectos para negocios, hotelería y hogar · El Rey', checkout: 'Finalizar compra · El Rey', 'legal/terminos': 'Términos y condiciones · El Rey', 'legal/privacidad': 'Privacidad y datos personales · El Rey', 'legal/garantias': 'Garantías, cambios y retracto · El Rey', crm: 'Preview CRM · El Rey', propuesta: 'Propuesta técnica · El Rey' })[r] || 'El Rey';
   $$('.nav a').forEach(a => a.classList.toggle('on', a.pathname !== BASE && location.pathname.startsWith(a.pathname)));
   splitText(); observe(); lazyVideos();
   if (location.hash) { const tg = document.getElementById(location.hash.slice(1)); if (tg) setTimeout(() => tg.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), 80) }

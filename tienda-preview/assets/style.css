@@ -639,3 +639,17 @@ label.check.bad span{color:var(--red)}
 .hero-art{height:auto;min-height:0;aspect-ratio:1/.8}
 .hero-art .t1{top:9%;width:64%}
 .hero-art .t2{width:42%}
+
+/* Páginas legales · 14-dic-2026 */
+.legaldoc{max-width:860px}
+.legaldoc h2{font-size:22px;margin:28px 0 8px}
+.legaldoc p,.legaldoc li{font-size:15.5px;line-height:1.65;color:var(--ink2)}
+.legaldoc ul,.legaldoc ol{padding-left:22px}
+.lnav{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;margin-bottom:18px}
+.lnav a{color:var(--red)}
+.ldraft{background:#fff4d6;border:1px solid #e8c766;border-radius:10px;padding:12px 16px;font-size:14px;margin:6px 0 10px}
+.ltable{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 6px;display:block;overflow-x:auto}
+.ltable th,.ltable td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.ltable th{background:var(--cream);font-weight:700}
+mark.pc{background:#fff4d6;color:#8a5a00;padding:0 4px;border-radius:4px}
+footer.site .legal a{color:inherit;text-decoration:underline}
