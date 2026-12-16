@@ -653,3 +653,81 @@ label.check.bad span{color:var(--red)}
 .ltable th{background:var(--cream);font-weight:700}
 mark.pc{background:#fff4d6;color:#8a5a00;padding:0 4px;border-radius:4px}
 footer.site .legal a{color:inherit;text-decoration:underline}
+
+/* ===== Auditoría CRO · 16-dic-2026 ===== */
+/* Menú móvil: el backdrop-filter del header atrapaba el menú fijo y el fondo oscuro quedaba encima */
+@media (max-width:900px){
+  header.site{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}
+  header.site.menu-on{z-index:72}
+  .nav .nav-x{position:absolute;top:16px;right:16px}
+  .nav .nav-wa{margin-top:auto;display:grid;gap:8px;padding-top:16px}
+  .nav .nav-wa a{font-size:15px}
+}
+@media (min-width:901px){.nav .nav-x,.nav .nav-wa,.nav .nav-search{display:none}}
+/* Hero en celular: oferta y foto más arriba; titular legible desde el primer instante */
+.hero .hero-more{display:inline-block;margin:2px 0 14px;font-weight:700}
+@media (max-width:560px){
+  .hero h1{font-size:34px;line-height:1.08}
+  .hero p.lead{font-size:16px;margin-bottom:0}
+  .hide-sm{display:none}
+  .hero .ctas{margin:16px 0 6px}
+  .trustline{gap:4px 12px;font-size:12.5px}
+  .home-best .grid .card:nth-child(n+5){display:none}
+}
+.home-best .more-best{display:none;margin-top:18px}
+@media (max-width:560px){.home-best .more-best{display:flex}}
+@media (max-width:900px){.split-text .w{opacity:1!important;transform:none!important;animation:none!important}}
+/* Reseñas sin estrellas inventadas */
+.rev-src{font:700 11px/1.2 Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4285F4;margin-bottom:8px}
+/* Banner de campaña: insignia en la tira y versión de una línea */
+.bf-strip a span small{display:block;color:var(--gold-l);font-size:11px;font-weight:700;margin-top:2px}
+.bf-slim{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:var(--r);padding:14px 20px;margin:14px 0 0}
+.bf-slim .kicker{color:var(--gold-l);display:block}
+.bf-slim b{font-size:14px}
+.bf-slim .countdown{transform:scale(.8);transform-origin:right center}
+/* Landings: oferta del anuncio en el hero y beneficios compactos */
+.lp-offer{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.96);color:var(--ink);border-radius:14px;padding:10px 14px;margin-top:16px;max-width:440px;box-shadow:var(--sh)}
+.lp-offer img{width:64px;height:64px;border-radius:10px;object-fit:cover}
+.lp-offer span{flex:1;font-size:14px;line-height:1.35}
+.lp-offer b{display:block;font-size:15px}
+.lp-offer i{font-style:normal;font-weight:800;color:var(--red)}
+.lp-why{margin-top:-40px;position:relative;z-index:3}
+.lp-why>div{background:#fff;box-shadow:var(--sh)}
+@media (max-width:560px){.lp-why{grid-template-columns:1fr 1fr!important;gap:8px;margin-top:-24px}.lp-why p{display:none}.lp-why>div{padding:12px}}
+/* Tarjetas: precio por confirmar y la segunda foto solo con mouse */
+.card .price.pc{font-size:15px;color:var(--ink2)}
+.swatch-row .small{margin-left:6px;font-size:11px}
+@media (hover:none){.card .ph img.alt{display:none}}
+/* Ficha: contador de fotos, regalo, descripción después del botón */
+.gcount{position:absolute;right:12px;bottom:12px;background:rgba(17,17,17,.7);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px}
+.cuotas.gift{background:#fff3c4}
+.pinfo .pdesc{margin-top:18px}
+.sticky-buy .btn.wa{white-space:nowrap}
+[hidden]{display:none!important}
+/* Filtros: encabezado con cerrar en celular */
+.fhead{display:none}
+@media (max-width:900px){.filters .fhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.filters .fhead b{font:800 20px Montserrat,sans-serif}.filters .fhead .x{background:var(--cream);border:0;border-radius:50%;width:40px;height:40px;font-size:22px;cursor:pointer}}
+/* Checkout */
+.co-mini{display:none}
+@media (max-width:900px){.co-mini{display:block;background:var(--cream);border-radius:12px;padding:12px 14px;margin:12px 0}.co-mini summary{cursor:pointer;font-weight:700}.co-mini .cline{margin-top:8px}}
+.co-review{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;background:var(--cream);border-radius:12px;padding:12px 14px;margin:6px 0 16px}
+.co-review span{display:block}
+.co-review .link{background:none;border:0;cursor:pointer;color:var(--red);font-weight:700}
+.dir-grid{display:grid;grid-template-columns:1.1fr .7fr auto .7fr auto .6fr;gap:6px;align-items:center}
+.flabel{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.check a{color:var(--red);text-decoration:underline}
+.rc input{position:absolute;opacity:0;width:1px;height:1px}
+.rc:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.in-co .chat-launch{bottom:96px}
+.pay-top{position:relative}
+.pay-top .x{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer;margin-left:8px}
+/* Pie: contacto por sede */
+.fcontact li{line-height:1.4}
+.fcontact a{font-weight:700}
+@media (max-width:560px){.chat-launch span.t{display:block;font-size:12px}.chat-launch span.t small{display:none}}
+/* Accesibilidad: contraste del botón de WhatsApp y del foco (WCAG 1.4.3 y 2.4.11) */
+:root{--wa:#12803F}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 5px #fff}
+.spot{min-width:44px;min-height:44px}
+.pprice .price.pc{font-size:26px;color:var(--ink2)}
+.lp-hero .lp-offer img{position:static;inset:auto;width:64px;height:64px;min-height:0;opacity:1;filter:none;transform:none;z-index:auto}

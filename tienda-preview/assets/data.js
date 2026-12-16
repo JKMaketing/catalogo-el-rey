@@ -25,14 +25,14 @@ window.REY = (() => {
       desc: 'El más pedido de El Rey. Doble pillow top, 40 cm de altura y una firmeza que te sostiene toda la noche. En medida doble te llevas la base cama 140 × 190 GRATIS, hasta agotar unidades.',
       specs: [['Altura', '40 cm'], ['Confort', 'Doble pillow top · sensación de firmeza'], ['Peso recomendado', 'Hasta 140 kg por persona (1,40 × 1,90)'], ['Garantía', '5 años (no cubre el forro por humedad)'], ['Cuidado', 'Rotar cada 30 días · no saltar sobre él'], ['Fabricación', '2026 · modelo Super Pillow']],
       warranty: '5 años (no cubre el forro por humedad)', firmness: 'firme',
-      combo: ['almohada-viscoelastica', 'cama-gran-duque-lujo', 'sala-venecia'] },
+      combo: ['almohada-viscoelastica', 'sala-venecia'] },
     { id: 'cama-gran-duque-lujo', brand: C, cat: 'camas', room: 'habitacion', name: 'Cama Gran Duque de Lujo', tagline: 'Cama con espaldar + colchón Gran Duque 140 × 190',
       price: 1690000, badge: 'Precio especial', promo: true, bestseller: true, nuevo: true, imgs: ['gd-lujo', 'gd-lujo-2', 'gd-3'],
       sizes: [{ l: 'Doble 140 × 190', p: 1690000 }], defSize: 0,
       desc: 'La cama con espaldar tapizado y el colchón Gran Duque 1,40 × 1,90 en una sola compra, a precio especial. Así como lo lees: tu habitación queda lista.',
       specs: [['Incluye', 'Cama con espaldar tapizado + colchón Gran Duque 1,40 × 1,90'], ['Espaldar', 'Tapizado en diseño chevron (según la foto)'], ['Colchón', 'Doble pillow top · 40 cm · sensación de firmeza'], ['Garantía del colchón', '5 años (no cubre el forro por humedad)'], ['Otras medidas', 'Por confirmar con el asesor']],
       warranty: '5 años en el colchón Gran Duque (no cubre el forro por humedad)', firmness: 'firme',
-      combo: ['almohada-viscoelastica', 'set-puff-mesa'] },
+      combo: ['almohada-viscoelastica'] },
     { id: 'colchon-pillow-confort', brand: C, cat: 'colchones', room: 'habitacion', name: 'Colchón Pillow Confort Resortado', tagline: 'Resortado con pillow · 140 × 190',
       price: 630000, badge: 'Mejor precio', promo: true, bestseller: true, imgs: ['pillow'],
       sizes: [{ l: 'Doble 140 × 190', p: 630000 }], defSize: 0,
@@ -74,7 +74,7 @@ window.REY = (() => {
       sizes: [{ l: 'Esquinera en L + puff', p: 2890000, ref: true }], defSize: 0,
       desc: 'Esquinera amplia para que quepa toda la familia, con puff a juego y respaldo acanalado.',
       specs: [['Composición (según la foto)', 'Esquinera en L + puff'], ['Tela', 'Texturizada aspecto terciopelo'], ['Orientación y medidas', 'Por confirmar con el asesor'], ['Precio', 'De referencia · por confirmar']],
-      combo: ['set-puff-mesa', 'colchon-gran-duque'] },
+      combo: ['comedor-orion'] },
     { id: 'sala-roma', brand: M, cat: 'salas', room: 'sala', name: 'Sala Roma', tagline: 'Sofá 2 puestos + 2 poltronas',
       price: 2390000, imgs: ['roma', 'roma-hogar'], recolor: true,
       colors: fab('marfil', 'arena', 'gris', 'petroleo', 'terracota', 'oliva'),
@@ -181,13 +181,13 @@ window.REY = (() => {
 
   // Landings para pauta (subpáginas)
   const landings = {
-    'colchones-pereira': { kicker: 'COLCHONES EN PEREIRA', h: 'En Pereira preferimos dormir como se debe.', p: 'Fábrica y punto de venta en la vía Cerritos. Envío gratis en Pereira y Dosquebradas.', img: 'h-gd', filter: p => p.brand === C, city: 'Pereira' },
-    'colchones-cartago': { kicker: 'COLCHONES EN CARTAGO', h: 'Colchones El Rey en Cartago.', p: 'Visítanos en la carrera 6 con calle 11 o compra aquí: envío gratis en Cartago.', img: 'h-almacen', filter: p => p.brand === C, city: 'Cartago' },
-    'salas-eje-cafetero': { kicker: 'SALAS EN EL EJE CAFETERO', h: 'La sala que tu casa estaba esperando.', p: 'Elige el color en la foto, recíbela en casa y págala a cuotas con Addi o Sistecrédito.', img: 'h-venecia', filter: p => p.cat === 'salas' },
-    'habitacion': { kicker: 'HABITACIÓN', h: 'Todo para tu habitación.', p: 'Colchones, camas y almohadas para que despiertes descansado y sin dolor.', img: 'h-gd', filter: p => p.room === 'habitacion' },
-    'sala': { kicker: 'SALA', h: 'La vida pasa en la sala. Hazle espacio.', p: 'Salas, esquineras y complementos en telas que eliges desde tu celular.', img: 'h-vancouver', filter: p => p.room === 'sala' },
-    'comedor': { kicker: 'COMEDOR', h: 'Que nadie se quiera levantar de la mesa.', p: 'Comedores con cubierta efecto mármol y sillas tapizadas.', img: 'h-orion', filter: p => p.room === 'comedor' },
-    'apartamento-nuevo': { kicker: 'ESTRENAS APARTAMENTO', h: 'Amuebla tu apartamento nuevo en una sola compra.', p: 'Colchón + sala + comedor con envío gratis en 6 ciudades y cuotas con Addi o Sistecrédito.', img: 'h-roma', filter: p => p.bestseller }
+    'colchones-pereira': { sede: 0, offer: { id: 'colchon-gran-duque', t: 'Gran Duque doble + base cama GRATIS' }, wa: 'Hola El Rey, vi los colchones en Pereira y quiero asesoría', kicker: 'COLCHONES EN PEREIRA', h: 'En Pereira preferimos dormir como se debe.', p: 'Fábrica y punto de venta en la vía Cerritos. Envío gratis en Pereira y Dosquebradas.', img: 'h-gd', filter: p => p.brand === C, city: 'Pereira' },
+    'colchones-cartago': { sede: 1, offer: { id: 'colchon-gran-duque', t: 'Gran Duque doble + base cama GRATIS' }, wa: 'Hola El Rey, vi los colchones en Cartago y quiero asesoría', kicker: 'COLCHONES EN CARTAGO', h: 'Colchones El Rey en Cartago.', p: 'Visítanos en la carrera 6 con calle 11 o compra aquí: envío gratis en Cartago.', img: 'h-almacen', filter: p => p.brand === C, city: 'Cartago' },
+    'salas-eje-cafetero': { wa: 'Hola El Rey, quiero asesoría para elegir una sala', kicker: 'SALAS EN EL EJE CAFETERO', h: 'La sala que tu casa estaba esperando.', p: 'Elige el color en la foto, recíbela en casa y págala a cuotas con Addi o Sistecrédito.', img: 'h-venecia', filter: p => p.cat === 'salas' },
+    'habitacion': { offer: { id: 'colchon-gran-duque', t: 'Gran Duque doble + base cama GRATIS' }, wa: 'Hola El Rey, quiero asesoría para elegir colchón', kicker: 'HABITACIÓN', h: 'Todo para tu habitación.', p: 'Colchones, camas y almohadas para dormir mejor cada noche.', img: 'h-gd', filter: p => p.room === 'habitacion' },
+    'sala': { wa: 'Hola El Rey, quiero asesoría para elegir una sala', kicker: 'SALA', h: 'La vida pasa en la sala. Hazle espacio.', p: 'Salas, esquineras y complementos en telas que eliges desde tu celular.', img: 'h-vancouver', filter: p => p.room === 'sala' },
+    'comedor': { wa: 'Hola El Rey, quiero asesoría para elegir un comedor', kicker: 'COMEDOR', h: 'Que nadie se quiera levantar de la mesa.', p: 'Comedores con cubierta efecto mármol y sillas tapizadas.', img: 'h-orion', filter: p => p.room === 'comedor' },
+    'apartamento-nuevo': { offer: { id: 'colchon-gran-duque', t: 'Empieza por el descanso: Gran Duque doble + base GRATIS' }, wa: 'Hola El Rey, estreno apartamento y quiero asesoría para amoblarlo', kicker: 'ESTRENAS APARTAMENTO', h: 'Amuebla tu apartamento nuevo en una sola compra.', p: 'Colchón + sala + comedor con envío gratis en 6 ciudades y cuotas con Addi o Sistecrédito.', img: 'h-roma', filter: p => p.bestseller }
   };
 
   // Base de conocimiento del asistente
@@ -207,7 +207,7 @@ window.REY = (() => {
     shopP: 'Selección de Navidad: precios especiales, base cama gratis y combos. Hasta agotar unidades.',
     h2: 'Estrena colchón y sala antes de Navidad.',
     p: 'Para estrenar casa antes de que lleguen las visitas o para regalarles descanso a los papás. Base cama gratis con el Gran Duque doble, envío gratis en 6 ciudades y cuotas con Addi o Sistecrédito.',
-    tag: 'Hasta agotar unidades · entregas antes del 24 por confirmar',
+    tag: 'Hasta agotar unidades · pregúntanos por WhatsApp si te llega antes del 24',
     label: 'Faltan para Nochebuena', end: '2026-12-24T00:00:00-05:00', after: 'Promociones vigentes hasta agotar unidades.',
     cta: 'Ver la selección de Navidad →', items: ['colchon-gran-duque', 'cama-gran-duque-lujo', 'sala-venecia'],
     seo: { t: 'Navidad en El Rey · Promociones de temporada', d: 'Selección de Navidad: Gran Duque con base cama gratis, Cama Gran Duque de Lujo, Sala Venecia y más. Envío gratis en 6 ciudades.' }
@@ -216,9 +216,17 @@ window.REY = (() => {
   // Configuración de producción. Lo que diga 'por confirmar' lo entrega El Rey (GUIA_DESARROLLO.md, sección 6).
   // check-launch.cjs bloquea la salida en vivo mientras quede algo pendiente aquí.
   const site = {
-    measurement: { gtm: '', ga4: '', metaPixel: '' }, // IDs reales de El Rey (fase 7). GA4 y el píxel se configuran dentro de GTM.
+    measurement: { gtm: '', ga4: '', metaPixel: '' },
+    api: '',                // Base del orquestador, p. ej. '/api/v1' (pedidos, leads y chat; ver backend/API.md). Vacío = reglas y simulación.
+    turnstileKey: '',       // Clave pública de Cloudflare Turnstile (antibots en leads, pedidos y chat)
+    gatewayHost: '',        // Dominio de la pasarela: solo se redirige a pagos en ese dominio
+    gateway: '',            // Nombre de la pasarela que se muestra en el checkout (D1)
+    splitMode: 'A',         // 'A' un pago dividido entre las dos empresas · 'B' dos pagos seguidos
+    payMethods: ['tarjeta', 'pse', 'nequi', 'addi', 'siste'], // los que habilite la pasarela (D1)
+    payMethodsConfirmed: false,
+    comboOff: 0.05,         // descuento en almohadas y complementos comprados con otro producto
+    comboConfirmed: false,  // true cuando El Rey confirme el descuento del combo // IDs reales de El Rey (fase 7). GA4 y el píxel se configuran dentro de GTM.
     payments: 'simulado',   // 'simulado' | 'real' (fase 4)
-    chatApi: '',            // URL del orquestador del asistente (fase 5). Vacío = asistente por reglas.
     legalDraft: true,       // false cuando El Rey y su abogado aprueben los textos legales
     legalUpdated: 'por confirmar',
     privacyEmail: 'por confirmar',
@@ -227,6 +235,9 @@ window.REY = (() => {
       { brand: 'muebles', name: 'Muebles El Rey', razon: 'por confirmar', nit: 'por confirmar', addr: 'por confirmar', email: 'por confirmar', phone: 'por confirmar' }
     ]
   };
+
+  // Salas y comedores: la medida en cm es la duda número uno; mientras El Rey la confirma, se muestra como pendiente.
+  products.forEach(p => { if (['salas', 'comedores'].includes(p.cat) && !p.specs.some(([k]) => /medid/i.test(k))) p.specs.push(['Medidas (ancho × fondo × alto)', 'Por confirmar con el asesor']) });
 
   return { products, ship, stores, reviews, reviewsUrl, homes, landings, kb, FABRICS, campaign, site };
 })();
