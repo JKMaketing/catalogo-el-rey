@@ -731,3 +731,6 @@ footer.site .legal a{color:inherit;text-decoration:underline}
 .spot{min-width:44px;min-height:44px}
 .pprice .price.pc{font-size:26px;color:var(--ink2)}
 .lp-hero .lp-offer img{position:static;inset:auto;width:64px;height:64px;min-height:0;opacity:1;filter:none;transform:none;z-index:auto}
+
+@media (max-width:600px){.chat{height:100dvh}}
+@supports not (height:100dvh){@media (max-width:600px){.chat{height:100%}}}

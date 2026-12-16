@@ -12,7 +12,8 @@ const norm = s => ' ' + String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ
 const has = (q, re) => re.test(q);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const vary = arr => arr[ctx.turns % arr.length];
-const plain = h => String(h).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' };
+const plain = h => String(h).replace(/<[^>]+>/g, ' ').replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (m, k) => ENT[k]).replace(/\s+/g, ' ').trim();
 const tag = k => { ctx.lastIntent = k };
 const SS = 'rey.chat';
 // Datos de salud: no se guardan en la ficha ni en el registro de la conversación (SEC-04).
@@ -85,7 +86,8 @@ function user(t) {
   add(H.esc(sc ? sc.say : t), true); chips([]); ctx.turns++; ctx.page = pageProduct();
   const done = () => { H.track('ChatMessage', { name: sc ? 'Escenario ' + t.slice(3) : (ctx.lastIntent || 'texto'), len: String(t).length }); saveLead() };
   if (sc) { ctx.scen = t.slice(3); tag('escenario'); saveLead(); return bot(sc.run(''), sc.ch).then(done) }
-  if (H.R.site.api && !OPTOUT.test(norm(t))) return viaServer(t).then(ok => ok ? done() : Promise.resolve(reply(t)).then(done));
+  if (H.R.site.api && OPTOUT.test(norm(t))) { try { Promise.resolve(H.api('/chat', { sid: sessionStorage.getItem('rey.sid') || '', msg_id: ctx.id + '-' + ctx.turns, text: 'BAJA', ctx: { route: H.route ? H.route() : '', sku: null, cart: [] } })).catch(() => {}) } catch (e) {} }   // la baja se resuelve aquí y también queda en el servidor
+  else if (H.R.site.api) return viaServer(t).then(ok => ok ? done() : Promise.resolve(reply(t)).then(done));
   Promise.resolve(reply(t)).then(done);
 }
 // Orquestador: { parts:[{t:'text',v}|{t:'product',sku,medida}|{t:'handoff',wa_url}], chips:[], etapa }
@@ -142,10 +144,10 @@ function catOf(q) {
   return null;
 }
 function sizeOf(q) {
-  if (has(q, /\bking\b|200 ?x ?200|\b2 ?x ?2\b|dos metros/)) return 'King';
-  if (has(q, /\bqueen\b|\b160\b|1[.,]60/)) return 'Queen';
+  if (has(q, /\bkings?\b|200 ?x ?200|\b2 ?x ?2\b|dos metros/)) return 'King';
+  if (has(q, /\bqueens?\b|\b160\b|1[.,]60/)) return 'Queen';
   if (has(q, /semi ?doble|\b120\b|1[.,]20/)) return 'Semidoble';
-  if (has(q, /\bdoble\b|\bdobel\b|\b140\b|1[.,]40|matrimonial/)) return 'Doble';
+  if (has(q, /\bdobles?\b|\bdobel\b|\b140\b|1[.,]40|matrimonial/)) return 'Doble';
   if (has(q, /sencill|individual|\b100\b|1[.,]00 x/)) return 'Sencillo';
   return null;
 }
@@ -313,7 +315,7 @@ function recommend() {
 }
 
 /* ───── Lado humano: nombre, ánimo y reconocimiento ───── */
-const N = () => ctx.name ? ', ' + ctx.name : '';
+const N = () => ctx.name ? ', ' + ctx.name.split(' ')[0] : '';
 const ex = t => '<span class="ex">' + t + '</span>';
 const cap = w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
 const askNameLine = () => { if (ctx.name || ctx.askName === 'no' || ctx.nameAsked || ctx.page) return ''; ctx.askName = true; ctx.nameAsked = true; return '¿Cómo te llamas? Así te atiendo de forma personalizada.' };
@@ -374,6 +376,7 @@ const step = () => nextQ() || CLOSE();
 function summary() {
   const r = [];
   if (ctx.name) r.push(['Nombre', ctx.name]);
+  if (ctx.biz) r.push(['Negocio', ctx.biz]);
   if (ctx.intent === 'proyecto') r.push(['Proyecto', (ctx.scen === 'proyecto-hotel' ? 'hotel u hospedaje' : 'negocio') + (ctx.qty ? ' · ' + ctx.qty + ' unidades' : '')]);
   if (ctx.need) r.push(['Busca', NEED_TXT[ctx.need]]);
   if (ctx.who) r.push(['Para', WHO_TXT[ctx.who]]);
@@ -387,12 +390,12 @@ function summary() {
   const n = H.cart().length; if (n) r.push(['Carrito', n + (n === 1 ? ' producto' : ' productos')]);
   if (ctx.obj.length) r.push(['Dudas', ctx.obj.join(', ')]);
   if (!r.length) r.push(['Aún', 'no me has contado mucho']);
-  return '<div class="pcard" style="display:block;padding:12px 14px"><b>Tu resumen' + (ctx.name ? ', ' + H.esc(ctx.name) : '') + '</b>' + r.map(x => '<div class="small" style="margin-top:4px"><span class="muted">' + x[0] + ':</span> ' + H.esc(x[1]) + '</div>').join('') + '</div>';
+  return '<div class="pcard" style="display:block;padding:12px 14px"><b>Tu resumen' + (ctx.name ? ', ' + H.esc(ctx.name.split(' ')[0]) : '') + '</b>' + r.map(x => '<div class="small" style="margin-top:4px"><span class="muted">' + x[0] + ':</span> ' + H.esc(x[1]) + '</div>').join('') + '</div>';
 }
 // Texto que el cliente envía al asesor: el caso completo, para que no repita nada (BOT-05).
 function brief(head) {
   const b = [head || ('Hola El Rey' + (ctx.name ? ', soy ' + ctx.name : '') + '. Vengo del chat de la página web.')];
-  if (ctx.intent === 'proyecto') b.push('Es un proyecto para ' + (ctx.scen === 'proyecto-hotel' ? 'hotel u hospedaje' : 'negocio') + (ctx.qty ? ', ' + ctx.qty + ' unidades' : '') + '.');
+  if (ctx.intent === 'proyecto') b.push((ctx.biz ? 'Negocio: ' + ctx.biz + '. ' : '') + 'Es un proyecto para ' + (ctx.scen === 'proyecto-hotel' ? 'hotel u hospedaje' : 'negocio') + (ctx.qty ? ', ' + ctx.qty + ' unidades' : '') + '.');
   const f = ctx.last || ctx.page || (ctx.liked.length === 1 ? byId(ctx.liked[0]) : null), pv = ctx.intent === 'postventa';
   if (pv) { if (ctx.city || ctx.cityOut) b.push('Municipio: ' + (ctx.city || ctx.cityOut) + '.') }
   else if (f) b.push('Me interesa ' + f.name + (ctx.size && isBed(f) ? ' en ' + ctx.size.toLowerCase() : '') + '.');
@@ -417,11 +420,11 @@ function saveLead() {
   sc = ctx.optout ? 0 : Math.max(5, Math.min(100, sc));
   // Prioridad (CRM-04): separada del puntaje. 3 = una persona debe responder ya.
   const prio = ctx.optout ? 0 : (ctx.mood === 'frustrado' || ctx.mood === 'queja' || ctx.mood === 'urgente' || ctx.intent === 'asesor' || ctx.intent === 'postventa') ? 3 : (ctx.phone || ctx.intent === 'pagar' || ctx.intent === 'proyecto') ? 2 : 1;
-  const stage = ctx.optout ? 'No contactar' : ctx.intent === 'postventa' ? 'Posventa' : ctx.intent === 'pagar' ? 'Listo para pagar' : ctx.phone ? 'Cotizado' : ctx.obj.includes('lo va a pensar') ? 'Seguimiento' : ctx.turns > 1 ? 'Conversando' : 'Nuevo';
+  const stage = ctx.optout ? 'No contactar' : ctx.stageSrv ? ctx.stageSrv : ctx.intent === 'postventa' ? 'Posventa' : ctx.intent === 'pagar' ? 'Listo para pagar' : ctx.phone ? 'Cotizado' : ctx.obj.includes('lo va a pensar') ? 'Seguimiento' : ctx.turns > 1 ? 'Conversando' : 'Nuevo';
   const next = ctx.optout ? 'No contactar: pidió BAJA (no enviar mensajes comerciales)' : ctx.intent === 'postventa' ? 'Servicio al cliente: pedir n.º de pedido y fotos (SLA 5 min)' : ctx.mood === 'frustrado' || ctx.intent === 'asesor' ? 'Asesor humano toma la conversación ya (SLA 5 min)' : ctx.intent === 'proyecto' ? 'Asesor de proyectos: propuesta por volumen' + (ctx.qty ? ' (' + ctx.qty + ' unidades)' : '') + (ctx.phone ? ' por WhatsApp' : '; pedir nombre del negocio y celular') : ctx.mood === 'urgente' ? 'Asesor confirma hoy disponibilidad y fecha de entrega' : ctx.cityOut ? 'Asesor confirma si hay forma de entregar en ' + ctx.cityOut : ctx.intent === 'pagar' ? 'Si no paga en 30 min: plantilla de carrito con el producto exacto' : ctx.obj.includes('lo va a pensar') ? 'Resumen + video del producto en 2 h (dentro de la ventana de 24 h)' : ctx.obj.includes('precio') ? 'Ofrecer cuotas (Addi/Sistecrédito) y combo con 5% en complementos' : ctx.phone ? 'Enviar cotización por WhatsApp y asignar asesor de la sede más cercana' : !ctx.name ? 'Asistente sigue: pedir nombre y entender la necesidad' : nq ? 'Asistente sigue: ' + nq[0].split('?')[0].replace('¿', '') : 'Proponer cierre: link de pago o cotización';
   const names = ids => ids.map(id => (byId(id) || {}).name).filter(Boolean);
   const log = ctx.log.length <= 30 ? ctx.log.slice() : ctx.log.slice(0, 4).concat(ctx.log.slice(-26));
-  const lead = { id: ctx.id, name: ctx.name || 'Visitante web', phone: ctx.phone, source: Object.keys(utm).length ? Object.entries(utm).map(([k, v]) => k + '=' + v).join(' · ') : 'Web · chat El Rey', scen: SCEN_SAVE(ctx.scen), need: ctx.need ? NEED_TXT[ctx.need] : null, who: ctx.who ? WHO_TXT[ctx.who] : null, size: ctx.size, budget: ctx.budget || null, city: ctx.city || (ctx.cityOut ? ctx.cityOut + ' (fuera de cobertura)' : null), liked: names(ctx.liked).slice(-4), shown: names(ctx.seen).slice(-4), obj: ctx.obj.slice(), mood: ctx.mood, intent: ctx.intent, qty: ctx.qty, date: ctx.date, optout: ctx.optout, prio, cart: cart.length, stage, score: sc, next, log, at: Date.now() };
+  const lead = { id: ctx.id, name: ctx.name || 'Visitante web', phone: ctx.phone, source: Object.keys(utm).length ? Object.entries(utm).map(([k, v]) => k + '=' + v).join(' · ') : 'Web · chat El Rey', scen: SCEN_SAVE(ctx.scen), need: ctx.need ? NEED_TXT[ctx.need] : null, who: ctx.who ? WHO_TXT[ctx.who] : null, size: ctx.size, budget: ctx.budget || null, city: ctx.city || (ctx.cityOut ? ctx.cityOut + ' (fuera de cobertura)' : null), liked: names(ctx.liked).slice(-4), shown: names(ctx.seen).slice(-4), obj: ctx.obj.slice(), mood: ctx.mood, intent: ctx.intent, biz: ctx.biz || null, qty: ctx.qty, date: ctx.date, optout: ctx.optout, prio, cart: cart.length, stage, score: sc, next, log, at: Date.now() };
   const i = L.findIndex(x => x.id === ctx.id); if (i < 0) L.unshift(lead); else L[i] = lead;
   H.store.set('rey.leads', L.slice(0, 30));
   persist();
@@ -444,7 +447,7 @@ function sendLead() {
   if (!H.R.site.api || !ctx.phone) return;
   const interes = [ctx.need ? NEED_TXT[ctx.need] : null].concat(ctx.liked.concat(ctx.seen.slice(-2)).filter((x, i, a) => a.indexOf(x) === i).map(id => (byId(id) || {}).name)).filter(Boolean).join(', ');
   try {
-    Promise.resolve(H.api('/leads', { sid: sessionStorage.getItem('rey.sid') || '', origen: 'chat', nombre: ctx.name || '', celular: ctx.phone, municipio: ctx.city || ctx.cityOut || '', interes, consentimientos: [{ finalidad: 'transaccional', otorgado: true, texto_version: H.R.site.legalUpdated }] })).catch(() => {});
+    Promise.resolve(H.api('/leads', { sid: sessionStorage.getItem('rey.sid') || '', origen: 'chat', nombre: ctx.name || '', celular: ctx.phone, municipio: ctx.city || ctx.cityOut || '', interes: (ctx.biz ? ctx.biz + ' · ' : '') + interes, consentimientos: [{ finalidad: 'transaccional', otorgado: true, texto_version: H.R.site.legalUpdated }] })).catch(() => {});
   } catch (e) {}
 }
 
@@ -460,7 +463,7 @@ const SC = {
   papas: { say: 'Quiero darles a mis papás el colchón que se merecen después de tantos años.', ch: ['Doble', 'Queen', 'No sé la medida', 'Viven en Pereira'], run: q => {
     ctx.need = 'sleep'; const one = has(q || '', /mi (mama|mami|madre|papa|papi|padre)\b/) && !has(q || '', /mis papas|mis padres/), mom = has(q || '', /mi (mama|mami|madre)\b/);
     const rel = one ? (mom ? 'tu mamá' : 'tu papá') : 'tus papás', rel3 = one ? (mom ? 'su mamá' : 'su papá') : 'sus papás';
-    if (one) ctx.who = null; else ctx.who = 'pareja';
+    ctx.who = one ? 'uno' : 'pareja';
     return [['t', 'Es un muy buen regalo' + N() + ': un colchón nuevo se nota desde la primera noche.'], ['t', 'Te pongo un ejemplo (imaginario):' + ex('Una hija vive en Bogotá y ' + rel3 + ' en Dosquebradas. Ella paga desde el celular, a cuotas, y el asesor coordina la entrega directamente. ' + (one ? 'Su ' + (mom ? 'mamá' : 'papá') + ' estrena' : 'Sus papás estrenan') + ' cama y ella se entera por la foto que le mandan al WhatsApp.')], ['p', GD(), sizeIdx(GD(), 'Doble')], ['t', 'Para no fallar: ¿en qué municipio vive' + (one ? '' : 'n') + ' ' + rel + ' y qué medida tiene su cama? Si no sabes la medida, la confirmamos sin dañar la sorpresa (las fechas de entrega se confirman con el almacén).'], ['t', askNameLine()]];
   } },
   visitas: { say: 'Vienen los suegros en Navidad y la sala ya no da más.', ch: ['Somos 4', 'Somos 6', 'Apartamento pequeño', 'Ver colores'], run: () => { ctx.need = 'sala'; ctx.who = 'visitas'; return [['t', 'En diciembre es normal recibir más visitas' + N() + '. La idea es que todos tengan dónde sentarse y, si se quedan, dónde dormir.'], ['t', 'Te pongo un ejemplo (imaginario):' + ex('Una familia recibe a los suegros para las novenas. Con un sofá cama, la sala sirve de día para rezar la novena y comer buñuelos, y de noche se convierte en la cama de los invitados. Cero colchones en el piso.')], ['p', byId('sofa-cama')], ['p', byId('sala-boston')], ['t', '¿Cuántas personas se sientan normalmente en tu sala? Y si sabes cuánto mide la pared donde va, mejor.'], ['t', askNameLine()]] } },
@@ -529,13 +532,15 @@ function reply(raw) {
   // Repetir la misma respuesta parece un contestador: si se repite, se avanza (BOT-13)
   const say = (parts, ch) => {
     parts = parts.filter(x => x && x[1] !== '' && x[1] != null);
-    const ids = parts.filter(x => x[0] === 'p').map(x => x[1].id).join(','), texts = parts.filter(x => x[0] === 't').map(x => plain(x[1]));
+    const ids = parts.filter(x => x[0] === 'p').map(x => x[1].id + ':' + (x[2] ?? x[1].defSize ?? 0)).join(','), texts = parts.filter(x => x[0] === 't').map(x => plain(x[1]));
     const sig = ids || texts.join('|');
     if (sig && sig === ctx.lastSig) {
-      const fresh = parts.filter(x => x[0] === 't' && !ctx.lastTexts.includes(plain(x[1])));
-      const nx = step();
+      const fresh = parts.filter(x => x[0] === 't' && !ctx.lastTexts.includes(plain(x[1])) && !/:\s*$/.test(plain(x[1])));
+      const asks = fresh.some(x => /\?/.test(plain(x[1]))), nx = asks ? [null, ch] : step();
       ctx.lastSig = null; ctx.lastTexts = [];
-      return bot(pre.concat(fresh, [['t', (ids ? 'Las opciones de arriba siguen siendo las que mejor encajan con lo que me cuentas. ' : 'Para no repetirte lo mismo' + N() + ': ') + nx[0]]]), nx[1]);
+      const lead = ids ? 'Las opciones de arriba siguen siendo las que mejor encajan con lo que me cuentas.' : 'Para no repetirte lo mismo' + N() + ':';
+      const isQ = x => /\?/.test(plain(x[1]));
+      return bot(asks ? pre.concat(fresh.filter(x => !isQ(x)), [['t', lead]], fresh.filter(isQ)) : pre.concat(fresh, [['t', lead + ' ' + nx[0]]]), nx[1]);
     }
     ctx.lastSig = sig; ctx.lastTexts = texts;
     return bot(pre.concat(parts), ch);
@@ -548,6 +553,7 @@ function reply(raw) {
     tag('celular');
     if (ctx.phone === phD) return say([['t', 'Ya tengo anotado el •••' + phD.slice(-4) + N() + '. ' + (H.preview ? 'En la versión real te escribimos por ahí.' : 'Te escribimos por WhatsApp desde la línea de El Rey.')]], ['Pagar ahora', 'Seguir aquí']);
     ctx.phone = phD; ctx.await = null; ctx.intent = ctx.intent || 'cotizacion';
+    if (ctx.intent === 'proyecto' && !ctx.biz) { const b = rawR.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9&.' -]/g, ' ').replace(/\b(mi|el|numero|celular|cel|es|y|mi negocio es|se llama)\b/gi, ' ').replace(/\s+/g, ' ').trim(); if (b.length >= 3) ctx.biz = b.slice(0, 60) }
     const f = ctx.last || ctx.page; if (f) like(f.id);
     const co = H.store.get('rey.co', {}); H.store.set('rey.co', { ...co, nombre: co.nombre || ctx.name || '', cel: phD, optin: true, mun: co.mun || ctx.city || '' });
     H.track('Lead', { name: 'Cotización por WhatsApp desde el chat' });
@@ -602,7 +608,7 @@ function reply(raw) {
     tag('cotizacion');
     if (ctx.phone) return say([['t', 'Ya la tengo lista para el •••' + ctx.phone.slice(-4) + '. ' + (H.preview ? 'En la versión real te llega en segundos.' : 'Te escribimos por WhatsApp desde la línea de El Rey con tu cotización.')], ['h', summary()]], ['Pagar ahora', 'Seguir aquí']);
     ctx.await = 'phone';
-    const ids = (ctx.liked.length ? ctx.liked : ctx.seen).slice(-2); ids.forEach(like);
+    const ids = (ctx.liked.length ? ctx.liked : ctx.last ? [ctx.last.id] : ctx.options.length ? ctx.options : ctx.seen).slice(-2); ids.forEach(like);
     const it = H.cart().length ? 'lo que tienes en el carrito' : ids.length ? ids.map(id => byId(id).name).join(' y ') : 'las opciones que hablamos';
     return say([['t', 'Con gusto' + N() + '. Te armo la cotización con ' + H.esc(it) + ' y te la envío por WhatsApp desde la línea principal de El Rey.'], ['t', (ctx.name ? '¿A qué celular te la mando?' : '¿A qué celular te la mando y a nombre de quién?') + ' (10 dígitos, empieza por 3). Solo lo usamos para tu cotización y tu compra; si algún día escribes BAJA, no te volvemos a escribir.']], ['Prefiero no darlo']);
   }
@@ -641,7 +647,7 @@ function reply(raw) {
   // No encuentra lo que busca (botón de la tienda, BOT-17)
   if (has(q, /no encuentro|no lo encuentro|no la encuentro|ayudame a encontrar|no encontre/)) { tag('no encuentra'); const nq = nextQ(); return say([['t', 'Te ayudo a encontrarlo' + N() + '. ' + (nq ? nq[0] : '¿Qué buscas?')]], nq ? nq[1] : ['Quiero un colchón', 'Busco sala', 'Comedor']) }
   // Base cama gratis (BOT-19)
-  if (has(q, /base (cama )?(gratis|de regalo|incluida)|viene con (la )?base|incluye (la )?base|trae (la )?base|regalan la base/)) { tag('base gratis'); const gd = GD(); return say([['t', '🎁 La base cama gratis aplica solo en el <b>Colchón Gran Duque doble 140 × 190</b>, hasta agotar unidades.' + (found.size && found.size !== 'Doble' ? ' En ' + found.size.toLowerCase() + ' no aplica.' : '') + (p && p.id === 'cama-gran-duque-lujo' ? ' La Cama Gran Duque de Lujo es una cama completa con espaldar; lo que incluye exactamente te lo confirma su ficha o el asesor.' : '')], ['p', gd, sizeIdx(gd, 'Doble')]], ['Pagar ahora', 'Medidas', 'Hablar con asesor']) }
+  if (has(q, /\bbase\b.{0,24}(gratis|de regalo|regalo|incluida)|(gratis|regalan|regalo).{0,16}\bbase\b|viene con (la )?base|incluye (la )?base|trae (la )?base/)) { tag('base gratis'); const gd = GD(); return say([['t', '🎁 La base cama gratis aplica solo en el <b>Colchón Gran Duque doble 140 × 190</b>, hasta agotar unidades.' + (found.size && found.size !== 'Doble' ? ' En ' + found.size.toLowerCase() + ' no aplica.' : '') + (ctx.page && ctx.page.id === 'cama-gran-duque-lujo' ? ' La Cama Gran Duque de Lujo es una cama completa con espaldar; lo que incluye exactamente te lo confirma su ficha o el asesor.' : '')], ['p', gd, sizeIdx(gd, 'Doble')]], ['Pagar ahora', 'Medidas', 'Hablar con asesor']) }
   // Proyecto con pregunta de precio: se cotiza por escrito
   const askProject = () => { ctx.await = 'phone'; ctx.projTurns++; return say([['t', 'El valor total' + (ctx.qty ? ' de las ' + ctx.qty + ' unidades' : '') + ', con descuento por volumen, te lo damos en una cotización escrita.'], ['t', 'Para armarla: ¿me das el nombre del negocio y un celular (10 dígitos, empieza por 3)? Solo lo usamos para tu propuesta; si algún día escribes BAJA, no te volvemos a escribir.']], ['Prefiero no darlo', 'Hablar con asesor']) };
   // Precio (BOT-03)
@@ -677,7 +683,7 @@ function reply(raw) {
   // Medida pedida sobre el producto que está mirando (BOT-19)
   if (found.size && !found.cat && !found.p && !found.who && !found.budget && !found.dims && p && isBed(p)) {
     tag('medida'); const i = p.sizes.findIndex(s => s.l.startsWith(found.size));
-    if (i >= 0) return say([['t', 'Sí: <b>' + H.esc(p.name) + '</b> viene en ' + H.esc(p.sizes[i].l) + ': ' + priceOf(p, i) + '.'], ['p', p, i], ['t', ctx.dims ? scFit(p, i, ctx.dims) : '¿Cuánto mide tu habitación? Te digo cómo te queda.']], ['Envío', 'Cuotas', 'Garantía']);
+    if (i >= 0) return say([['t', '<b>' + H.esc(p.name) + '</b> en ' + H.esc(p.sizes[i].l) + ': ' + priceOf(p, i) + '.'], ['p', p, i], ['t', ctx.dims ? scFit(p, i, ctx.dims) : '¿Cuánto mide tu habitación? Te digo cómo te queda.']], ['Envío', 'Cuotas', 'Garantía']);
     const gd = GD(), gi = sizeIdx(gd, found.size);
     return say([['t', '<b>' + H.esc(p.name) + '</b> viene en ' + H.esc(p.sizes[0].l) + '; otras medidas te las confirma el asesor. En ' + found.size.toLowerCase() + ' tenemos el <b>Colchón Gran Duque</b>, con precio por confirmar.'], ['p', gd, gi]], ['Hablar con asesor', 'Medidas', 'Envío']);
   }
@@ -687,7 +693,7 @@ function reply(raw) {
   // Acciones directas
   if (has(q, /pagar ahora|finalizar compra|ir a pagar|quiero pagar|como compro|comprar ya|\blo quiero\b|\bla quiero\b|me lo llevo|me la llevo|listo compro/) && !has(q, /pensar|pienso/)) {
     tag('pagar');
-    if (!H.cart().length && p) { const si = sizeIdx(p, isBed(p) ? ctx.size : null); if (isRefSize(p, si)) return say([['t', '<b>' + H.esc(p.name) + '</b> en ' + H.esc(p.sizes[si].l) + ' tiene precio por confirmar, así que no se puede pagar en línea todavía. Te lo cotiza un asesor por WhatsApp en minutos.'], ['h', waBtn(quote(p, si), 'Cotizar por WhatsApp')]], ['Medidas', 'Seguir aquí']); H.addToCart(p.id, si, null, 1, 0, true); like(p.id) }
+    if (!H.cart().length && p) { const si = sizeIdx(p, isBed(p) ? ctx.size : null); if (isRefSize(p, si)) return say([['t', '<b>' + H.esc(p.name) + '</b> en ' + H.esc(p.sizes[si].l) + ' tiene precio por confirmar, así que no se puede pagar en línea todavía. Te lo cotiza un asesor por WhatsApp.'], ['h', waBtn(quote(p, si), 'Cotizar por WhatsApp')]], ['Medidas', 'Seguir aquí']); H.addToCart(p.id, si, null, 1, 0, true); like(p.id) }
     if (!H.cart().length) return say([['t', 'Primero elijamos tu producto. ¿Buscas colchón, cama o sala?']], ['Quiero un colchón', 'Busco sala', 'Comedor']);
     ctx.intent = 'pagar'; H.go(H.url('checkout/'));
     return say([['t', 'Perfecto' + N() + '. Te llevé al pago: son 3 pasos (tus datos, la entrega y el pago). Al elegir tu municipio te dice de una si el envío es gratis. Aquí sigo por si te surge una duda.']], ['¿Es seguro pagar aquí?', '¿Cuándo me llega?', 'Pagar a cuotas']);
@@ -831,7 +837,7 @@ function reply(raw) {
   if (found.p) {
     tag('producto'); const si = isBed(found.p) ? sizeIdx(found.p, ctx.size) : undefined;
     const orto = found.p.id === 'colchon-semiortopedico-base' && has(q, /ortoped/) && !has(q, /semi ?ortoped/) ? [['t', 'El que manejamos es <b>semiortopédico</b>; uno ortopédico médico no lo tenemos.']] : [];
-    return say(orto.concat(about(found.p, si), [['t', scNight(found.p, si ?? 0)], ['t', isBed(found.p) ? (ctx.size || ctx.who ? '¿Te cuento la garantía, el envío o las cuotas?' : '¿Para quién es: solo, en pareja o con niños? Así te digo la medida ideal.') : found.p.colors ? '¿Te cuento colores, qué incluye, envío o cuotas?' : '¿Te cuento qué incluye, el envío o las cuotas?']]), isBed(found.p) ? (ctx.size || ctx.who ? ['Garantía', 'Envío', 'Cuotas', 'Pagar ahora'] : ['Duermo solo', 'En pareja', 'Algo más económico', 'Garantía']) : (found.p.colors ? ['Colores', '¿Qué incluye?', 'Envío', 'Cuotas'] : ['¿Qué incluye?', 'Envío', 'Cuotas', 'Pagar ahora']));
+    return say(orto.concat(about(found.p, si), [['t', scNight(found.p, si ?? 0)], ['t', isBed(found.p) ? (ctx.size || ctx.who || ctx.asked.who ? '¿Te cuento la garantía, el envío o las cuotas?' : '¿Para quién es? ¿Duermes solo, en pareja o con niños? Así te digo la medida ideal.') : found.p.colors ? '¿Te cuento colores, qué incluye, envío o cuotas?' : '¿Te cuento qué incluye, el envío o las cuotas?']]), isBed(found.p) ? (ctx.size || ctx.who || ctx.asked.who ? ['Garantía', 'Envío', 'Cuotas', 'Pagar ahora'] : ['Duermo solo', 'En pareja', 'Algo más económico', 'Garantía']) : (found.p.colors ? ['Colores', '¿Qué incluye?', 'Envío', 'Cuotas'] : ['¿Qué incluye?', 'Envío', 'Cuotas', 'Pagar ahora']));
   }
   // Necesidad (categoría, medida, para quién, presupuesto)
   if (found.cat || found.size || found.who) {
