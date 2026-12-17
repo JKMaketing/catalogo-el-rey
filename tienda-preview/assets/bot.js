@@ -117,7 +117,7 @@ async function viaServer(t) {
 /* ───── Conocimiento ───── */
 const P = () => H.R.products, byId = id => H.byId(id);
 const isBed = p => p && (p.cat === 'colchones' || p.cat === 'camas');
-const group = p => !p ? null : isBed(p) || p.cat === 'almohadas' ? 'sleep' : p.cat === 'comedores' ? 'comedor' : 'sala';
+const group = p => !p ? null : isBed(p) || p.cat === 'almohadas' ? 'sleep' : p.cat === 'comedores' || p.cat === 'sillas' ? 'comedor' : 'sala';
 const spec = (p, re) => { const f = p.specs.find(([k]) => re.test(norm(k))); return f ? f[1] : null };
 const sizeIdx = (p, sz) => { if (!sz) return p.defSize ?? 0; const i = p.sizes.findIndex(s => s.l.startsWith(sz)); return i < 0 ? (p.defSize ?? 0) : i };
 const priceOf = (p, si) => { const s = p.sizes[si ?? p.defSize ?? 0]; return s.ref ? '<b>precio por confirmar</b> <span class="small muted">(te lo confirma el asesor)</span>' : '<b>' + H.money(s.p) + '</b>' };

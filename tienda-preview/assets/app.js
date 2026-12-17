@@ -260,7 +260,7 @@ const SHOP = {
   'promos': { t: R.campaign.shopT, k: R.campaign.shopK, pre: { promo: true } },
   'novedades': { t: 'Novedades', k: 'Recién llegados al almacén', pre: { nuevo: true } }
 };
-const CATS = { colchones: 'Colchones', camas: 'Camas', almohadas: 'Almohadas', salas: 'Salas', comedores: 'Comedores', complementos: 'Complementos' };
+const CATS = { colchones: 'Colchones', camas: 'Camas', espaldares: 'Espaldares', almohadas: 'Almohadas', salas: 'Salas', comedores: 'Comedores', sillas: 'Sillas', complementos: 'Complementos' };
 const ROOMS = { habitacion: 'Habitación', sala: 'Sala', comedor: 'Comedor' };
 const SIZES = ['Sencillo', 'Semidoble', 'Doble', 'Queen', 'King'];
 const nrm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
