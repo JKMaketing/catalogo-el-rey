@@ -427,6 +427,7 @@ function applyColor() {
   const p = PD.p; if (!p.recolor) return;
   const m = $('#mainImg'), src = variantImg(p, PD.color);
   PD.imgI = 0; $$('[data-thumb]').forEach(b => b.classList.toggle('on', +b.dataset.thumb === 0));
+  const gc = $('#gCount'); if (gc) gc.textContent = '1 / ' + p.imgs.length; m.alt = p.name + ' · foto 1';
   if (!m.src.endsWith(src)) { m.classList.add('swap'); m.onload = () => m.classList.remove('swap'); m.src = src; if (m.complete) m.classList.remove('swap') }
   const t0 = $('[data-thumb="0"] img'); if (t0) t0.src = variantImg(p, PD.color, 400);
   colorNote();
