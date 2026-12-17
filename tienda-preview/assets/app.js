@@ -401,7 +401,7 @@ function bindProduct() {
   g.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40 && p.imgs.length > 1) showImg((PD.imgI + (dx < 0 ? 1 : -1) + p.imgs.length) % p.imgs.length) }, { passive: true });
   $$('[data-cmb] input').forEach(i => i.addEventListener('change', () => { i.checked ? PD.combo.add(i.value) : PD.combo.delete(i.value); comboUpdate() }));
 }
-/* ───── Color de tela: fotos precalculadas por color (scripts/recolor.cjs), precargadas al abrir la ficha ───── */
+/* ───── Color de tela: fotos precalculadas por color (scripts/recolor-catalogo.cjs), precargadas al abrir la ficha ───── */
 const variantImg = (p, ci, size) => img(p.imgs[0] + (p.recolor && ci > 0 ? '-' + p.colors[ci].id : ''), size);
 const colorIdx = (p, name) => p.colors ? Math.max(0, p.colors.findIndex(c => c.name === name)) : 0;
 const lineImg = (l, size) => { const p = byId(l.id); return variantImg(p, colorIdx(p, l.color), size) };
