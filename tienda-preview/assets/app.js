@@ -2,6 +2,7 @@
 (() => {
 'use strict';
 const R = window.REY, P = R.products;
+const SSR = window.REY_SSR;   // build.cjs ejecuta esta app para escribir el contenido completo en cada HTML (SEO, IA y velocidad)
 const PREVIEW = window.REY_ENV !== 'prod';   // build.cjs --prod marca REY_ENV='prod': se ocultan textos y rutas de demo
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const money = n => '$' + Math.round(n).toLocaleString('es-CO');
@@ -81,10 +82,19 @@ window.REY_ICON = icon; window.REY_FX = fx;
 window.dataLayer = window.dataLayer || [];
 const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|fbclid|gclid|ctwa)/.test(k)));
 if (Object.keys(utm).length) store.set('rey.utm', utm);
-function track(ev, data = {}) {
+// Formato: nombre del píxel de Meta en "event", nombre de GA4 en "ga4_event" y artículos en "ecommerce" (moneda COP).
+const GA4 = { ViewContent: 'view_item', ViewItemList: 'view_item_list', AddToCart: 'add_to_cart', InitiateCheckout: 'begin_checkout', AddShippingInfo: 'add_shipping_info', AddPaymentInfo: 'add_payment_info', Purchase: 'purchase', Lead: 'generate_lead', Search: 'search', Contact: 'contact' };
+const gaItem = (p, si, color, qty = 1, price) => ({ item_id: p.id, item_name: p.name, item_brand: brandName(p.brand), item_category: p.cat, item_variant: [p.sizes[si] && p.sizes[si].l, color].filter(Boolean).join(' · '), quantity: qty, ...(price != null ? { price: Math.round(price) } : {}) });
+const gaCart = ls => ls.map(l => gaItem(byId(l.id), l.size, l.color, l.qty, linePrice(l)));
+function track(ev, input = {}) {
   const event_id = ev + '.' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  const e = { ev, ...data, t: new Date().toLocaleTimeString('es-CO') };
-  window.dataLayer.push({ event: ev, event_id, ...data, ...store.get('rey.utm', {}) });
+  const { items, ...data } = input;
+  if (data.value == null) delete data.value; else { data.value = Math.round(data.value); data.currency = data.currency || 'COP' }
+  if (data.content_ids) data.content_type = 'product';
+  if (items && !data.contents) data.contents = items.map(i => ({ id: i.item_id, quantity: i.quantity, ...(i.price != null ? { item_price: i.price } : {}) }));
+  const e = { ev, ...data, t: new Date().toLocaleTimeString('es-CO') }; delete e.contents;
+  if (items) window.dataLayer.push({ ecommerce: null });
+  window.dataLayer.push({ event: ev, event_id, ...data, ...(GA4[ev] ? { ga4_event: GA4[ev] } : {}), ...(items ? { ecommerce: { currency: 'COP', ...(data.value != null ? { value: data.value } : {}), ...(data.transaction_id ? { transaction_id: data.transaction_id } : {}), ...(data.payment_type ? { payment_type: data.payment_type } : {}), items } } : {}), ...store.get('rey.utm', {}) });
   const j = store.get('rey.journey', []); j.push(e); store.set('rey.journey', j.slice(-40));
   const log = $('#pixelLog'); if (log) { const d = document.createElement('div'); d.textContent = '▸ ' + ev + (data.name ? ' · ' + data.name : '') + (data.value ? ' · ' + money(data.value) : ''); log.append(d); log.scrollTop = 1e6; }
   return event_id;
@@ -98,14 +108,14 @@ const cartTotals = () => {
   const g = { colchones: 0, muebles: 0 }; cart.forEach(l => g[byId(l.id).brand] += linePrice(l) * l.qty);
   return { ...g, total: g.colchones + g.muebles, items: cart.reduce((n, l) => n + l.qty, 0) };
 };
-function saveCart() { cart.forEach(l => { if (l.disc && l.parent && !cart.some(x => x.id === l.parent && !x.disc)) l.disc = 0 }); store.set('rey.cart', cart); const c = $('#cartCount'), n = cartTotals().items; c.textContent = n; c.classList.toggle('on', n > 0); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+function saveCart() { cart.forEach(l => { if (l.disc && l.parent && !cart.some(x => x.id === l.parent && !x.disc)) l.disc = 0 }); store.set('rey.cart', cart); const c = $('#cartCount'), n = cartTotals().items; c.textContent = n; $('#cartBtn').setAttribute('aria-label', 'Carrito, ' + n + ' producto' + (n === 1 ? '' : 's')); c.classList.toggle('on', n > 0); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
 function addToCart(id, size, color, qty = 1, disc = 0, silent, parent) {
   const p = byId(id); if (!p) return false;
   size = size ?? p.defSize ?? 0; color = color ?? (p.colors ? p.colors[0].name : '');
   if (p.sizes[size] && p.sizes[size].ref) { toast('<div><b>' + esc(p.name) + '</b><br>Esta medida tiene precio por confirmar. <a href="' + waLink(quoteText(p, size, color)) + '" target="_blank" rel="noopener" data-wa>Cotízala por WhatsApp →</a></div>', 6000); return false }
   const l = { id, size, color, qty, disc }; if (parent) l.parent = parent; const ex = cart.find(x => lineKey(x) === lineKey(l));
   if (ex) { ex.qty = Math.min(9, ex.qty + qty); ex.disc = Math.max(ex.disc || 0, disc) } else cart.push(l);
-  saveCart(); track('AddToCart', { name: p.name, value: linePrice(l) * qty, content_ids: [id] });
+  saveCart(); track('AddToCart', { name: p.name, value: linePrice(l) * qty, content_ids: [id], items: [gaItem(p, size, color, qty, linePrice(l))] });
   if (!silent) toast('<img src="' + lineImg(l, 400) + '" alt="">' + '<div><b>' + esc(p.name) + '</b> agregado<br><a href="#" data-open-cart>Ver carrito →</a></div>');
   return true;
 }
@@ -143,7 +153,7 @@ function cardPrice(p) {
 function card(p, i = 0) {
   const href = url('producto/' + p.id + '/'), real = p.sizes.some(s => !s.ref), opts = !!p.colors || p.sizes.length > 1;
   const tags = [p.badge && ['red', p.badge], p.nuevo && ['gold', 'Nuevo'], p.bestseller && !p.nuevo && ['', 'Más vendido']].filter(Boolean).slice(0, 2);
-  return '<article class="card rv d' + (+i % 4) + '"><a class="ph" href="' + href + '" data-link aria-label="' + esc(p.name) + '"><img src="' + img(p.imgs[0], 400) + '" srcset="' + img(p.imgs[0], 400) + ' 400w, ' + img(p.imgs[0]) + ' 800w" sizes="(max-width:900px) 50vw, 25vw" width="400" height="400" loading="lazy" alt="' + esc(p.name) + '">' +
+  return '<article class="card rv d' + (+i % 4) + '"><a class="ph" href="' + href + '" data-link><img src="' + img(p.imgs[0], 400) + '" srcset="' + img(p.imgs[0], 400) + ' 400w, ' + img(p.imgs[0]) + ' 800w" sizes="(max-width:900px) 50vw, 25vw" width="400" height="400" loading="lazy" alt="' + esc(p.name) + '">' +
     (p.imgs[1] ? '<img class="alt" src="' + img(p.imgs[1], 400) + '" width="400" height="400" loading="lazy" alt="">' : '') +
     '<span class="tags">' + tags.map(t => '<span class="tag ' + t[0] + '">' + esc(t[1]) + '</span>').join('') + '</span>' +
     '</a><div class="quick">' + (real && !opts ? '<button class="btn sm block" data-add="' + p.id + '">Agregar al carrito</button>' : '<a class="btn sm block" href="' + href + '" data-link>' + (!real ? 'Cotizar' : p.colors ? 'Elegir color' : 'Elegir medida') + '</a>') + '</div>' +
@@ -151,6 +161,9 @@ function card(p, i = 0) {
     cardPrice(p) +
     (p.colors ? '<div class="swatch-row" role="img" aria-label="' + p.colors.length + ' colores disponibles">' + p.colors.slice(0, 6).map(c => '<i title="' + esc(c.name) + '" style="background:' + c.hex + '"></i>').join('') + (p.recolor ? '<span class="small muted">Mira el color en la foto</span>' : '') + '</div>' : '') + '</article>';
 }
+
+// Primeras tarjetas de la tienda: visibles y con prioridad de carga (son la imagen principal de la página).
+const cardTop = (p, i) => i < 4 ? card(p, i).replace('card rv ', 'card rv in ').replace('loading="lazy"', i < 2 ? 'fetchpriority="high"' : '') : card(p, i);
 
 /* ───── Vistas ───── */
 const V = {};
@@ -186,7 +199,7 @@ function proyectosTeaser() {
 // Banner de la campaña de temporada. slim = versión de una línea para /promos/ y las landings.
 function bfBanner(slim) {
   const C = R.campaign, items = C.items.map(byId).filter(Boolean), live = new Date(C.end).getTime() > Date.now();
-  const clock = live ? '<p class="small" style="color:#bdb3a4;margin:0 0 8px">' + esc(C.label) + '</p><div class="countdown" id="countdown"><div><b>00</b><small>días</small></div><div><b>00</b><small>horas</small></div><div><b>00</b><small>min</small></div><div><b>00</b><small>seg</small></div></div>' : '<p style="color:#d8d0c3;margin:0">' + esc(C.after) + '</p>';
+  const clock = SSR ? '<p style="color:#d8d0c3;margin:0">' + esc(live ? C.shopP : C.after) + '</p>' : live ? '<p class="small" style="color:#bdb3a4;margin:0 0 8px">' + esc(C.label) + '</p><div class="countdown" id="countdown"><div><b>00</b><small>días</small></div><div><b>00</b><small>horas</small></div><div><b>00</b><small>min</small></div><div><b>00</b><small>seg</small></div></div>' : '<p style="color:#d8d0c3;margin:0">' + esc(C.after) + '</p>';
   if (slim) return '<div class="wrap"><div class="bf-slim"><div><span class="kicker">' + esc(C.kicker) + '</span><b>' + esc(C.tag) + '</b></div><div>' + clock + '</div></div></div>';
   return '<section class="section" style="padding-bottom:0"><div class="wrap"><div class="bf-banner rv" data-ghost="' + esc(C.ghost) + '"><div><span class="kicker">' + esc(C.kicker) + '</span><h2>' + esc(C.h2) + '</h2><p>' + esc(C.p) + '</p><a class="bf-tag" target="_blank" rel="noopener" data-wa href="' + waLink('Hola El Rey, vi la campaña de ' + C.nav + ' y quiero saber la fecha de entrega en mi municipio: ') + '">' + esc(C.tag) + '</a><div class="bf-strip">' +
     items.map(p => '<a href="' + url('producto/' + p.id + '/') + '" data-link><img src="' + img(p.imgs[0], 400) + '" alt="" width="400" height="400" loading="lazy"><span>' + esc(p.name) + '<b>' + (isRef(p, p.defSize || 0) ? 'Precio por confirmar' : money(p.sizes[p.defSize || 0].p)) + '</b>' + (p.badge ? '<small>' + esc(p.badge) + '</small>' : '') + '</span></a>').join('') + '</div></div>' +
@@ -236,7 +249,7 @@ function feature() {
 // Reseñas textuales de Google, sin estrellas inventadas: el enlace lleva a la ficha completa.
 function reviews() {
   return '<section class="section reviews-wrap"><div class="wrap"><div class="rev-head"><div><span class="kicker rv">Lo que dicen en Google</span><h2 class="rv">Lo que opinan nuestros clientes.</h2><span class="g-logo"><span style="color:#4285F4">G</span>oogle · Reseñas textuales de la sede Cerritos</span></div><div class="rev-nav"><button class="icon-btn" data-rev="-1" aria-label="Anterior">←</button><button class="icon-btn" data-rev="1" aria-label="Siguiente">→</button></div></div>' +
-    '<div class="rev-track" id="revs">' + R.reviews.map(r => '<a class="rev" href="' + R.reviewsUrl + '" target="_blank" rel="noopener" aria-label="Ver reseña de ' + esc(r.n) + ' en Google"><div class="rev-src">Reseña en Google</div><q>' + esc(r.t) + '</q><div class="who"><span class="av">' + esc(r.n[0]) + '</span><div><b>' + esc(r.n) + '</b><br><span class="muted small">' + esc(r.w) + (r.g ? ' · ' + r.g : '') + '</span></div></div></a>').join('') + '</div>' +
+    '<div class="rev-track" id="revs">' + R.reviews.map(r => '<a class="rev" href="' + R.reviewsUrl + '" target="_blank" rel="noopener"><div class="rev-src">Reseña en Google</div><q>' + esc(r.t) + '</q><div class="who"><span class="av">' + esc(r.n[0]) + '</span><div><b>' + esc(r.n) + '</b><br><span class="muted small">' + esc(r.w) + (r.g ? ' · ' + r.g : '') + '</span></div></div></a>').join('') + '</div>' +
     '<a class="link" href="' + R.reviewsUrl + '" target="_blank" rel="noopener">Ver todas las reseñas en Google →</a></div></section>';
 }
 function why() {
@@ -276,20 +289,20 @@ V.shop = key => {
   const tabs = [['tienda', 'Todo'], ['colchones', 'Colchones El Rey'], ['muebles', 'Muebles El Rey'], ['muebles/salas', 'Salas'], ['muebles/comedores', 'Comedores'], ['novedades', '✨ Novedades'], ['promos', R.campaign.tab]];
   return '<section class="shop-head"><div class="wrap"><div class="crumbs"><a href="' + url('') + '" data-link>Inicio</a> / ' + cfg.t + '</div><span class="kicker">' + cfg.k + '</span><h1 style="font-size:clamp(34px,5vw,60px);margin-bottom:6px">' + cfg.t + '</h1>' + (key === 'promos' ? '<p>' + esc(R.campaign.shopP) + '</p>' : '<p>Filtra por medida, color, espacio y precio. Envío gratis en 6 ciudades del Eje Cafetero.</p>') + '<div class="tabs">' + tabs.map(t => '<a href="' + url(t[0] + '/') + '" data-link class="' + (t[0] === key ? 'on' : '') + '">' + t[1] + '</a>').join('') + '</div></div></section>' +
     (key === 'promos' ? bfBanner(true) : '') +
-    '<div class="wrap shop"><aside class="filters" id="filters" aria-label="Filtros">' + filtersHTML() + '</aside><div><div class="toolbar"><button class="btn sm dark filter-toggle" id="ftog">Filtros</button><input class="search-in" id="q" type="search" value="' + esc(F.q || '') + '" placeholder="Busca: Gran Duque, sala gris, doble…" aria-label="Buscar"><select id="sort" aria-label="Ordenar">' + [['rel', 'Recomendados'], ['asc', 'Menor precio'], ['desc', 'Mayor precio'], ['new', 'Más vendidos']].map(o => '<option value="' + o[0] + '"' + (F.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div><div class="active-chips" id="chips"></div><p class="count small" id="count"></p><div class="grid" id="results"></div></div></div>';
+    '<div class="wrap shop"><aside class="filters" id="filters" aria-label="Filtros">' + filtersHTML() + '</aside><div><div class="toolbar"><button class="btn sm dark filter-toggle" id="ftog">Filtros</button><input class="search-in" id="q" type="search" value="' + esc(F.q || '') + '" placeholder="Busca: Gran Duque, sala gris, doble…" aria-label="Buscar"><select id="sort" aria-label="Ordenar">' + [['rel', 'Recomendados'], ['asc', 'Menor precio'], ['desc', 'Mayor precio'], ['new', 'Más vendidos']].map(o => '<option value="' + o[0] + '"' + (F.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div><div class="active-chips" id="chips"></div><h2 class="sr">Productos</h2><p class="count small" id="count">' + (SSR ? FBASE.length + ' productos' : '') + '</p><div class="grid" id="results">' + (SSR ? FBASE.map(cardTop).join('') : '') + '</div></div></div>';
 };
 function filtersHTML() {
   const count = (k, v) => FBASE.filter(p => k === 'size' ? p.sizes.some(s => s.l.startsWith(v)) : k === 'color' ? (p.colors || []).some(c => c.id === v) : p[k] === v).length;
   const chk = (k, v, l) => { const n = count(k, v); return n || F[k].includes(v) ? '<label class="fchk"><input type="checkbox" data-f="' + k + '" value="' + v + '"' + (F[k].includes(v) ? ' checked' : '') + '>' + l + '<span class="n">' + n + '</span></label>' : '' };
-  const grp = (t, inner) => inner ? '<div class="fgroup"><h4>' + t + '</h4>' + inner + '</div>' : '';
+  const grp = (t, inner) => inner ? '<div class="fgroup"><p class="fg">' + t + '</p>' + inner + '</div>' : '';
   const fabrics = Object.entries(R.FABRICS).filter(([k]) => count('color', k));
   return '<div class="fhead"><b>Filtros</b><button type="button" class="x" id="fclose" aria-label="Cerrar filtros">×</button></div>' +
     grp('Marca', chk('brand', 'colchones', 'Colchones El Rey') + chk('brand', 'muebles', 'Muebles El Rey')) +
     grp('Categoría', Object.entries(CATS).map(([k, v]) => chk('cat', k, v)).join('')) +
     grp('Espacio del hogar', Object.entries(ROOMS).map(([k, v]) => chk('room', k, v)).join('')) +
     grp('Medida (colchones y camas)', SIZES.map(s => chk('size', s, s)).join('')) +
-    (fabrics.length ? '<div class="fgroup"><h4>Color de tela</h4><div class="fswatches">' + fabrics.map(([k, c]) => '<button type="button" class="fsw' + (F.color.includes(k) ? ' on' : '') + '" data-fc="' + k + '" aria-pressed="' + F.color.includes(k) + '" title="' + c.name + '" aria-label="' + c.name + '" style="background:' + c.hex + '"></button>').join('') + '</div></div>' : '') +
-    '<div class="fgroup"><h4>Precio máximo: <span id="maxv">' + money(F.max) + '</span></h4><input class="range" type="range" id="max" min="100000" max="4000000" step="100000" value="' + F.max + '" aria-label="Precio máximo"></div>' +
+    (fabrics.length ? '<div class="fgroup"><p class="fg">Color de tela</p><div class="fswatches">' + fabrics.map(([k, c]) => '<button type="button" class="fsw' + (F.color.includes(k) ? ' on' : '') + '" data-fc="' + k + '" aria-pressed="' + F.color.includes(k) + '" title="' + c.name + '" aria-label="' + c.name + '" style="background:' + c.hex + '"></button>').join('') + '</div></div>' : '') +
+    '<div class="fgroup"><p class="fg">Precio máximo: <span id="maxv">' + money(F.max) + '</span></p><input class="range" type="range" id="max" min="100000" max="4000000" step="100000" value="' + F.max + '" aria-label="Precio máximo"></div>' +
     (FBASE.some(p => p.promo) ? '<label class="fchk" style="margin-top:10px"><input type="checkbox" data-f="promo"' + (F.promo ? ' checked' : '') + '>Solo promociones</label>' : '') + '<button type="button" class="btn block filter-done" id="fdone">Ver resultados</button>';
 }
 function applyFilters() {
@@ -298,7 +311,7 @@ function applyFilters() {
     (!F.size.length || p.sizes.some(s => F.size.some(z => s.l.startsWith(z)))) && (!F.color.length || (p.colors || []).some(c => F.color.includes(c.id))) &&
     priceOfCard(p) <= F.max && (!F.promo || p.promo) && (!F.nuevo || p.nuevo) && (!toks.length || toks.every(t => hay(p).includes(t))));
   if (F.sort === 'asc') r.sort((a, b) => priceOfCard(a) - priceOfCard(b)); else if (F.sort === 'desc') r.sort((a, b) => priceOfCard(b) - priceOfCard(a)); else if (F.sort === 'new') r.sort((a, b) => (b.bestseller || 0) - (a.bestseller || 0));
-  $('#results').innerHTML = r.length ? r.map(card).join('') : '<div class="empty"><h3>No encontramos esa combinación</h3><p>Prueba con otras palabras o quita un filtro. También te ayudamos a encontrarlo.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm ghost" data-clear>Quitar filtros</button><button class="btn sm" data-chat="' + esc('Busco ' + (F.q || 'un producto que no encuentro')) + '">Ayúdame a encontrarlo</button></div></div>';
+  $('#results').innerHTML = r.length ? r.map(cardTop).join('') : '<div class="empty"><h3>No encontramos esa combinación</h3><p>Prueba con otras palabras o quita un filtro. También te ayudamos a encontrarlo.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm ghost" data-clear>Quitar filtros</button><button class="btn sm" data-chat="' + esc('Busco ' + (F.q || 'un producto que no encuentro')) + '">Ayúdame a encontrarlo</button></div></div>';
   $('#count').textContent = r.length + ' producto' + (r.length === 1 ? '' : 's'); const fd = $('#fdone'); if (fd) fd.textContent = 'Ver ' + r.length + ' resultado' + (r.length === 1 ? '' : 's');
   const chips = [...F.brand.map(v => ['brand', v, brandName(v)]), ...F.cat.map(v => ['cat', v, CATS[v]]), ...F.room.map(v => ['room', v, ROOMS[v]]), ...F.size.map(v => ['size', v, v]), ...F.color.map(v => ['color', v, R.FABRICS[v].name])];
   $('#chips').innerHTML = chips.map(c => '<button data-chip="' + c[0] + '" data-v="' + c[1] + '">' + esc(c[2]) + ' ×</button>').join('') + (chips.length ? '<button data-clear style="background:var(--red)">Limpiar todo</button>' : '');
@@ -336,7 +349,7 @@ let PD = {};
 V.product = id => {
   const p = byId(id); if (!p) return V.notFound();
   PD = { p, size: p.defSize || 0, color: p.colors ? 0 : -1, qty: 1, imgI: 0, combo: new Set() };
-  track('ViewContent', { name: p.name, value: isRef(p, PD.size) ? undefined : p.sizes[PD.size].p, content_ids: [p.id] });
+  track('ViewContent', { name: p.name, value: isRef(p, PD.size) ? undefined : p.sizes[PD.size].p, content_ids: [p.id], items: [gaItem(p, PD.size, '', 1, isRef(p, PD.size) ? null : p.sizes[PD.size].p)] });
   const cmb = (p.combo || []).map(byId).filter(c => c && !isRef(c, c.defSize || 0)).slice(0, 2);
   const isBed = p.cat === 'colchones' || p.cat === 'camas', multi = p.sizes.length > 1;
   const warr = p.warranty || (p.specs.find(([k]) => /garant/i.test(k)) || [])[1];
@@ -345,23 +358,23 @@ V.product = id => {
   const anyOff = cmb.some(COMBO_OK) && COMBO_OFF > 0;
   const perks = [['🛡️', 'Garantía', warr && !/por confirmar/i.test(warr) ? warr : 'Por confirmar · pregúntanos', 'legal/garantias/'], ['↩️', 'Retracto', '5 días hábiles desde la entrega', 'legal/terminos/'], ['🏬', 'Pruébalo', 'En Pereira (Cerritos) y Cartago'], R.site.payments === 'real' ? ['🔒', 'Pago seguro', 'Pasarela certificada'] : ['💬', 'Asesoría', 'Por WhatsApp antes y después de comprar']];
   return '<div class="wrap"><div class="crumbs" style="margin-top:20px"><a href="' + url('') + '" data-link>Inicio</a> / <a href="' + url(p.brand + '/') + '" data-link>' + brandName(p.brand) + '</a> / ' + esc(p.name) + '</div>' +
-    '<div class="pdp"><div class="gallery"><div class="gmain" id="gmain"><img id="mainImg" src="' + img(p.imgs[0]) + '" width="800" height="800" fetchpriority="high" decoding="async" alt="' + esc(p.name) + ' · foto 1"><span class="tags">' + (p.badge ? '<span class="tag red">' + esc(p.badge) + '</span>' : '') + (p.recolor ? '<span class="tag dark">Toca un color: cambia la foto</span>' : '') + '</span><div class="recolor-note" id="rcNote"></div>' + (p.imgs.length > 1 ? '<span class="gcount" id="gCount">1 / ' + p.imgs.length + '</span>' : '') + '</div>' +
+    '<div class="pdp"><div class="gallery"><div class="gmain" id="gmain"><img id="mainImg" src="' + img(p.imgs[0]) + '" width="800" height="800" fetchpriority="high" alt="' + esc(p.name) + ' · foto 1"><span class="tags">' + (p.badge ? '<span class="tag red">' + esc(p.badge) + '</span>' : '') + (p.recolor ? '<span class="tag dark">Toca un color: cambia la foto</span>' : '') + '</span><div class="recolor-note" id="rcNote"></div>' + (p.imgs.length > 1 ? '<span class="gcount" id="gCount">1 / ' + p.imgs.length + '</span>' : '') + '</div>' +
     (p.imgs.length > 1 ? '<div class="thumbs">' + p.imgs.map((m, i) => '<button data-thumb="' + i + '" class="' + (i ? '' : 'on') + '" aria-label="Foto ' + (i + 1) + '"><img src="' + img(m, 400) + '" alt="" loading="lazy"></button>').join('') + '</div>' : '') + '</div>' +
     '<div class="pinfo"><span class="kicker">' + brandName(p.brand) + '</span><h1>' + esc(p.name) + '</h1><p style="font-size:17px">' + esc(p.tagline) + '</p>' +
-    '<div class="pprice"><span class="price" id="pPrice" aria-live="polite"></span><span class="alt" id="pCuota"></span></div>' +
+    '<div class="pprice"><span class="price' + (isRef(p, PD.size) ? ' pc' : '') + '" id="pPrice" aria-live="polite">' + (isRef(p, PD.size) ? 'Precio por confirmar' : money(p.sizes[PD.size].p)) + '</span><span class="alt" id="pCuota">' + (isRef(p, PD.size) ? 'Te lo confirma un asesor por WhatsApp' : '') + '</span></div>' +
     (p.badge === 'Base cama GRATIS' ? '<div class="cuotas gift" id="giftBox">🎁 En medida <b>Doble</b> incluye la base cama 140 × 190 de regalo, hasta agotar unidades.</div>' : '') +
     (multi ? '<div class="optlabel">' + (isBed ? 'Elige tu medida' : 'Configuración') + '<span id="sizeName">' + esc(p.sizes[PD.size].l) + '</span></div><div class="sizes">' + p.sizes.map((s, i) => '<button class="size' + (i === PD.size ? ' on' : '') + '" data-size="' + i + '" aria-pressed="' + (i === PD.size) + '">' + esc(s.l.split(' ')[0]) + '<small>' + esc(s.l.split(' ').slice(1).join(' ') || s.l) + ' · ' + (s.ref ? 'precio por confirmar' : money(s.p)) + '</small></button>').join('') + '</div>' : isBed ? '<div class="optlabel">Medida<span>' + esc(p.sizes[0].l) + '</span></div>' : '') +
     (isBed ? '<div class="size-visual" aria-hidden="true"><div class="bed" id="bedVis"></div><span class="person" id="bedTxt"></span></div>' : '') +
     (p.colors ? '<div class="optlabel">Color de tela<span id="colorName">' + esc(p.colors[0].name) + '</span></div><div class="colors">' + p.colors.map((c, i) => '<button class="color' + (i ? '' : ' on') + '" data-color="' + i + '" aria-pressed="' + !i + '" title="' + esc(c.name) + '" aria-label="' + esc(c.name) + '" style="background:' + c.hex + '"></button>').join('') + '</div>' + (!p.recolor ? '<p class="small muted" style="margin-top:8px">Si quieres, te enviamos foto de la tela por WhatsApp antes de despachar.</p>' : '') : '') +
     (showQty ? '<div class="optlabel">Cantidad</div><div class="qtybox"><button data-qty="-1" aria-label="Menos">−</button><span id="qty">1</span><button data-qty="1" aria-label="Más">+</button></div>' : '') +
-    '<div class="buy-row" id="buyRow"><button class="btn shine" data-buy>Comprar ahora</button><button class="btn dark" data-addpd>Agregar al carrito</button></div>' +
-    '<a class="btn wa block" id="quoteWa" hidden target="_blank" rel="noopener" data-wa href="#">Cotizar esta medida por WhatsApp</a>' +
-    '<a class="btn ghost block" style="margin-top:10px" id="pdWa" target="_blank" rel="noopener" data-wa href="#">Tengo dudas: hablar por WhatsApp</a>' +
+    '<div class="buy-row" id="buyRow"' + (isRef(p, PD.size) ? ' hidden' : '') + '><button class="btn shine" data-buy>Comprar ahora</button><button class="btn dark" data-addpd>Agregar al carrito</button></div>' +
+    '<a class="btn wa block" id="quoteWa"' + (isRef(p, PD.size) ? '' : ' hidden') + ' target="_blank" rel="noopener" data-wa href="' + waLink(pdWaText()) + '">Cotizar esta medida por WhatsApp</a>' +
+    '<a class="btn ghost block" style="margin-top:10px" id="pdWa"' + (isRef(p, PD.size) ? ' hidden' : '') + ' target="_blank" rel="noopener" data-wa href="' + waLink(pdWaText()) + '">Tengo dudas: hablar por WhatsApp</a>' +
     '<p class="pdesc">' + esc(p.desc) + '</p>' +
     '<div class="cuotas">💳 Puedes pagar a cuotas con tu tarjeta (aplica la tasa de tu banco) o con Addi o Sistecrédito, sujeto a su aprobación.</div>' +
     '<div class="ship-calc"><b>¿Te llega gratis?</b><select id="shipSel" aria-label="Tu municipio"><option value="">Elige tu municipio</option>' + Object.entries(R.ship.depts).map(([d, cs]) => '<optgroup label="' + d + '">' + cs.map(c => '<option>' + c + '</option>').join('') + '</optgroup>').join('') + '<option value="otro">Mi municipio no aparece</option></select><div class="ship-out" id="shipOut"></div><div class="small muted" style="margin-top:6px">Fecha de entrega: te la agendamos por WhatsApp después de la compra.</div></div>' +
     '<div class="perks">' + perks.map(k => '<div>' + k[0] + '<span><b>' + k[1] + '</b>' + (k[3] ? '<a href="' + url(k[3]) + '" data-link>' + esc(k[2]) + '</a>' : esc(k[2])) + '</span></div>').join('') + '</div>' +
-    '<h3 style="margin-top:26px">Ficha técnica</h3><table class="specs">' + p.specs.filter(s => !/^precio$/i.test(s[0])).map(s => '<tr><td>' + esc(s[0]) + '</td><td>' + esc(s[1]) + (/por confirmar/i.test(s[1]) ? ' · <a target="_blank" rel="noopener" data-wa href="' + waLink('Hola El Rey, ¿me confirman ' + s[0].toLowerCase() + ' de ' + p.name + '?') + '">Pregúntalo por WhatsApp</a>' : '') + '</td></tr>').join('') + '</table></div></div>' +
+    '<h2 class="h3" style="margin-top:26px">Ficha técnica</h2><table class="specs">' + p.specs.filter(s => !/^precio$/i.test(s[0])).map(s => '<tr><td>' + esc(s[0]) + '</td><td>' + esc(s[1]) + (/por confirmar/i.test(s[1]) ? ' · <a target="_blank" rel="noopener" data-wa href="' + waLink('Hola El Rey, ¿me confirman ' + s[0].toLowerCase() + ' de ' + p.name + '?') + '">Pregúntalo por WhatsApp</a>' : '') + '</td></tr>').join('') + '</table></div></div>' +
     (cmb.length ? '<div class="combo rv"><span class="kicker">Complementa tu compra</span><h2 style="font-size:clamp(24px,3vw,34px)">Llévalo junto en un solo pedido.</h2><p>' + (anyOff ? 'Ahorra ' + Math.round(COMBO_OFF * 100) + ' % en almohadas y complementos al comprarlos con este producto.' : 'Agrégalo a tu pedido en un solo paso.') + '</p><div class="combo-items"><div class="combo-item on" style="cursor:default"><img src="' + img(p.imgs[0], 400) + '" alt=""><div><b>' + esc(p.name) + '</b><br><span class="small muted">Este producto</span></div></div>' + cmb.map(c => { const off = COMBO_OK(c) ? COMBO_OFF : 0; return '<span class="combo-plus">+</span><label class="combo-item" data-cmb="' + c.id + '"><img src="' + img(c.imgs[0], 400) + '" alt=""><div><b>' + esc(c.name) + '</b><br><span class="small">' + (off ? '<s class="muted">' + money(c.price) + '</s> <b>' + money(c.price * (1 - off)) + '</b>' : '<b>' + money(c.price) + '</b>') + '</span></div><input type="checkbox" value="' + c.id + '" aria-label="Agregar ' + esc(c.name) + '"></label>' }).join('') + '</div><div class="combo-total"><div><span class="small muted">Total</span><div class="price" id="cmbTotal"></div><span class="save" id="cmbSave"></span></div><button class="btn" data-addcombo>Agregar todo al carrito</button></div></div>' : '') +
     '<section class="section"><span class="kicker">También te puede gustar</span><h2 style="font-size:32px">' + (p.brand === 'muebles' ? (p.room === 'comedor' ? 'Complementa tu comedor' : 'Complementa tu sala') : 'Completa tu habitación') + '</h2><div class="grid">' + rel.map(card).join('') + '</div></section></div>' +
     reviews() +
@@ -517,7 +530,7 @@ let CO = { step: 1, d: store.get('rey.co', {}) };
 V.checkout = () => {
   if (!cart.length) return '<section class="section"><div class="wrap" style="text-align:center"><div style="font-size:60px">🛒</div><h1 style="font-size:40px">Tu carrito está vacío</h1><p>Agrega un producto para continuar.</p><a class="btn" href="' + url('tienda/') + '" data-link>Ir a la tienda</a></div></section>';
   CO.d = { ...store.get('rey.co', {}), ...CO.d }; CO.d.tdoc = CO.d.tdoc || 'CC'; CO.d.franja = CO.d.franja || 'Me es indiferente'; CO.d.pay = payMethods().includes(CO.d.pay) ? CO.d.pay : payMethods()[0];
-  if (sessionStorage.getItem('rey.ic') !== cartHash()) { sessionStorage.setItem('rey.ic', cartHash()); const T = cartTotals(); track('InitiateCheckout', { value: T.total, content_ids: cart.map(l => l.id), num_items: T.items }) }
+  if (sessionStorage.getItem('rey.ic') !== cartHash()) { sessionStorage.setItem('rey.ic', cartHash()); const T = cartTotals(); track('InitiateCheckout', { value: T.total, content_ids: cart.map(l => l.id), num_items: T.items, items: gaCart(cart) }) }
   return '<div class="wrap"><div class="co"><div><div class="crumbs" style="margin-top:20px"><a href="' + url('') + '" data-link>Inicio</a> / Finalizar compra</div><h1 style="font-size:clamp(30px,4vw,44px);margin-bottom:0">Finalizar compra</h1><div class="stepper" id="stepper"></div><details class="co-mini" id="coMini"></details><form id="coForm" novalidate></form></div><aside class="summary" id="coSum"></aside></div></div>';
 };
 function fld(id, label, type = 'text', ac = '', extra = '', full) {
@@ -621,7 +634,7 @@ function bindCO() {
   f.addEventListener('change', sync); f.addEventListener('input', e => { if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'radio') { CO.d[e.target.name] = e.target.value; save(); updShip() } });
   f.addEventListener('submit', e => { e.preventDefault(); if (!validate(CO.step)) return;
     if (CO.step === 1) { CO.d.cel = celN(CO.d.cel); save(); track('AddContactInfo', {}); if (R.site.api && CO.d.optcart) api('/leads', { sid: sessionStorage.getItem('rey.sid') || '', turnstile: tsToken(), event_id: track('Lead', { name: 'Checkout' }), origen: 'checkout', nombre: CO.d.nombre, celular: CO.d.cel, municipio: CO.d.mun || '', interes: cart.map(l => l.id), consentimientos: [{ finalidad: 'transaccional', otorgado: true, texto_version: R.site.legalUpdated }], carrito: cart.map(l => ({ sku: l.id, medida: l.size, color: l.color, qty: l.qty })) }).catch(() => {}) }
-    if (CO.step === 2) track('AddShippingInfo', { value: cartTotals().total + shipCost() });
+    if (CO.step === 2) track('AddShippingInfo', { value: cartTotals().total + shipCost(), content_ids: cart.map(l => l.id), items: gaCart(cart) });
     if (CO.step < 3) coStep(CO.step + 1, true); else pay() });
   f.addEventListener('click', e => { if (e.target.closest('[data-back]')) { if (history.state && history.state.co > 1) history.back(); else coStep(Math.max(1, CO.step - 1)) } const g = e.target.closest('[data-goto]'); if (g) coStep(+g.dataset.goto, true); if (e.target.closest('#geo')) geo() });
 }
@@ -646,7 +659,7 @@ function payModal(html) { const m = $('#pay'); m.setAttribute('role', 'dialog');
 function closePay() { $('#pay').classList.remove('on'); $('#scrim').classList.remove('on') }
 async function payReal(retry) {
   const g = grupoId(), b = $('#payBtn'); if (b) { b.disabled = true; b.textContent = 'Creando tu pedido…' }
-  track('AddPaymentInfo', { value: cartTotals().total + shipCost(), payment_type: CO.d.pay });
+  track('AddPaymentInfo', { value: cartTotals().total + shipCost(), payment_type: CO.d.pay, content_ids: cart.map(l => l.id), items: gaCart(cart) });
   try {
     const j = await api('/orders', { ...payPayload(g), sid: sessionStorage.getItem('rey.sid') || '', turnstile: tsToken() }, { headers: { 'Idempotency-Key': g } });
     sessionStorage.setItem('rey.rt.' + (j.grupo || g), j.return_token || '');
@@ -659,7 +672,7 @@ async function payReal(retry) {
 }
 function payDone(g, legs, d, items, total) {
   if (sessionStorage.getItem('rey.fired.' + g)) return; sessionStorage.setItem('rey.fired.' + g, 1);
-  track('Purchase', { value: total, currency: 'COP', transaction_id: g, event_id: 'Purchase.' + g, content_ids: items.map(l => l.id), contents: items.map(l => ({ id: l.id, quantity: l.qty, item_price: linePrice(l) })), num_items: items.reduce((n, l) => n + l.qty, 0) });
+  track('Purchase', { value: total, currency: 'COP', transaction_id: g, event_id: 'Purchase.' + g, content_ids: items.map(l => l.id), num_items: items.reduce((n, l) => n + l.qty, 0), items: gaCart(items) });
   sessionStorage.removeItem('rey.grupo'); sessionStorage.removeItem('rey.ic');
   store.set('rey.co', { nombre: d.nombre, cel: d.cel, dep: d.dep, mun: d.mun });
   store.set('rey.lastOrder', { g, legs, name: d.nombre, mun: d.mun, items: items.map(l => byId(l.id).name) });
@@ -670,7 +683,7 @@ function pay() {
   const T = cartTotals(), sh = shipCost(), d = CO.d, g = grupoId();
   const legs = ['colchones', 'muebles'].filter(b => T[b]).map(b => ({ b, v: T[b] + (b === shBrand() ? sh : 0), ref: (b === 'colchones' ? 'CER-' : 'MER-') + g }));
   const method = (PAY[d.pay] || PAY.tarjeta)[0].replace(/^\S+\s/, '');
-  track('AddPaymentInfo', { value: T.total + sh, payment_type: d.pay });
+  track('AddPaymentInfo', { value: T.total + sh, payment_type: d.pay, content_ids: cart.map(l => l.id), items: gaCart(cart) });
   const m = payModal('<div class="pay-box"><div class="pay-top"><div><b>Pasarela de pago</b><br><small>' + (PREVIEW ? 'Simulación · ' : '') + method + '</small></div><b>' + money(T.total + sh) + '</b><button class="x" data-pay-close aria-label="Cerrar">×</button></div><div class="pay-in" id="payIn">' +
     (d.pay === 'tarjeta' ? '<div class="fields"><div class="field full"><label>Número de tarjeta (simulado)</label><input value="4242 4242 4242 4242" readonly></div><div class="field"><label>Vence</label><input value="12/29" readonly></div><div class="field"><label>Cuotas</label><select><option>1</option><option>3</option><option>6</option><option selected>12</option></select></div></div>' : '<p>Te llevaríamos a <b>' + method + '</b> para aprobar el pago. En este preview simulamos la respuesta.</p>') +
     '<div class="split" style="margin-top:12px">' + legs.map((l, i) => '<div class="split-row"><span>Cobro ' + (i + 1) + ' · ' + brandName(l.b) + '<br><span class="small muted">Ref. ' + l.ref + '</span></span><b>' + money(l.v) + '</b></div>').join('') + '</div>' +
@@ -746,13 +759,16 @@ function render() {
   else if (r === 'propuesta' && PREVIEW) html = V.propuesta();
   else if (r === 'crm' && PREVIEW) { html = V.crm(); after = () => loadScript('crm.js').then(() => window.ReyCRM.mount($('#crmRoot'), { R, img, money, esc, url, store, track })) }
   else html = V.notFound();
+  if (SSR) return SSR({ html, fx, route: r, R, esc, url });
   app.innerHTML = html; after && after();
-  const pr = r.startsWith('producto/') && byId(r.split('/')[1]);
+  const pr = r.startsWith('producto/') && byId(r.split('/')[1]), meta = pr ? R.seoProduct(pr) : R.seo[r];
   document.body.classList.toggle('in-co', r.startsWith('checkout'));
-  if (!firstRender) document.title = pr ? pr.name + (isRef(pr, pr.defSize || 0) ? '' : ' · ' + money(pr.sizes[pr.defSize || 0].p)) + ' · ' + brandName(pr.brand) : r === '' ? 'El Rey · Colchones y Muebles en el Eje Cafetero' : SHOP[r] ? SHOP[r].t + ' · El Rey' : R.landings[r] ? R.landings[r].h + ' · El Rey' : ({ hogares: 'Ambientes El Rey · El Rey', proyectos: 'Proyectos para negocios, hotelería y hogar · El Rey', checkout: 'Finalizar compra · El Rey', 'legal/terminos': 'Términos y condiciones · El Rey', 'legal/privacidad': 'Privacidad y datos personales · El Rey', 'legal/garantias': 'Garantías, cambios y retracto · El Rey', crm: 'Preview CRM · El Rey', propuesta: 'Propuesta técnica · El Rey' })[r] || 'El Rey';
-  firstRender = false;
+  if (!firstRender) document.title = meta ? meta.t : ({ crm: 'Preview CRM · El Rey', propuesta: 'Propuesta técnica · El Rey' })[r] || 'El Rey';
+  const wasFirst = firstRender; firstRender = false;
   $$('.nav a').forEach(a => a.classList.toggle('on', a.pathname !== BASE && location.pathname.startsWith(a.pathname)));
-  splitText(); observe(); lazyVideos();
+  if (!(wasFirst && app.dataset.ssr)) splitText();   // el título ya está pintado desde el HTML: no se vuelve a animar
+  observe(); lazyVideos();
+  if (!wasFirst) window.dataLayer.push({ event: 'virtual_page_view', page_path: location.pathname, page_title: document.title });
   if (location.hash) { const tg = document.getElementById(location.hash.slice(1)); if (tg) setTimeout(() => tg.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), 80) }
   if (r.startsWith('producto/')) nudge('¿Dudas con la medida o el color? Te ayudo a elegir.', 9000);
   else if (r === 'checkout') nudge('Si tienes una duda antes de pagar, aquí estoy.', 20000);
@@ -834,6 +850,17 @@ function countdown() {
   f(); cdT = setInterval(f, 1000);
 }
 
+/* Consentimiento de cookies de medición (Modo de consentimiento de Google). Solo aparece cuando hay GTM en producción; en el preview se ve con ?consent=demo */
+function consent(open) {
+  const demo = PREVIEW && /[?&]consent=demo/.test(location.search); if (!demo && (PREVIEW || !R.site.measurement.gtm)) return;
+  const leg = $('footer .legal span:nth-child(2)'); if (leg && !$('[data-consent-open]')) { leg.insertAdjacentHTML('beforeend', ' · <button type="button" class="lnk" data-consent-open>Preferencias de cookies</button>'); $('[data-consent-open]').onclick = () => consent(true) }
+  if (!open && store.get('rey.consent')) return; if ($('.consent')) return;
+  const d = document.createElement('div'); d.className = 'consent'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Cookies de medición');
+  d.innerHTML = '<p><b>Cookies de medición</b>Usamos cookies para saber qué productos interesan y mejorar nuestra publicidad. Tú decides. <a href="' + url('legal/privacidad/') + '" data-link>Cómo tratamos tus datos</a></p><div><button class="btn sm ghost" data-cs="min">Solo necesarias</button><button class="btn sm dark" data-cs="all">Aceptar</button></div>';
+  d.addEventListener('click', e => { const b = e.target.closest('[data-cs]'); if (!b) return; const v = b.dataset.cs, g = v === 'all' ? 'granted' : 'denied'; store.set('rey.consent', v); if (window.gtag) window.gtag('consent', 'update', { ad_storage: g, ad_user_data: g, ad_personalization: g, analytics_storage: g }); window.dataLayer.push({ event: 'consent_update', consent: v }); d.remove() });
+  document.body.append(d);
+}
+
 /* Recaptación: si el cliente se va con el carrito lleno, ofrecer guardarlo por WhatsApp (una vez por sesión, con consentimiento) */
 function exitOffer() {
   if (sessionStorage.getItem('rey.exit') || sessionStorage.getItem('rey.wa') || !cart.length || route() === 'checkout' || $('.chat.on') || $('#pay').classList.contains('on')) return;
@@ -848,7 +875,9 @@ document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY <
 let hidT; document.addEventListener('visibilitychange', () => { if (document.hidden) hidT = Date.now(); else if (hidT && Date.now() - hidT > 15000 && innerWidth <= 900) exitOffer() });
 
 saveCart(); $('#cartCount').classList.remove('pop');
+$$('.nav .bf').forEach(x => x.textContent = R.campaign.nav); $$('footer a[data-camp]').forEach(x => x.textContent = R.campaign.kicker);
 render();
+if (!SSR) consent();
 setTimeout(() => loadScript('bot.js'), 12000);
 turnstileInit();   // el chat se carga al abrirlo o a los 12 s, no compite con la primera carga
 if (R.site.api && !sessionStorage.getItem('rey.sid')) api('/session', { ...store.get('rey.utm', {}), fbp: ck('_fbp'), fbc: ck('_fbc'), landing: location.pathname, ref: document.referrer }).then(j => { sessionStorage.setItem('rey.sid', j.sid || ''); if (j.codigo_web) sessionStorage.setItem('rey.cw', j.codigo_web) }).catch(() => {});
