@@ -36,10 +36,6 @@ p{color:var(--ink2);margin:.5em 0 1em}
 .link{font-weight:700;border-bottom:2px solid var(--red);padding-bottom:2px}
 
 /* Barra superior y header */
-.topbar{background:var(--ink);color:#f3e6c4;font-size:12.5px;font-weight:600;overflow:hidden;white-space:nowrap;height:34px;display:flex;align-items:center}
-.marquee{display:inline-flex;gap:48px;animation:marq 38s linear infinite;padding-left:20px}
-.marquee span::before{content:"✦";color:var(--gold);margin-right:12px}
-@keyframes marq{to{transform:translateX(-50%)}}
 .preview-flag{background:var(--gold);color:var(--ink);font:700 11px/1.3 Montserrat,sans-serif;text-align:center;padding:5px 12px;letter-spacing:.06em}
 header.site{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);transition:box-shadow .3s}
 header.site.scrolled{box-shadow:0 6px 20px -14px rgba(0,0,0,.35)}
@@ -515,7 +511,7 @@ table.cmp th{background:var(--ink);color:#fff;font-family:Montserrat;font-size:1
  .why{grid-template-columns:1fr 1fr}
  .gallery,.summary,.filters{position:static}
  .filters{display:none;max-height:none}.filters.on{display:block;position:fixed;inset:0;z-index:76;background:#fff;overflow:auto;padding:16px 20px 90px}.filters.on .filter-done{display:flex;position:fixed;left:16px;right:16px;bottom:16px;width:auto}
- .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}.tabs a{white-space:nowrap;flex:none}
+ .tabs{gap:8px 6px}.tabs a{padding:9px 13px;font-size:13px}
  .filter-toggle{display:inline-flex}
  .sticky-buy{display:flex}
  .stores,.homes-grid,.arch{grid-template-columns:1fr}
