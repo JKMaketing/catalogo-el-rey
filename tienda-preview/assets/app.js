@@ -141,7 +141,7 @@ const VALLE = new Set(R.ship.depts['Valle del Cauca (norte)'] || []);
 const sedeOf = city => VALLE.has(city) ? 1 : 0;
 const waNum = () => (R.stores[store.get('rey.sede', 0)] || R.stores[0]).wa;
 const waLink = t => { const cw = sessionStorage.getItem('rey.cw'); return 'https://wa.me/' + waNum() + '?text=' + encodeURIComponent(t + (cw ? ' (código ' + cw + ')' : '')) };
-const cartText = () => 'Hola El Rey, quiero comprar:\n' + cart.map(l => { const p = byId(l.id); return '• ' + l.qty + ' × ' + p.name + ' (' + p.sizes[l.size].l + (l.color ? ', ' + l.color : '') + giftTxt(l) + ') ' + money(linePrice(l) * l.qty) }).join('\n') + (CATALOGO ? '\nTotal sin envío: ' : '\nTotal: ') + money(cartTotals().total) + (!CATALOGO ? '' : pedOtro ? '\nMi municipio no aparece en la lista: ' : store.get('rey.city') ? '\nEntrega en: ' + store.get('rey.city') : '');
+const cartText = () => 'Hola El Rey, quiero comprar:\n' + cart.map(l => { const p = byId(l.id); return '• ' + l.qty + ' × ' + p.name + ' (' + p.sizes[l.size].l + (l.color ? ', ' + l.color : '') + giftTxt(l) + ') ' + money(linePrice(l) * l.qty) }).join('\n') + (CATALOGO ? '\nTotal sin envío: ' : '\nTotal: ') + money(cartTotals().total) + (!CATALOGO ? '' : pedOtro ? '\nMi municipio no aparece en la lista: ' : store.get('rey.city') ? '\nEntrega en: ' + store.get('rey.city') + (R.ship.free.includes(store.get('rey.city')) ? ' (envío gratis)' : ' (envío ' + money(R.ship.fee) + ', zona urbana)') : '');
 
 /* ───── Tarjeta de producto ───── */
 // Precio honesto: muestra la medida principal si tiene precio real; si ninguna medida lo tiene, "Precio por confirmar".
