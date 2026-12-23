@@ -20,38 +20,26 @@ window.REY = (() => {
   const products = [
     // ───────── COLCHONES EL REY ─────────
     { id: 'colchon-gran-duque', brand: C, cat: 'colchones', room: 'habitacion', name: 'Colchón Gran Duque', tagline: 'Doble pillow top · 40 cm · sensación de firmeza',
-      price: 1100000, badge: 'Base cama GRATIS', promo: true, bestseller: true, imgs: ['gd-cat1', 'gd-cat2', 'gd-cat3', 'gd-hogar'], feedImg: 'gd-cat2', // foto sin logo encima para Meta y Google
-      sizes: [{ l: 'Sencillo 100 × 190', p: 890000, ref: true }, { l: 'Semidoble 120 × 190', p: 990000, ref: true }, { l: 'Doble 140 × 190', p: 1100000 }, { l: 'Queen 160 × 190', p: 1390000, ref: true }, { l: 'King 200 × 200', p: 1790000, ref: true }], defSize: 2,
+      price: 1100000, badge: 'Base cama GRATIS', promo: true, bestseller: true, imgs: ['gd-cat2', 'gd-cat1', 'gd-cat3', 'gd-hogar'], feedImg: 'gd-cat2', // foto sin logo encima para Meta y Google
+      sizes: [{ l: 'Sencillo 100 × 190', p: 890000, ref: true }, { l: 'Semidoble 120 × 190', p: 990000, ref: true }, { l: 'Doble 140 × 190', p: 1100000 }, { l: 'Queen 160 × 190', p: 1390000, ref: true }], defSize: 2,
       desc: 'El colchón destacado de El Rey. Doble pillow top, 40 cm de altura y una firmeza que te sostiene toda la noche. En medida doble te llevas la base cama 140 × 190 GRATIS, hasta agotar unidades.',
       specs: [['Altura', '40 cm'], ['Confort', 'Doble pillow top · sensación de firmeza'], ['Peso recomendado', 'Hasta 140 kg por persona (1,40 × 1,90)'], ['Garantía', '5 años (no cubre el forro por humedad)'], ['Cuidado', 'Rotar cada 30 días · no saltar sobre él'], ['Fabricación', '2026 · modelo Super Pillow']],
       warranty: '5 años (no cubre el forro por humedad)', firmness: 'firme',
-      combo: ['almohada-viscoelastica', 'sala-venecia'] },
-    { id: 'cama-gran-duque-lujo', brand: C, cat: 'camas', room: 'habitacion', name: 'Cama Gran Duque de Lujo', tagline: 'Cama con espaldar + colchón Gran Duque 140 × 190',
-      price: 1690000, badge: 'Precio especial', promo: true, bestseller: true, nuevo: true, imgs: ['gd-lujo-cat1', 'gd-lujo-cat2', 'gd-cat3'],
-      sizes: [{ l: 'Doble 140 × 190', p: 1690000 }], defSize: 0,
-      desc: 'La cama con espaldar tapizado y el colchón Gran Duque 1,40 × 1,90 en una sola compra, a precio especial. Así como lo lees: tu habitación queda lista.',
-      specs: [['Incluye', 'Cama con espaldar tapizado + colchón Gran Duque 1,40 × 1,90'], ['Espaldar', 'Tapizado en diseño chevron (según la foto)'], ['Colchón', 'Doble pillow top · 40 cm · sensación de firmeza'], ['Garantía del colchón', '5 años (no cubre el forro por humedad)'], ['Otras medidas', 'Por confirmar con el asesor']],
+      combo: ['almohada-viscoelastica', 'cama-gran-duque-lujo'] },
+    // Imperio: datos y fotos de los videos publicados por El Rey en 2025 (sept. y oct.). Precio, garantía y tela vigente: por confirmar.
+    { id: 'colchon-imperio', brand: C, cat: 'colchones', room: 'habitacion', name: 'Colchón Imperio', tagline: 'Doble pillow top · 30 cm · totalmente firme',
+      price: 0, bestseller: true, imgs: ['imperio-cat1', 'imperio-det'],
+      sizes: [{ l: 'Sencillo 100 × 190', p: 0, ref: true }, { l: 'Semidoble 120 × 190', p: 0, ref: true }, { l: 'Doble 140 × 190', p: 0, ref: true }, { l: 'Queen 160 × 190', p: 0, ref: true }], defSize: 2,
+      desc: 'Colchón en casata con doble pillow top, 30 cm de altura y una sensación totalmente firme. Para quien quiere sentirse sostenido desde el primer momento.',
+      specs: [['Altura', '30 cm'], ['Tipo', 'Colchón en casata con doble pillow top'], ['Confort', 'Totalmente firme'], ['Base cama de la foto', 'Se confirma con el asesor si va incluida'], ['Garantía', 'Por confirmar con el asesor'], ['Precio', 'Por confirmar con el asesor']],
+      firmness: 'firme',
+      combo: ['almohada-viscoelastica'] },
+    { id: 'cama-gran-duque-lujo', brand: C, cat: 'colchones', room: 'habitacion', name: 'Gran Duque de Lujo', tagline: 'Cama con espaldar tapizado + colchón Gran Duque',
+      price: 1690000, badge: 'Precio especial', promo: true, bestseller: true, nuevo: true, imgs: ['gd-lujo-cat3', 'gd-lujo-cat1', 'gd-lujo-cat2', 'gd-cat3'],
+      sizes: [{ l: 'Sencillo 100 × 190', p: 0, ref: true }, { l: 'Semidoble 120 × 190', p: 0, ref: true }, { l: 'Doble 140 × 190', p: 1690000 }, { l: 'Queen 160 × 190', p: 0, ref: true }], defSize: 2,
+      desc: 'La cama con espaldar tapizado y el colchón Gran Duque en una sola compra. En medida doble, a precio especial. Así como lo lees: tu habitación queda lista.',
+      specs: [['Incluye', 'Cama con espaldar tapizado + colchón Gran Duque de la misma medida'], ['Espaldar', 'Tapizado en diseño chevron (según la foto)'], ['Colchón', 'Doble pillow top · 40 cm · sensación de firmeza'], ['Garantía del colchón', '5 años (no cubre el forro por humedad)']],
       warranty: '5 años en el colchón Gran Duque (no cubre el forro por humedad)', firmness: 'firme',
-      combo: ['almohada-viscoelastica'] },
-    { id: 'colchon-pillow-confort', brand: C, cat: 'colchones', room: 'habitacion', name: 'Colchón Pillow Confort Resortado', tagline: 'Resortado con pillow · 140 × 190',
-      price: 630000, badge: 'Mejor precio', promo: true, bestseller: true, imgs: ['pillow-cat1'],
-      sizes: [{ l: 'Doble 140 × 190', p: 630000 }], defSize: 0,
-      desc: 'Resortado con capa pillow en 1,40 × 1,90. La opción para estrenar descanso cuidando el bolsillo.',
-      specs: [['Tipo', 'Resortado con pillow (también llamado "cazata")'], ['Medida', '1,40 × 1,90'], ['Precio', 'Pieza publicada por El Rey · vigencia por confirmar'], ['Garantía', 'Por confirmar con el asesor']],
-      firmness: 'intermedia',
-      combo: ['almohada-viscoelastica', 'colchon-gran-duque'] },
-    { id: 'colchon-semiortopedico-base', brand: C, cat: 'colchones', room: 'habitacion', name: 'Colchón Semiortopédico + Base Cama', tagline: 'Resortado semiortopédico con base incluida · 140 × 190',
-      price: 620000, badge: 'Combo listo', promo: true, imgs: ['semi-cat1'],
-      sizes: [{ l: 'Doble 140 × 190 + base', p: 620000 }], defSize: 0,
-      desc: 'Colchón resortado semiortopédico con su base cama, en 1,40 × 1,90. Llega completo para estrenar esa misma noche.',
-      specs: [['Incluye', 'Colchón + base cama'], ['Tipo', 'Resortado semiortopédico'], ['Medida', '1,40 × 1,90'], ['Precio', 'Pieza publicada por El Rey · vigencia por confirmar'], ['Garantía', 'Por confirmar con el asesor']],
-      firmness: 'intermedia a firme',
-      combo: ['almohada-viscoelastica'] },
-    { id: 'colchon-resortado-confort', brand: C, cat: 'colchones', room: 'habitacion', name: 'Combo Colchón Resortado + Base Cama', tagline: 'Colchón resortado + base cama',
-      price: 770000, imgs: ['confort-cat1'],
-      sizes: [{ l: 'Combo colchón + base', p: 770000 }], defSize: 0,
-      desc: 'Colchón resortado con su base cama en un solo combo. Medida y referencia exacta te las confirma el asesor.',
-      specs: [['Incluye', 'Colchón resortado + base cama'], ['Medida', 'Por confirmar con el asesor'], ['Precio', 'Pieza publicada por El Rey · vigencia por confirmar'], ['Garantía', 'Por confirmar con el asesor']],
       combo: ['almohada-viscoelastica'] },
     { id: 'almohada-viscoelastica', brand: C, cat: 'almohadas', room: 'habitacion', name: 'Almohada Cervical', tagline: 'Forma de contorno para el cuello',
       price: 89000, imgs: ['almohada-cat1'],
@@ -62,7 +50,7 @@ window.REY = (() => {
 
     // ───────── MUEBLES EL REY ─────────
     { id: 'sala-venecia', brand: M, cat: 'salas', room: 'sala', name: 'Sala Venecia', tagline: 'Sofá 3 puestos + 2 poltronas',
-      price: 2500000, badge: 'Promoción', promo: true, bestseller: true, imgs: ['venecia', 'venecia-hogar'], recolor: true,
+      price: 2500000, badge: 'Promoción', promo: true, bestseller: true, imgs: ['venecia-cat2', 'venecia', 'venecia-hogar'], recolor: true, recolorImg: 'venecia',
       colors: fab('gris', 'marfil', 'arena', 'petroleo', 'oliva', 'terracota'),
       sizes: [{ l: 'Juego como en la foto', p: 2500000 }], defSize: 0,
       desc: 'Curvas suaves y tela aspecto terciopelo: un sofá de 3 puestos y dos poltronas para recibir visitas con comodidad.',
@@ -83,26 +71,26 @@ window.REY = (() => {
       specs: [['Composición (según la foto)', 'Sofá de 2 puestos + 2 poltronas'], ['Detalle', 'Respaldo acanalado'], ['Patas', 'Madera (según la foto)'], ['Precio', 'De referencia · por confirmar']],
       combo: ['set-puff-mesa', 'comedor-nordico'] },
     { id: 'sala-capriani', brand: M, cat: 'salas', room: 'sala', name: 'Sala Capriani', tagline: 'Sofá 3 puestos + 2 poltronas capitoneadas',
-      price: 2990000, imgs: ['capriani-cat1', 'capriani-cat2', 'capriani-cat3', 'capriani-cat4'],
+      price: 2990000, imgs: ['capriani-cat5', 'capriani-cat1', 'capriani-cat2', 'capriani-cat4'],
       colors: fab('marfil', 'arena', 'gris'),
       sizes: [{ l: 'Sofá 3 puestos + 2 poltronas', p: 2990000, ref: true }], defSize: 0,
       desc: 'Capitoneado clásico, cojines generosos y un tono claro que ilumina la sala.',
       specs: [['Composición (según la foto)', 'Sofá de 3 puestos + 2 poltronas'], ['Estilo', 'Clásico capitoneado'], ['Tela', 'Por confirmar con el asesor'], ['Precio', 'De referencia · por confirmar']],
       combo: ['set-puff-mesa', 'comedor-orion'] },
     { id: 'sala-vancouver', brand: M, cat: 'salas', room: 'sala', name: 'Sala Vancouver', tagline: 'Sofá + 2 poltronas',
-      price: 3500000, imgs: ['vancouver-cat3', 'vancouver-cat1', 'vancouver-cat2'],
+      price: 3500000, imgs: ['vancouver-cat4', 'vancouver-cat3', 'vancouver-cat1', 'vancouver-cat2'],
       colors: fab('marfil', 'arena', 'gris'),
       sizes: [{ l: 'Juego como en la foto', p: 3500000 }], defSize: 0,
       desc: 'Envolvente, cálida y hecha para recibir visitas. Un diseño que se ve en hogares de Pereira y Dosquebradas.',
       specs: [['Composición (según la foto)', 'Sofá + 2 poltronas'], ['Estilo', 'Contemporáneo'], ['Precio', 'Publicado por El Rey · vigencia por confirmar']],
       combo: ['set-puff-mesa', 'comedor-orion'] },
     { id: 'sala-imperial', brand: M, cat: 'salas', room: 'sala', name: 'Sala Imperial', tagline: 'Esquinera envolvente + puff',
-      price: 1900000, badge: 'Precio especial', promo: true, bestseller: true, imgs: ['imperial-cat1'],
+      price: 1900000, badge: 'Precio especial', promo: true, bestseller: true, imgs: ['imperial-cat2', 'imperial-cat1'],
       colors: fab('marfil', 'gris', 'grafito'),
       sizes: [{ l: 'Esquinera + puff', p: 1900000 }], defSize: 0,
       desc: 'Mucha sala en un solo juego: esquinera envolvente con puff.',
       specs: [['Composición (según la foto)', 'Esquinera + puff'], ['Tela', 'Aspecto terciopelo · en la foto: crema'], ['Precio', 'Publicado por El Rey · vigencia por confirmar']],
-      combo: ['set-puff-mesa', 'colchon-pillow-confort'] },
+      combo: ['set-puff-mesa', 'colchon-gran-duque'] },
     { id: 'sala-nube', brand: M, cat: 'salas', room: 'sala', name: 'Sala Nube', tagline: 'Modular capitoneado tipo cloud',
       price: 3900000, bestseller: true, imgs: ['nube-cat1'],
       colors: fab('gris', 'marfil'),
@@ -118,21 +106,21 @@ window.REY = (() => {
       specs: [['Uso', 'Sofá de día, cama de noche'], ['Mecanismo y medidas abierto', 'Por confirmar con el asesor'], ['Precio', 'De referencia · por confirmar']],
       combo: ['almohada-viscoelastica', 'set-puff-mesa'] },
     { id: 'comedor-orion', brand: M, cat: 'comedores', room: 'comedor', name: 'Comedor Orión', tagline: 'Mesa efecto mármol + 4 sillas',
-      price: 1890000, bestseller: true, nuevo: true, imgs: ['orion-cat4', 'orion-cat1', 'orion-cat2', 'orion-cat3'], recolor: true,
+      price: 1890000, bestseller: true, nuevo: true, imgs: ['orion-cat2', 'orion-cat4', 'orion-cat1', 'orion-cat3'], recolor: true, recolorImg: 'orion-cat4',
       colors: fab('gris', 'grafito', 'marfil', 'oliva', 'terracota'),
       sizes: [{ l: '4 puestos', p: 1890000, ref: true }], defSize: 0,
       desc: 'Mesa con cubierta efecto mármol y sillas tapizadas de líneas nórdicas. Para comidas largas y conversaciones mejores.',
       specs: [['Mesa', 'Cubierta efecto mármol'], ['Sillas', 'Tapizadas, patas metálicas negras'], ['Puestos', '4 (como en la foto) · otras opciones por confirmar'], ['Precio', 'De referencia · por confirmar']],
       combo: ['sala-venecia', 'set-puff-mesa'] },
     { id: 'comedor-nordico', brand: M, cat: 'comedores', room: 'comedor', name: 'Comedor Nórdico', tagline: 'Mesa efecto mármol + sillas con patas de madera',
-      price: 1590000, nuevo: true, imgs: ['nordico-cat1'],
+      price: 1590000, nuevo: true, imgs: ['nordico-cat2', 'nordico-cat1'],
       colors: fab('marfil', 'gris'),
       sizes: [{ l: 'Juego como en la foto', p: 1590000, ref: true }], defSize: 0,
       desc: 'Sillas envolventes con patas de madera y una cubierta clara que agranda el espacio.',
       specs: [['Mesa', 'Cubierta efecto mármol (según la foto)'], ['Sillas', 'Tapizadas, patas de madera'], ['Puestos', 'Por confirmar con el asesor'], ['Precio', 'De referencia · por confirmar']],
       combo: ['sala-roma'] },
     { id: 'set-puff-mesa', brand: M, cat: 'complementos', room: 'sala', name: 'Set Mesa Auxiliar + Puff', tagline: 'Mesa dorada + puff tapizado',
-      price: 490000, imgs: ['puff-cat1'],
+      price: 490000, imgs: ['puff-cat2', 'puff-cat1'],
       colors: fab('gris', 'marfil'),
       sizes: [{ l: 'Set', p: 490000, ref: true }], defSize: 0,
       desc: 'El detalle que hace que tu sala se vea de revista.',
@@ -146,7 +134,7 @@ window.REY = (() => {
       desc: "Base cama tapizada con patas de madera en forma de cono. Las medidas disponibles te las confirma el asesor.",
       specs: [["Color","Oscuro (según la foto; el catálogo la nombra negra)"],["Patas","Madera tipo cono"],["Colchón de la foto","Se vende aparte · por confirmar"],["Medidas","Por confirmar con el asesor"],["Nombre comercial","Por confirmar con El Rey"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
     { id: "cama-nube", brand: C, cat: 'camas', room: 'habitacion', name: "Cama Nube", tagline: "Cama tapizada con capitoneado en canales",
-      price: 0, catalogo: true, imgs: ["c-cama-nube-1","c-cama-nube-2","c-cama-nube-3","c-cama-nube-4"],
+      price: 0, catalogo: true, imgs: ["c-cama-nube-3","c-cama-nube-1","c-cama-nube-2","c-cama-nube-4"],
       sizes: [{ l: 'Como en la foto', p: 0, ref: true }], defSize: 0,
       desc: "Espaldar alto y base envolvente con canales mullidos, en el estilo cloud de la sala Nube.",
       specs: [["Tapizado","Canales capitoneados · tono crema (según la foto)"],["Colchón de la foto","Se vende aparte · por confirmar"],["Medidas","Por confirmar con el asesor"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
@@ -191,7 +179,7 @@ window.REY = (() => {
       desc: "Espaldar alto con chevron central y canales laterales, en tono claro.",
       specs: [["Diseño","Chevron central con canales (según la foto)"],["Base y colchón de la foto","Se venden aparte · por confirmar"],["Medidas","Por confirmar con el asesor"],["Nombre comercial","Por confirmar con El Rey"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
     { id: "sala-nube-2", brand: M, cat: 'salas', room: 'sala', name: "Sala Nube 2.0", tagline: "Modular tipo cloud en bouclé",
-      price: 0, catalogo: true, imgs: ["c-sala-nube-2-0-1","c-sala-nube-2-0-2","c-sala-nube-2-0-3","c-sala-nube-2-0-4"],
+      price: 0, catalogo: true, imgs: ["c-sala-nube-2-0-5","c-sala-nube-2-0-1","c-sala-nube-2-0-2","c-sala-nube-2-0-3"],
       sizes: [{ l: 'Como en la foto', p: 0, ref: true }], defSize: 0,
       desc: "Módulos mullidos tipo cloud en tela clara, para armar la sala a tu medida.",
       specs: [["Composición (según la foto)","Módulos de sofá + puff"],["Tela","Tipo bouclé, tono blanco (según la foto)"],["Medidas y configuraciones","Por confirmar con el asesor"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
@@ -201,7 +189,7 @@ window.REY = (() => {
       desc: "Sofá de día y cama de noche, con canales mullidos en el respaldo y el asiento.",
       specs: [["Uso","Sofá de día, cama de noche"],["Tela","Gris (según la foto)"],["Mecanismo y medidas abierto","Por confirmar con el asesor"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
     { id: "sofa-cama-carrito", brand: M, cat: 'salas', room: 'sala', name: "Sofá Cama Carrito", tagline: "Sofá cama de brazos rectos",
-      price: 0, catalogo: true, imgs: ["c-sofa-cama-carrito-1","c-sofa-cama-carrito-2","c-sofa-cama-carrito-3","c-sofa-cama-carrito-4"],
+      price: 0, catalogo: true, imgs: ["c-sofa-cama-carrito-4","c-sofa-cama-carrito-1","c-sofa-cama-carrito-2","c-sofa-cama-carrito-3"],
       sizes: [{ l: 'Como en la foto', p: 0, ref: true }], defSize: 0,
       desc: "Sofá cama de líneas rectas con respaldo acanalado. Práctico para apartamentos y visitas.",
       specs: [["Uso","Sofá de día, cama de noche"],["Tela","Gris oscuro (según la foto)"],["Mecanismo y medidas abierto","Por confirmar con el asesor"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
@@ -246,12 +234,12 @@ window.REY = (() => {
       desc: "Pensado para espacios pequeños: las sillas se recogen bajo la mesa cuando no se usan.",
       specs: [["Sillas","Se recogen bajo la mesa (según la foto)"],["Puestos","4 (como en la foto)"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
     { id: "comedor-6-puestos-octagonal", brand: M, cat: 'comedores', room: 'comedor', name: "Comedor Octagonal 6 Puestos", tagline: "Mesa octagonal con base acanalada + 6 sillas",
-      price: 0, catalogo: true, imgs: ["c-comedor-6-puestos-octagonal-1","c-comedor-6-puestos-octagonal-2","c-comedor-6-puestos-octagonal-3"],
+      price: 0, catalogo: true, imgs: ["c-comedor-6-puestos-octagonal-2","c-comedor-6-puestos-octagonal-1","c-comedor-6-puestos-octagonal-3"],
       sizes: [{ l: 'Como en la foto', p: 0, ref: true }], defSize: 0,
       desc: "Mesa octagonal de cubierta clara sobre base acanalada y seis sillas envolventes.",
       specs: [["Mesa","Octagonal, base acanalada (según la foto)"],["Puestos","6 (como en la foto)"],["Nombre comercial","Por confirmar con El Rey"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
     { id: "comedor-6-puestos-mesa-blanca-sillas-beige", brand: M, cat: 'comedores', room: 'comedor', name: "Comedor Blanco 6 Puestos", tagline: "Mesa blanca + 6 sillas beige envolventes",
-      price: 0, catalogo: true, imgs: ["c-comedor-6-puestos-mesa-blanca-sillas-beige-1","c-comedor-6-puestos-mesa-blanca-sillas-beige-2"],
+      price: 0, catalogo: true, imgs: ["c-comedor-6-puestos-mesa-blanca-sillas-beige-2","c-comedor-6-puestos-mesa-blanca-sillas-beige-1"],
       sizes: [{ l: 'Como en la foto', p: 0, ref: true }], defSize: 0,
       desc: "Mesa blanca sobre base acanalada y seis sillas beige de respaldo envolvente.",
       specs: [["Mesa","Blanca, base acanalada (según la foto)"],["Puestos","6 (como en la foto)"],["Nombre comercial","Por confirmar con El Rey"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
@@ -326,7 +314,7 @@ window.REY = (() => {
       desc: "Mesa redonda efecto mármol y sillas con capitoneado en rombo.",
       specs: [["Mesa","Efecto mármol (según la foto)"],["Puestos","4 (como en la foto)"],["Nombre comercial","Por confirmar con El Rey"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
     { id: "silla-orion", brand: M, cat: 'sillas', room: 'comedor', name: "Silla Orión", tagline: "Silla tapizada con patas metálicas negras",
-      price: 0, catalogo: true, imgs: ["c-silla-orion-1","c-silla-orion-2","c-silla-orion-3"],
+      price: 0, catalogo: true, imgs: ["c-silla-orion-3","c-silla-orion-1","c-silla-orion-2"],
       sizes: [{ l: 'Como en la foto', p: 0, ref: true }], defSize: 0,
       desc: "La silla del comedor Orión, por unidad: tapizado acanalado y patas metálicas negras.",
       specs: [["Patas","Metálicas negras (según la foto)"],["Venta","Por unidad · por confirmar"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
@@ -366,7 +354,7 @@ window.REY = (() => {
       desc: "Sofá acompañado de dos poltronas amplias y envolventes, en tono claro.",
       specs: [["Composición (según la foto)","Sofá + 2 poltronas · la mesa de centro se confirma con el asesor"],["Nombre comercial","Por confirmar con El Rey"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
     { id: "gran-duque-promo-espaldar", brand: C, cat: 'camas', room: 'habitacion', name: "Cama Gran Duque con Espaldar en Bloques", tagline: "Espaldar en bloques + base cama + colchón",
-      price: 0, catalogo: true, imgs: ["c-gran-duque-promo-espaldar-1","c-gran-duque-promo-espaldar-2","c-gran-duque-promo-espaldar-3"],
+      price: 0, catalogo: true, imgs: ["c-gran-duque-promo-espaldar-3","c-gran-duque-promo-espaldar-1","c-gran-duque-promo-espaldar-2"],
       sizes: [{ l: 'Como en la foto', p: 0, ref: true }], defSize: 0,
       desc: "Espaldar tapizado en bloques de distintos tamaños, con base cama y colchón Gran Duque. La habitación completa en un solo juego.",
       specs: [["Composición (según la foto)","Espaldar + base cama + colchón · lo que incluye el precio se confirma con el asesor"],["Espaldar","Tapizado en bloques (según la foto)"],["Colores","Varían en las fotos · disponibilidad por confirmar"],["Medidas","Por confirmar con el asesor"],["Nombre comercial","Por confirmar con El Rey"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
@@ -381,7 +369,7 @@ window.REY = (() => {
       desc: "Sofá de espaldar curvo en tono beige. Suaviza la sala y reúne a todos frente a frente.",
       specs: [["Composición (según la foto)","Sofá curvo"],["Nombre comercial","Por confirmar con El Rey"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
     { id: "sala-alemana-gris", brand: M, cat: 'salas', room: 'sala', name: "Sala Alemana", tagline: "Sofá con chaise, baúl y cama",
-      price: 0, catalogo: true, imgs: ["c-sala-alemana-gris-1","c-sala-alemana-gris-2","c-sala-alemana-gris-3","c-sala-alemana-gris-4"],
+      price: 0, catalogo: true, imgs: ["c-sala-alemana-gris-2","c-sala-alemana-gris-1","c-sala-alemana-gris-3","c-sala-alemana-gris-4"],
       sizes: [{ l: 'Como en la foto', p: 0, ref: true }], defSize: 0,
       desc: "Un sofá que hace de todo: chaise para estirarte, baúl para guardar y cama para las visitas.",
       specs: [["Composición (según la foto)","Sofá con chaise"],["Funciones (según la foto)","Baúl en la chaise y asiento que se extiende como cama"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
@@ -406,7 +394,7 @@ window.REY = (() => {
       desc: "El sofá curvo Luna con dos poltronas envolventes, en tono beige.",
       specs: [["Composición (según la foto)","Sofá curvo + 2 poltronas"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
     { id: "sala-luxury", brand: M, cat: 'salas', room: 'sala', name: "Sala Luxury", tagline: "Sofá + 2 poltronas envolventes",
-      price: 0, catalogo: true, imgs: ["c-sala-luxury-3","c-sala-luxury-2","c-sala-luxury-1"],
+      price: 0, catalogo: true, imgs: ["c-sala-luxury-2","c-sala-luxury-3","c-sala-luxury-1"],
       sizes: [{ l: 'Como en la foto', p: 0, ref: true }], defSize: 0,
       desc: "Sofá de tapizado acanalado con dos poltronas envolventes a juego.",
       specs: [["Composición (según la foto)","Sofá + 2 poltronas"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
@@ -436,7 +424,7 @@ window.REY = (() => {
       desc: "Silla auxiliar tapizada con respaldo en forma de concha. Ideal para la sala o un rincón de lectura.",
       specs: [["Respaldo","En concha, tapizado (según la foto)"],["Venta","Por unidad · por confirmar"],["Medidas","Por confirmar con el asesor"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
     { id: "silla-comedor-verde-agua", brand: M, cat: 'sillas', room: 'comedor', name: "Silla de Comedor Verde Agua", tagline: "Silla tapizada con brazos y estructura tono madera",
-      price: 0, catalogo: true, imgs: ["c-silla-comedor-verde-agua-1","c-silla-comedor-verde-agua-2","c-silla-comedor-verde-agua-3"],
+      price: 0, catalogo: true, imgs: ["c-silla-comedor-verde-agua-2","c-silla-comedor-verde-agua-1","c-silla-comedor-verde-agua-3"],
       sizes: [{ l: 'Como en la foto', p: 0, ref: true }], defSize: 0,
       desc: "Silla con brazos, respaldo curvo tapizado en verde agua y estructura tono madera.",
       specs: [["Color","Verde agua (según la foto)"],["Venta","Por unidad · por confirmar"],["Medidas","Por confirmar con el asesor"],["Nombre comercial","Por confirmar con El Rey"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
@@ -451,7 +439,7 @@ window.REY = (() => {
       desc: "Silla de barra con respaldo curvo tapizado y patas oscuras de tono rojizo, con descansapiés.",
       specs: [["Patas","Tono rojizo oscuro (según la foto)"],["Venta","Por unidad · por confirmar"],["Medidas","Por confirmar con el asesor"],["Nombre comercial","Por confirmar con El Rey"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
     { id: "sofa-albah", brand: M, cat: 'salas', room: 'sala', name: "Sofá Albah", tagline: "Sofá con brazos y base acanalados",
-      price: 0, catalogo: true, imgs: ["c-sofa-albah-2","c-sofa-albah-1"],
+      price: 0, catalogo: true, imgs: ["c-sofa-albah-1","c-sofa-albah-2"],
       sizes: [{ l: 'Como en la foto', p: 0, ref: true }], defSize: 0,
       desc: "Sofá de brazos anchos con acanalado vertical en los costados y la base.",
       specs: [["Composición (según la foto)","Sofá de 2 cojines de asiento"],["Fotos","Catálogo de El Rey editado a fondo blanco"],["Precio","Por confirmar con el asesor"]] },
@@ -514,7 +502,7 @@ window.REY = (() => {
   // Landings para pauta (subpáginas)
   const landings = {
     'colchones-pereira': { sede: 0, offer: { id: 'colchon-gran-duque', t: 'Gran Duque doble + base cama GRATIS' }, wa: 'Hola El Rey, vi los colchones en Pereira y quiero asesoría', kicker: 'COLCHONES EN PEREIRA', h: 'En Pereira preferimos dormir como se debe.', p: 'Fábrica y punto de venta en la vía Cerritos. Envío gratis en Pereira y Dosquebradas.', img: 'h-gd', filter: p => p.brand === C, city: 'Pereira' },
-    'colchones-cartago': { sede: 1, offer: { id: 'colchon-gran-duque', t: 'Gran Duque doble + base cama GRATIS' }, wa: 'Hola El Rey, vi los colchones en Cartago y quiero asesoría', kicker: 'COLCHONES EN CARTAGO', h: 'Colchones El Rey en Cartago.', p: 'Visítanos en la carrera 6 con calle 11 o compra aquí: envío gratis en Cartago.', img: 'h-almacen', filter: p => p.brand === C, city: 'Cartago' },
+    'colchones-cartago': { sede: 1, offer: { id: 'colchon-gran-duque', t: 'Gran Duque doble + base cama GRATIS' }, wa: 'Hola El Rey, vi los colchones en Cartago y quiero asesoría', kicker: 'COLCHONES EN CARTAGO', h: 'Colchones El Rey en Cartago.', p: 'Visítanos en la carrera 6 con calle 11 o escríbenos por WhatsApp: envío gratis en Cartago.', img: 'h-almacen', filter: p => p.brand === C, city: 'Cartago' },
     'salas-eje-cafetero': { wa: 'Hola El Rey, quiero asesoría para elegir una sala', kicker: 'SALAS EN EL EJE CAFETERO', h: 'La sala que tu casa estaba esperando.', p: 'Elige el color en la foto, recíbela en casa y conócela en Cerritos o Cartago.', img: 'h-venecia', filter: p => p.cat === 'salas' },
     'habitacion': { offer: { id: 'colchon-gran-duque', t: 'Gran Duque doble + base cama GRATIS' }, wa: 'Hola El Rey, quiero asesoría para elegir colchón', kicker: 'HABITACIÓN', h: 'Todo para tu habitación.', p: 'Colchones, camas y almohadas para dormir mejor cada noche.', img: 'h-gd', filter: p => p.room === 'habitacion' },
     'sala': { wa: 'Hola El Rey, quiero asesoría para elegir una sala', kicker: 'SALA', h: 'La vida pasa en la sala. Hazle espacio.', p: 'Salas, esquineras y complementos en telas que eliges desde tu celular.', img: 'h-vancouver', filter: p => p.room === 'sala' },
@@ -531,23 +519,27 @@ window.REY = (() => {
     delivery: 'Envío GRATIS en Pereira, Dosquebradas, Santa Rosa de Cabal, Manizales, Armenia y Cartago; +$40.000 en 55 municipios del Eje Cafetero y norte del Valle. Solo zonas urbanas; en zona rural entregamos en el casco urbano.'
   };
 
-  // Campaña de temporada: se cambia aquí y se actualizan menú, banner, contador, tienda y metadatos.
-  // end = fecha real del evento (no de la promoción). Al pasar, el contador se oculta solo.
+  // Campaña de temporada: se cambia aquí y se actualizan portada, menú, tienda y metadatos.
+  // end = fecha real del evento (solo para el conteo). hasta = día en que la página pasa sola a los textos permanentes (SIEMPRE).
+  // La campaña de Navidad y el inicio anterior están en borradores/2026-12-23-diseno-v1-antes-del-estreno/.
   const campaign = {
-    nav: 'Navidad', tab: '🎁 Navidad', kicker: 'Temporada de Navidad', ghost: 'NAVIDAD',
-    shopT: 'Navidad en El Rey', shopK: 'Temporada de Navidad',
-    shopP: 'Selección de Navidad: precios especiales y base cama gratis. Hasta agotar unidades.',
-    h2: 'Estrena colchón y sala antes de Navidad.',
-    p: 'Para estrenar casa antes de que lleguen las visitas o para regalarles descanso a los papás. Base cama gratis con el Gran Duque doble, envío gratis en 6 ciudades y asesoría por WhatsApp.',
-    tag: 'Hasta agotar unidades · pregúntanos por WhatsApp si te llega antes del 24',
-    label: 'Faltan para Nochebuena', end: '2026-12-24T00:00:00-05:00', after: 'Promociones vigentes hasta agotar unidades.',
-    cta: 'Ver la selección de Navidad →', items: ['colchon-gran-duque', 'cama-gran-duque-lujo', 'sala-venecia'],
-    seo: { t: 'Navidad en El Rey · Promociones de temporada', d: 'Selección de Navidad: Gran Duque con base cama gratis, Cama Gran Duque de Lujo, Sala Venecia y más. Envío gratis en 6 ciudades.' }
+    nav: 'Estrena 2027', tab: 'Estrena 2027', kicker: 'Bienvenido, 2027', num: '2027',
+    hero: { k: 'Estrenamos página web', h: 'El Rey estrena página web para darle la bienvenida al <span class="sr">2027</span>', p: 'Todo nuestro catálogo en un solo lugar: colchones de fábrica, camas, salas y comedores. Elige tu medida o tu color y escríbenos por WhatsApp con el mensaje ya listo.' },
+    shopT: 'Estrena 2027 con El Rey', shopK: 'Promociones vigentes',
+    shopP: 'Base cama gratis con el Gran Duque doble y precio especial en el Gran Duque de Lujo. Hasta agotar unidades.',
+    tag: 'Hasta agotar unidades · un asesor te confirma por WhatsApp',
+    label: 'Faltan para el 2027', end: '2027-01-01T00:00:00-05:00', after: 'Feliz 2027. Promociones hasta agotar unidades.', hasta: '2027-02-01T00:00:00-05:00',
+    cta: 'Ver las promociones →', items: ['colchon-gran-duque', 'cama-gran-duque-lujo'],
+    cierre: { k: 'Bienvenido, 2027', h: 'Que este año empiece en una casa donde provoque quedarse.', p: 'Cuéntanos qué quieres renovar primero y un asesor te acompaña de principio a fin.' },
+    seo: { t: 'Estrena 2027 · Promociones en colchones | El Rey', d: 'Colchón Gran Duque doble con base cama gratis y Gran Duque de Lujo con precio especial, hasta agotar unidades. Pide por WhatsApp en Pereira y Cartago.' }
   };
 
   // Configuración de producción. Lo que diga 'por confirmar' lo entrega El Rey (GUIA_DESARROLLO.md, sección 6).
   // check-launch.cjs bloquea la salida en vivo mientras quede algo pendiente aquí.
   const site = {
+    // Interruptor de la venta. 'apagada' = vitrina: se ve todo el catálogo y cada botón abre WhatsApp con el mensaje listo (sin carrito ni pagos).
+    // 'pedido' = el carrito arma el pedido y lo envía por WhatsApp. Para cobrar en línea: 'pedido' y payments: 'real' (fase 4).
+    ventas: 'apagada',
     measurement: { gtm: '', ga4: '', metaPixel: '' },
     api: '',                // Base del orquestador, p. ej. '/api/v1' (pedidos, leads y chat; ver backend/API.md). Vacío = reglas y simulación.
     turnstileKey: '',       // Clave pública de Cloudflare Turnstile (antibots en leads, pedidos y chat)
@@ -575,24 +567,26 @@ window.REY = (() => {
 
   // Cuando termina la campaña de temporada, la tienda pasa sola a estas promociones permanentes (mismas ofertas ya publicadas, sin fecha).
   const SIEMPRE = {
-    evergreen: true, nav: 'Promociones', tab: 'Promociones', kicker: 'Promociones El Rey', ghost: 'EL REY', shopT: 'Promociones El Rey', shopK: 'Promociones',
+    evergreen: true, nav: 'Promociones', tab: 'Promociones', kicker: 'Promociones El Rey', shopT: 'Promociones El Rey', shopK: 'Promociones',
     shopP: 'Precios especiales y base cama gratis. Hasta agotar unidades.',
-    h2: 'Estrena colchón con El Rey.',
-    p: 'Base cama gratis con el Gran Duque doble, envío gratis en 6 ciudades y asesoría por WhatsApp.',
-    tag: 'Hasta agotar unidades', label: '', end: campaign.end, after: 'Promociones vigentes hasta agotar unidades.', cta: 'Ver las promociones →', items: campaign.items,
-    seo: { t: 'Promociones en colchones y camas | El Rey', d: 'Colchón Gran Duque doble con base cama gratis y Cama Gran Duque de Lujo con precio especial. Envío gratis en 6 ciudades del Eje Cafetero.' }
+    hero: { k: 'El Rey · Eje Cafetero', h: 'Colchones de fábrica y <em>muebles para tu hogar.</em>', p: 'Todo nuestro catálogo en un solo lugar. Elige tu medida o tu color y escríbenos por WhatsApp con el mensaje ya listo.' },
+    cierre: { k: 'Estamos para ayudarte', h: 'Cuéntanos qué quieres renovar primero.', p: 'Un asesor te acompaña de principio a fin, por WhatsApp o en el almacén.' },
+    tag: 'Hasta agotar unidades', label: '', end: campaign.end, hasta: campaign.hasta, after: 'Promociones vigentes hasta agotar unidades.', cta: 'Ver las promociones →', items: campaign.items,
+    seo: { t: 'Promociones en colchones y camas | El Rey', d: 'Colchón Gran Duque doble con base cama gratis y Gran Duque de Lujo con precio especial. Envío gratis en 6 ciudades del Eje Cafetero.' }
   };
   // Modo catálogo: producción sin pasarela (payments distinto de 'real'). El pedido se envía por WhatsApp y nada se cobra en la página.
   // Solo se muestran precios firmes; los demás quedan "Precio por confirmar" y se cotizan.
-  const catalogo = window.REY_ENV === 'prod' && site.payments !== 'real';
-  // En el dominio la campaña pasa a las promociones permanentes 36 horas antes de su fecha: así la página publicada no queda con un conteo vencido.
-  const activa = Date.now() < new Date(campaign.end).getTime() - (catalogo ? 36 * 36e5 : 0) ? campaign : SIEMPRE;
+  // Con la venta apagada (site.ventas) el modo catálogo aplica también en el preview.
+  const vitrina = site.ventas === 'apagada' && site.payments !== 'real';
+  const catalogo = vitrina || (window.REY_ENV === 'prod' && site.payments !== 'real');
+  // La página se vuelve a pintar en el teléfono al cargar: aunque nadie la publique de nuevo, el día "hasta" cambia sola a los textos permanentes.
+  const activa = Date.now() < new Date(campaign.hasta).getTime() ? campaign : SIEMPRE;
 
   // SEO: un título (≤ 60 caracteres) y una descripción (≤ 160) por página. Los usan build.cjs y app.js: una sola fuente.
   const seo = {
-    '': { t: 'Colchones y Muebles El Rey | Pereira y Cartago', d: 'Colchones de fábrica, camas, salas y comedores en el Eje Cafetero. Envío gratis en 6 ciudades, asesoría por WhatsApp y almacenes en Cerritos y Cartago.' },
-    'tienda': { t: 'Tienda de colchones, camas, salas y comedores | El Rey', d: 'Colchones, camas, salas y comedores El Rey en un solo lugar. Filtra por medida, color y espacio. Envío gratis en 6 ciudades del Eje Cafetero.' },
-    'colchones': { t: 'Colchones y camas en Pereira y Cartago | Colchones El Rey', d: 'Colchones de fábrica, camas tapizadas, espaldares y almohadas. Conoce el Gran Duque: 40 cm, doble pillow top y 5 años de garantía. Envío gratis en 6 ciudades.' },
+    '': { t: 'Colchones y Muebles El Rey | Pereira y Cartago', d: 'Estrenamos página: todo el catálogo de colchones, camas, salas y comedores El Rey. Elige y pide por WhatsApp. Almacenes en Cerritos y Cartago.' },
+    'tienda': { t: 'Catálogo de colchones, camas, salas y comedores | El Rey', d: 'Todo el catálogo El Rey: colchones, camas, salas y comedores. Filtra por medida, color y espacio, y pide por WhatsApp. Envío gratis en 6 ciudades.' },
+    'colchones': { t: 'Colchones y camas en Pereira y Cartago | Colchones El Rey', d: 'Colchones de fábrica, camas tapizadas, espaldares y almohadas. Conoce el Gran Duque, el Imperio y el Gran Duque de Lujo. Envío gratis en 6 ciudades.' },
     'muebles': { t: 'Salas y comedores en Pereira y Cartago | Muebles El Rey', d: 'Salas, esquineras, sofá camas y comedores de 4 y 6 puestos. Mira el color de la tela en la foto y pide asesoría por WhatsApp.' },
     'muebles/salas': { t: 'Salas, esquineras y sofá camas | Muebles El Rey Pereira', d: 'Salas Venecia, Boston, Roma, Capriani, Vancouver, Imperial y Nube, más sofá camas. Mira los colores en la foto y conócelas en Cerritos o Cartago.' },
     'muebles/comedores': { t: 'Comedores de 4 y 6 puestos | Muebles El Rey Pereira', d: 'Comedores redondos, cuadrados y de 6 puestos en madera o efecto mármol: Orión, Bruma, Montaña, Romano y más. Envío gratis en 6 ciudades del Eje Cafetero.' },
@@ -638,5 +632,5 @@ window.REY = (() => {
     seo['legal/garantias'].d = 'Garantía de los productos El Rey, cómo pedirla, cambios y derecho de retracto en compras a distancia.';
   }
 
-  return { products, ship, stores, reviews, reviewsUrl, homes, landings, kb, FABRICS, campaign: activa, site, seo, seoProduct, firm, catalogo };
+  return { products, ship, stores, reviews, reviewsUrl, homes, landings, kb, FABRICS, campaign: activa, site, seo, seoProduct, firm, catalogo, vitrina };
 })();
