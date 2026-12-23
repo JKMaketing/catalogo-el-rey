@@ -727,6 +727,7 @@ footer.site .legal a{color:inherit;text-decoration:underline}
 .fcontact li{line-height:1.4}
 .fcontact a{font-weight:700}
 @media (max-width:560px){.chat-launch span.t{display:block;font-size:12px}.chat-launch span.t small{display:none}}
+@media (max-width:560px){body.has-sticky .chat-launch{padding:6px;right:12px}body.has-sticky .chat-launch span.t{display:none}}
 /* Accesibilidad: contraste del botón de WhatsApp y del foco (WCAG 1.4.3 y 2.4.11) */
 :root{--wa:#12803F}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 5px #fff}
