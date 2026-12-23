@@ -93,7 +93,7 @@ function track(ev, input = {}) {
   if (data.content_ids) data.content_type = 'product';
   if (items && !data.contents) data.contents = items.map(i => ({ id: i.item_id, quantity: i.quantity, ...(i.price != null ? { item_price: i.price } : {}) }));
   const e = { ev, ...data, t: new Date().toLocaleTimeString('es-CO') }; delete e.contents;
-  if (items) window.dataLayer.push({ ecommerce: null });
+  window.dataLayer.push({ ecommerce: null });   // siempre: si no, GTM reenvía los artículos del evento anterior
   window.dataLayer.push({ event: ev, event_id, ...data, ...(GA4[ev] ? { ga4_event: GA4[ev] } : {}), ...(items ? { ecommerce: { currency: 'COP', ...(data.value != null ? { value: data.value } : {}), ...(data.transaction_id ? { transaction_id: data.transaction_id } : {}), ...(data.payment_type ? { payment_type: data.payment_type } : {}), items } } : {}), ...store.get('rey.utm', {}) });
   const j = store.get('rey.journey', []); j.push(e); store.set('rey.journey', j.slice(-40));
   const log = $('#pixelLog'); if (log) { const d = document.createElement('div'); d.textContent = '▸ ' + ev + (data.name ? ' · ' + data.name : '') + (data.value ? ' · ' + money(data.value) : ''); log.append(d); log.scrollTop = 1e6; }
@@ -273,7 +273,7 @@ const SHOP = {
   'promos': { t: R.campaign.shopT, k: R.campaign.shopK, pre: { promo: true } },
   'novedades': { t: 'Novedades', k: 'Recién llegados al almacén', pre: { nuevo: true } }
 };
-const CATS = { colchones: 'Colchones', camas: 'Camas', espaldares: 'Espaldares', almohadas: 'Almohadas', salas: 'Salas', comedores: 'Comedores', sillas: 'Sillas', complementos: 'Complementos' };
+const CATS = { colchones: 'Colchones', camas: 'Camas', espaldares: 'Espaldares', almohadas: 'Almohadas', salas: 'Salas', comedores: 'Comedores', sillas: 'Sillas', tocadores: 'Tocadores y espejos', complementos: 'Complementos' };
 const ROOMS = { habitacion: 'Habitación', sala: 'Sala', comedor: 'Comedor' };
 const SIZES = ['Sencillo', 'Semidoble', 'Doble', 'Queen', 'King'];
 const nrm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');

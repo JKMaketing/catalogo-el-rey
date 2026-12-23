@@ -217,7 +217,7 @@ header.site.scrolled{box-shadow:0 6px 20px -14px rgba(0,0,0,.35)}
 .shop-head{background:var(--cream);padding:42px 0 30px}
 .crumbs{font-size:13px;color:var(--muted);margin-bottom:6px}
 .crumbs a:hover{color:var(--red)}
-.shop{display:grid;grid-template-columns:260px 1fr;gap:34px;padding:34px 0 80px}
+.shop{display:grid;grid-template-columns:260px 1fr;gap:34px;padding-top:34px;padding-bottom:80px}
 .filters{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 110px);overflow:auto;padding-right:6px}
 .fgroup{border-bottom:1px solid var(--line);padding:16px 0}
 .fgroup .fg{font-family:Montserrat,system-ui,Arial,sans-serif;font-weight:700;margin:0 0 10px;font-size:14px;letter-spacing:.04em}
