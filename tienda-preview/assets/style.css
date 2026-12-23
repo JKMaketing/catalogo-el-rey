@@ -34,6 +34,7 @@ p{color:var(--ink2);margin:.5em 0 1em}
 .btn.block{width:100%}
 .btn[disabled]{opacity:.5;pointer-events:none}
 .link{font-weight:700;border-bottom:2px solid var(--red);padding-bottom:2px}
+button.link{background:none;border-width:0 0 2px;font:inherit;font-weight:700;color:inherit;cursor:pointer;padding:0 0 2px}
 
 /* Barra superior y header */
 .preview-flag{background:var(--gold);color:var(--ink);font:700 11px/1.3 Montserrat,sans-serif;text-align:center;padding:5px 12px;letter-spacing:.06em}
@@ -317,7 +318,7 @@ header.site.scrolled{box-shadow:0 6px 20px -14px rgba(0,0,0,.35)}
 .cline{display:grid;grid-template-columns:72px 1fr auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 .cline img{width:72px;height:72px;border-radius:12px;object-fit:cover}
 .cline b{font-size:14.5px;display:block;line-height:1.25}
-.cline .meta{font-size:12.5px;color:var(--muted)}
+.cline .meta{display:block;font-size:12.5px;line-height:1.35;color:var(--muted);margin:2px 0 4px}
 .cline .rm{border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:12.5px;padding:0}
 .mini-qty{display:inline-flex;align-items:center;gap:6px;margin-top:4px}
 .mini-qty button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer}
@@ -719,6 +720,7 @@ footer.site .legal a{color:inherit;text-decoration:underline}
 .rc input{position:absolute;opacity:0;width:1px;height:1px}
 .rc:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .in-co .chat-launch{bottom:96px}
+@media (max-width:900px){.in-co .chat-launch{padding:6px;bottom:14px;right:10px}.in-co .chat-launch span.t{display:none}}
 .pay-top{position:relative}
 .pay-top .x{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer;margin-left:8px}
 /* Pie: contacto por sede */

@@ -22,7 +22,7 @@ window.REY = (() => {
     { id: 'colchon-gran-duque', brand: C, cat: 'colchones', room: 'habitacion', name: 'Colchón Gran Duque', tagline: 'Doble pillow top · 40 cm · sensación de firmeza',
       price: 1100000, badge: 'Base cama GRATIS', promo: true, bestseller: true, imgs: ['gd-cat1', 'gd-cat2', 'gd-cat3', 'gd-hogar'], feedImg: 'gd-cat2', // foto sin logo encima para Meta y Google
       sizes: [{ l: 'Sencillo 100 × 190', p: 890000, ref: true }, { l: 'Semidoble 120 × 190', p: 990000, ref: true }, { l: 'Doble 140 × 190', p: 1100000 }, { l: 'Queen 160 × 190', p: 1390000, ref: true }, { l: 'King 200 × 200', p: 1790000, ref: true }], defSize: 2,
-      desc: 'El más pedido de El Rey. Doble pillow top, 40 cm de altura y una firmeza que te sostiene toda la noche. En medida doble te llevas la base cama 140 × 190 GRATIS, hasta agotar unidades.',
+      desc: 'El colchón destacado de El Rey. Doble pillow top, 40 cm de altura y una firmeza que te sostiene toda la noche. En medida doble te llevas la base cama 140 × 190 GRATIS, hasta agotar unidades.',
       specs: [['Altura', '40 cm'], ['Confort', 'Doble pillow top · sensación de firmeza'], ['Peso recomendado', 'Hasta 140 kg por persona (1,40 × 1,90)'], ['Garantía', '5 años (no cubre el forro por humedad)'], ['Cuidado', 'Rotar cada 30 días · no saltar sobre él'], ['Fabricación', '2026 · modelo Super Pillow']],
       warranty: '5 años (no cubre el forro por humedad)', firmness: 'firme',
       combo: ['almohada-viscoelastica', 'sala-venecia'] },
@@ -65,7 +65,7 @@ window.REY = (() => {
       price: 2500000, badge: 'Promoción', promo: true, bestseller: true, imgs: ['venecia', 'venecia-hogar'], recolor: true,
       colors: fab('gris', 'marfil', 'arena', 'petroleo', 'oliva', 'terracota'),
       sizes: [{ l: 'Juego como en la foto', p: 2500000 }], defSize: 0,
-      desc: 'Curvas suaves y tela aspecto terciopelo. De las salas más preguntadas en el almacén, en promoción.',
+      desc: 'Curvas suaves y tela aspecto terciopelo: un sofá de 3 puestos y dos poltronas para recibir visitas con comodidad.',
       specs: [['Composición (según la foto)', 'Sofá de 3 puestos + 2 poltronas · la mesa de centro se confirma con el asesor'], ['Tela', 'Aspecto terciopelo · muestras en el almacén'], ['Precio', 'Promoción publicada por El Rey · vigencia por confirmar']],
       combo: ['set-puff-mesa', 'comedor-orion', 'colchon-gran-duque'] },
     { id: 'sala-boston', brand: M, cat: 'salas', room: 'sala', name: 'Sala Boston en L', tagline: 'Esquinera en L + puff',
@@ -100,7 +100,7 @@ window.REY = (() => {
       price: 1900000, badge: 'Precio especial', promo: true, bestseller: true, imgs: ['imperial-cat1'],
       colors: fab('marfil', 'gris', 'grafito'),
       sizes: [{ l: 'Esquinera + puff', p: 1900000 }], defSize: 0,
-      desc: 'Mucha sala por un precio que sorprende: esquinera envolvente con puff.',
+      desc: 'Mucha sala en un solo juego: esquinera envolvente con puff.',
       specs: [['Composición (según la foto)', 'Esquinera + puff'], ['Tela', 'Aspecto terciopelo · en la foto: crema'], ['Precio', 'Publicado por El Rey · vigencia por confirmar']],
       combo: ['set-puff-mesa', 'colchon-pillow-confort'] },
     { id: 'sala-nube', brand: M, cat: 'salas', room: 'sala', name: 'Sala Nube', tagline: 'Modular capitoneado tipo cloud',
@@ -495,11 +495,11 @@ window.REY = (() => {
   const landings = {
     'colchones-pereira': { sede: 0, offer: { id: 'colchon-gran-duque', t: 'Gran Duque doble + base cama GRATIS' }, wa: 'Hola El Rey, vi los colchones en Pereira y quiero asesoría', kicker: 'COLCHONES EN PEREIRA', h: 'En Pereira preferimos dormir como se debe.', p: 'Fábrica y punto de venta en la vía Cerritos. Envío gratis en Pereira y Dosquebradas.', img: 'h-gd', filter: p => p.brand === C, city: 'Pereira' },
     'colchones-cartago': { sede: 1, offer: { id: 'colchon-gran-duque', t: 'Gran Duque doble + base cama GRATIS' }, wa: 'Hola El Rey, vi los colchones en Cartago y quiero asesoría', kicker: 'COLCHONES EN CARTAGO', h: 'Colchones El Rey en Cartago.', p: 'Visítanos en la carrera 6 con calle 11 o compra aquí: envío gratis en Cartago.', img: 'h-almacen', filter: p => p.brand === C, city: 'Cartago' },
-    'salas-eje-cafetero': { wa: 'Hola El Rey, quiero asesoría para elegir una sala', kicker: 'SALAS EN EL EJE CAFETERO', h: 'La sala que tu casa estaba esperando.', p: 'Elige el color en la foto, recíbela en casa y págala a cuotas con Addi o Sistecrédito.', img: 'h-venecia', filter: p => p.cat === 'salas' },
+    'salas-eje-cafetero': { wa: 'Hola El Rey, quiero asesoría para elegir una sala', kicker: 'SALAS EN EL EJE CAFETERO', h: 'La sala que tu casa estaba esperando.', p: 'Elige el color en la foto, recíbela en casa y conócela en Cerritos o Cartago.', img: 'h-venecia', filter: p => p.cat === 'salas' },
     'habitacion': { offer: { id: 'colchon-gran-duque', t: 'Gran Duque doble + base cama GRATIS' }, wa: 'Hola El Rey, quiero asesoría para elegir colchón', kicker: 'HABITACIÓN', h: 'Todo para tu habitación.', p: 'Colchones, camas y almohadas para dormir mejor cada noche.', img: 'h-gd', filter: p => p.room === 'habitacion' },
     'sala': { wa: 'Hola El Rey, quiero asesoría para elegir una sala', kicker: 'SALA', h: 'La vida pasa en la sala. Hazle espacio.', p: 'Salas, esquineras y complementos en telas que eliges desde tu celular.', img: 'h-vancouver', filter: p => p.room === 'sala' },
     'comedor': { wa: 'Hola El Rey, quiero asesoría para elegir un comedor', kicker: 'COMEDOR', h: 'Que nadie se quiera levantar de la mesa.', p: 'Comedores con cubierta efecto mármol y sillas tapizadas.', img: 'h-orion', filter: p => p.room === 'comedor' },
-    'apartamento-nuevo': { offer: { id: 'colchon-gran-duque', t: 'Empieza por el descanso: Gran Duque doble + base GRATIS' }, wa: 'Hola El Rey, estreno apartamento y quiero asesoría para amoblarlo', kicker: 'ESTRENAS APARTAMENTO', h: 'Amuebla tu apartamento nuevo en una sola compra.', p: 'Colchón + sala + comedor con envío gratis en 6 ciudades y cuotas con Addi o Sistecrédito.', img: 'h-roma', filter: p => p.bestseller }
+    'apartamento-nuevo': { offer: { id: 'colchon-gran-duque', t: 'Empieza por el descanso: Gran Duque doble + base GRATIS' }, wa: 'Hola El Rey, estreno apartamento y quiero asesoría para amoblarlo', kicker: 'ESTRENAS APARTAMENTO', h: 'Amuebla tu apartamento nuevo en una sola compra.', p: 'Colchón, sala y comedor con envío gratis en 6 ciudades y un asesor que te acompaña.', img: 'h-roma', filter: p => p.bestseller }
   };
 
   // Base de conocimiento del asistente
@@ -516,9 +516,9 @@ window.REY = (() => {
   const campaign = {
     nav: 'Navidad', tab: '🎁 Navidad', kicker: 'Temporada de Navidad', ghost: 'NAVIDAD',
     shopT: 'Navidad en El Rey', shopK: 'Temporada de Navidad',
-    shopP: 'Selección de Navidad: precios especiales, base cama gratis y combos. Hasta agotar unidades.',
+    shopP: 'Selección de Navidad: precios especiales y base cama gratis. Hasta agotar unidades.',
     h2: 'Estrena colchón y sala antes de Navidad.',
-    p: 'Para estrenar casa antes de que lleguen las visitas o para regalarles descanso a los papás. Base cama gratis con el Gran Duque doble, envío gratis en 6 ciudades y cuotas con Addi o Sistecrédito.',
+    p: 'Para estrenar casa antes de que lleguen las visitas o para regalarles descanso a los papás. Base cama gratis con el Gran Duque doble, envío gratis en 6 ciudades y asesoría por WhatsApp.',
     tag: 'Hasta agotar unidades · pregúntanos por WhatsApp si te llega antes del 24',
     label: 'Faltan para Nochebuena', end: '2026-12-24T00:00:00-05:00', after: 'Promociones vigentes hasta agotar unidades.',
     cta: 'Ver la selección de Navidad →', items: ['colchon-gran-duque', 'cama-gran-duque-lujo', 'sala-venecia'],
@@ -556,33 +556,37 @@ window.REY = (() => {
   // Cuando termina la campaña de temporada, la tienda pasa sola a estas promociones permanentes (mismas ofertas ya publicadas, sin fecha).
   const SIEMPRE = {
     evergreen: true, nav: 'Promociones', tab: 'Promociones', kicker: 'Promociones El Rey', ghost: 'EL REY', shopT: 'Promociones El Rey', shopK: 'Promociones',
-    shopP: 'Precios especiales, base cama gratis y combos. Hasta agotar unidades.',
-    h2: 'Estrena colchón y sala con El Rey.',
-    p: 'Base cama gratis con el Gran Duque doble, envío gratis en 6 ciudades y cuotas con Addi o Sistecrédito.',
+    shopP: 'Precios especiales y base cama gratis. Hasta agotar unidades.',
+    h2: 'Estrena colchón con El Rey.',
+    p: 'Base cama gratis con el Gran Duque doble, envío gratis en 6 ciudades y asesoría por WhatsApp.',
     tag: 'Hasta agotar unidades', label: '', end: campaign.end, after: 'Promociones vigentes hasta agotar unidades.', cta: 'Ver las promociones →', items: campaign.items,
-    seo: { t: 'Promociones en colchones, camas y salas | El Rey', d: 'Gran Duque doble con base cama gratis, Cama Gran Duque de Lujo, Sala Venecia y más promociones El Rey. Envío gratis en 6 ciudades del Eje Cafetero.' }
+    seo: { t: 'Promociones en colchones y camas | El Rey', d: 'Colchón Gran Duque doble con base cama gratis y Cama Gran Duque de Lujo con precio especial. Envío gratis en 6 ciudades del Eje Cafetero.' }
   };
-  const activa = Date.now() < new Date(campaign.end).getTime() ? campaign : SIEMPRE;
+  // Modo catálogo: producción sin pasarela (payments distinto de 'real'). El pedido se envía por WhatsApp y nada se cobra en la página.
+  // Solo se muestran precios firmes; los demás quedan "Precio por confirmar" y se cotizan.
+  const catalogo = window.REY_ENV === 'prod' && site.payments !== 'real';
+  // En el dominio la campaña pasa a las promociones permanentes 36 horas antes de su fecha: así la página publicada no queda con un conteo vencido.
+  const activa = Date.now() < new Date(campaign.end).getTime() - (catalogo ? 36 * 36e5 : 0) ? campaign : SIEMPRE;
 
   // SEO: un título (≤ 60 caracteres) y una descripción (≤ 160) por página. Los usan build.cjs y app.js: una sola fuente.
   const seo = {
-    '': { t: 'Colchones y Muebles El Rey | Pereira y Cartago', d: 'Colchones de fábrica, camas, salas y comedores en el Eje Cafetero. Envío gratis en 6 ciudades, cuotas con Addi o Sistecrédito y almacenes en Cerritos y Cartago.' },
-    'tienda': { t: 'Tienda de colchones, camas, salas y comedores | El Rey', d: 'Compra en línea colchones, camas, salas y comedores El Rey. Filtra por medida, color, espacio y precio. Envío gratis en 6 ciudades del Eje Cafetero.' },
+    '': { t: 'Colchones y Muebles El Rey | Pereira y Cartago', d: 'Colchones de fábrica, camas, salas y comedores en el Eje Cafetero. Envío gratis en 6 ciudades, asesoría por WhatsApp y almacenes en Cerritos y Cartago.' },
+    'tienda': { t: 'Tienda de colchones, camas, salas y comedores | El Rey', d: 'Colchones, camas, salas y comedores El Rey en un solo lugar. Filtra por medida, color y espacio. Envío gratis en 6 ciudades del Eje Cafetero.' },
     'colchones': { t: 'Colchones y camas en Pereira y Cartago | Colchones El Rey', d: 'Colchones de fábrica, camas tapizadas, espaldares y almohadas. Conoce el Gran Duque: 40 cm, doble pillow top y 5 años de garantía. Envío gratis en 6 ciudades.' },
-    'muebles': { t: 'Salas y comedores en Pereira y Cartago | Muebles El Rey', d: 'Salas, esquineras, sofá camas y comedores de 4 y 6 puestos. Mira el color de la tela en la foto y pregunta por cuotas con Addi o Sistecrédito.' },
+    'muebles': { t: 'Salas y comedores en Pereira y Cartago | Muebles El Rey', d: 'Salas, esquineras, sofá camas y comedores de 4 y 6 puestos. Mira el color de la tela en la foto y pide asesoría por WhatsApp.' },
     'muebles/salas': { t: 'Salas, esquineras y sofá camas | Muebles El Rey Pereira', d: 'Salas Venecia, Boston, Roma, Capriani, Vancouver, Imperial y Nube, más sofá camas. Mira los colores en la foto y conócelas en Cerritos o Cartago.' },
     'muebles/comedores': { t: 'Comedores de 4 y 6 puestos | Muebles El Rey Pereira', d: 'Comedores redondos, cuadrados y de 6 puestos en madera o efecto mármol: Orión, Bruma, Montaña, Romano y más. Envío gratis en 6 ciudades del Eje Cafetero.' },
     'promos': activa.seo,
     'novedades': { t: 'Novedades en camas, salas y comedores | El Rey', d: 'Lo último que llegó al almacén El Rey: camas, sofá camas y comedores. Míralos en línea y conócelos en Cerritos (Pereira) o en Cartago.' },
     'hogares': { t: 'Ideas para tu sala, comedor y habitación | El Rey', d: 'Inspírate con ambientes de sala, comedor y habitación. Toca un producto en la foto para ver sus colores y detalles en la tienda El Rey.' },
     'proyectos': { t: 'Colchones y muebles para hoteles y negocios | El Rey', d: 'Colchones, camas, salas y comedores por volumen para hoteles, oficinas, fincas y hogares del Eje Cafetero. Pide tu cotización por escrito.' },
-    'colchones-pereira': { t: 'Colchones en Pereira con envío gratis | Colchones El Rey', d: 'Visítanos en la vía Cerritos–Pereira, antes del Hotel Sonesta, o compra en línea. Envío gratis en Pereira y Dosquebradas y asesoría por WhatsApp.' },
-    'colchones-cartago': { t: 'Colchones en Cartago, Valle | Colchones El Rey', d: 'Visítanos en la carrera 6 con calle 11 o compra en línea con envío gratis en Cartago. Colchones, camas y almohadas con asesoría por WhatsApp.' },
-    'salas-eje-cafetero': { t: 'Salas y esquineras en el Eje Cafetero | Muebles El Rey', d: 'Elige el color de tu sala en la foto, recíbela en casa y pregunta por cuotas con Addi o Sistecrédito. Envío gratis en 6 ciudades del Eje Cafetero.' },
+    'colchones-pereira': { t: 'Colchones en Pereira con envío gratis | Colchones El Rey', d: 'Visítanos en la vía Cerritos–Pereira, antes del Hotel Sonesta, o pide por WhatsApp. Envío gratis en Pereira y Dosquebradas y asesoría para elegir tu medida.' },
+    'colchones-cartago': { t: 'Colchones en Cartago, Valle | Colchones El Rey', d: 'Visítanos en la carrera 6 con calle 11 o pide por WhatsApp con envío gratis en Cartago. Colchones, camas y almohadas con asesoría.' },
+    'salas-eje-cafetero': { t: 'Salas y esquineras en el Eje Cafetero | Muebles El Rey', d: 'Elige el color de tu sala en la foto y recíbela en casa, o conócela en Cerritos o Cartago. Envío gratis en 6 ciudades del Eje Cafetero.' },
     'habitacion': { t: 'Camas, colchones y espaldares para tu cuarto | El Rey', d: 'Colchones, camas tapizadas, espaldares y almohadas para armar tu habitación completa. Envío gratis en 6 ciudades y asesoría por WhatsApp.' },
     'sala': { t: 'Salas, sofás y mesas para tu hogar | Muebles El Rey', d: 'Salas, esquineras, sofá camas y complementos en telas que eliges desde tu celular. Envío gratis en 6 ciudades del Eje Cafetero.' },
     'comedor': { t: 'Comedores para tu hogar | Muebles El Rey Pereira', d: 'Comedores con cubierta efecto mármol o madera y sillas tapizadas, de 4 y 6 puestos. Envío gratis en 6 ciudades del Eje Cafetero.' },
-    'apartamento-nuevo': { t: 'Amobla tu apartamento: colchón, sala y comedor | El Rey', d: 'Colchón, sala y comedor en una sola compra para estrenar apartamento. Envío gratis en 6 ciudades y cuotas con Addi o Sistecrédito.' },
+    'apartamento-nuevo': { t: 'Amobla tu apartamento: colchón, sala y comedor | El Rey', d: 'Colchón, sala y comedor en una sola compra para estrenar apartamento. Envío gratis en 6 ciudades del Eje Cafetero y asesoría por WhatsApp.' },
     'checkout': { t: 'Finalizar compra | El Rey', d: 'Compra segura en pocos pasos.' },
     'checkout/resultado': { t: 'Resultado de tu pago | El Rey', d: 'Estado de tu pedido.' },
     'legal/terminos': { t: 'Términos y condiciones | El Rey', d: 'Quién te vende, precios, pagos, entregas, derecho de retracto y reversión del pago en la tienda en línea de Colchones El Rey y Muebles El Rey.' },
@@ -598,5 +602,21 @@ window.REY = (() => {
     return { t: opts.find(x => x.length <= 60) || opts[opts.length - 1], d };
   };
 
-  return { products, ship, stores, reviews, reviewsUrl, homes, landings, kb, FABRICS, campaign: activa, site, seo, seoProduct, firm };
+  if (catalogo) {
+    products.forEach(p => {
+      p.sizes.forEach((s, i) => { if (!firm(p, i)) { s.ref = true; s.p = 0 } });
+      const real = p.sizes.filter(s => !s.ref);
+      if (!real.length) { p.price = 0; p.promo = false; p.badge = '' }
+      p.specs = p.specs.filter(([k]) => !/^(precio|nombre comercial|fotos)$/i.test(k));
+    });
+    site.comboOff = 0;
+    activa.items = activa.items.filter(id => products.some(p => p.id === id && p.price));
+    kb.pay = 'los medios de pago que te confirma el asesor';
+    seo.checkout = { t: 'Tu pedido | El Rey', d: 'Revisa tu pedido y envíalo por WhatsApp a un asesor de El Rey.' };
+    seo['legal/terminos'].d = 'Cómo hacer tu pedido, precios, entregas, garantía y derecho de retracto en Colchones El Rey y Muebles El Rey.';
+    seo['legal/privacidad'].d = 'Qué pasa con tus datos en esta página y cómo ejercer tus derechos según la Ley 1581 de 2012 en Colchones El Rey y Muebles El Rey.';
+    seo['legal/garantias'].d = 'Garantía de los productos El Rey, cómo pedirla, cambios y derecho de retracto en compras a distancia.';
+  }
+
+  return { products, ship, stores, reviews, reviewsUrl, homes, landings, kb, FABRICS, campaign: activa, site, seo, seoProduct, firm, catalogo };
 })();

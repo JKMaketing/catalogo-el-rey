@@ -8,17 +8,24 @@
 let H;
 const PC = 'por confirmar';
 const v = x => !x || x === PC ? '<mark class="pc">' + PC + '</mark>' : H.esc(x);
+/*#pago*/
 const sellers = () => H.R.site.sellers;
 const sellerRows = () => '<table class="ltable"><thead><tr><th>Marca</th><th>Razón social</th><th>NIT</th><th>Dirección</th><th>Contacto</th></tr></thead><tbody>' +
   sellers().map(s => '<tr><td><b>' + H.esc(s.name) + '</b></td><td>' + v(s.razon) + '</td><td>' + v(s.nit) + '</td><td>' + v(s.addr) + '</td><td>' + v(s.email) + '<br>' + v(s.phone) + '</td></tr>').join('') + '</tbody></table>';
+/*#fin*/
 const waLines = () => H.R.stores.map(s => H.esc(s.city) + ': WhatsApp ' + H.esc(s.waLabel)).join(' · ');
+/*#pago*/
 const draft = () => H.R.site.legalDraft ? '<div class="ldraft"><b>Borrador.</b> Este texto está pendiente de los datos de cada empresa y de la revisión jurídica de El Rey. No es la versión definitiva.</div>' : '';
 const head = (t, k) => '<section class="shop-head"><div class="wrap"><div class="crumbs"><a href="' + H.url('') + '" data-link>Inicio</a> / ' + t + '</div><span class="kicker">' + k + '</span><h1 style="font-size:clamp(30px,4.2vw,50px)">' + t + '</h1><p class="small muted">Última actualización: ' + v(H.R.site.legalUpdated) + '</p></div></section>';
+/*#fin*/
 const nav = cur => '<nav class="lnav">' + [['terminos', 'Términos y condiciones'], ['privacidad', 'Privacidad y datos personales'], ['garantias', 'Garantías, cambios y retracto']]
   .map(([k, t]) => k === cur ? '<b>' + t + '</b>' : '<a href="' + H.url('legal/' + k + '/') + '" data-link>' + t + '</a>').join('') + '</nav>';
+/*#pago*/
 const doc = (cur, body) => '<section class="section" style="padding-top:20px"><div class="wrap legaldoc">' + nav(cur) + draft() + body + '</div></section>';
+/*#fin*/
 
-const PAGES = {
+/*#pago*/
+const TIENDA = {
   terminos: () => head('Términos y condiciones', 'Compras en línea') + doc('terminos',
     '<h2>1. Quién te vende</h2><p>En esta tienda venden dos empresas. Cada producto indica su marca; si tu carrito tiene productos de las dos, cada empresa recibe su parte del pago, despacha lo suyo y te entrega su propia factura electrónica.</p>' + sellerRows() +
     '<h2>2. Precios y disponibilidad</h2><p>Los precios están en pesos colombianos. Que el valor publicado incluya el IVA está ' + v(PC) + '. La disponibilidad se confirma antes de despachar. Si después de pagar un producto no está disponible, te ofrecemos otro equivalente o la devolución total de tu dinero.</p>' +
@@ -49,6 +56,43 @@ const PAGES = {
     '<h2>Cambios que no son por defecto</h2><p>Las condiciones para cambiar un producto que no presenta defecto (por ejemplo, por gusto o por medida) están ' + v(PC) + '.</p>' +
     '<h2>Retracto y reversión del pago</h2><p>Si compraste en línea, puedes retractarte dentro de los 5 días hábiles siguientes a la entrega. Las condiciones, las excepciones y cómo pedir la reversión del pago están en los <a href="' + H.url('legal/terminos/') + '" data-link>Términos y condiciones</a>.</p>')
 };
+/*#fin*/
 
-window.ReyLegal = { has: k => !!PAGES[k], render: (k, helpers) => { H = helpers; return PAGES[k] ? PAGES[k]() : '' } };
+// Modo catálogo: la página muestra productos y arma el mensaje de WhatsApp; la compra se cierra con un asesor.
+// Solo dice lo que hoy es cierto y lo que ordena la ley. Cuando haya pagos en línea se usan los textos de TIENDA (revisados por el abogado).
+const L = (k, t) => '<a href="' + H.url('legal/' + k + '/') + '" data-link>' + t + '</a>';
+const SIC = '<a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a>';
+const top = (t, k) => '<section class="shop-head"><div class="wrap"><div class="crumbs"><a href="' + H.url('') + '" data-link>Inicio</a> / ' + t + '</div><span class="kicker">' + k + '</span><h1 style="font-size:clamp(30px,4.2vw,50px)">' + t + '</h1></div></section>';
+const page = (cur, body) => '<section class="section" style="padding-top:20px"><div class="wrap legaldoc">' + nav(cur) + body + '</div></section>';
+const CATALOGO = {
+  terminos: () => top('Términos y condiciones', 'Cómo comprar') + page('terminos',
+    '<h2>1. Qué es esta página</h2><p>Aquí conoces los productos de Colchones El Rey y Muebles El Rey, sus precios publicados y nuestros almacenes. Esta página no recibe pagos. El carrito arma un mensaje de WhatsApp con lo que elegiste, y la compra se cierra con un asesor o en el almacén.</p>' +
+    '<h2>2. Pedidos</h2><p>Cuando envías tu pedido por WhatsApp, un asesor te confirma la disponibilidad, el valor total, la entrega y la forma de pago. El pedido queda en firme cuando tú y el asesor están de acuerdo en esas condiciones.</p>' +
+    '<h2>3. Precios</h2><p>Los precios están en pesos colombianos. Los productos que dicen “Precio por confirmar” se cotizan por WhatsApp o en el almacén. Las promociones son válidas hasta agotar unidades.</p>' +
+    '<h2>4. Colores y medidas</h2><p>Algunas fotos muestran la tela con el color ajustado como referencia, y el tono puede variar según tu pantalla. Antes de comprar puedes pedir la muestra física en el almacén, o una foto de la tela por WhatsApp, y confirmar las medidas con el asesor.</p>' +
+    '<h2>5. Entregas</h2><p>' + H.esc(H.R.kb.delivery) + ' El día y la franja se acuerdan con el asesor.</p>' +
+    '<h2>6. Derecho de retracto</h2><p>Si compras a distancia, por ejemplo por WhatsApp, puedes retractarte dentro de los <b>5 días hábiles siguientes a la entrega</b> (artículo 47 de la Ley 1480 de 2011). El producto se devuelve sin uso y en las mismas condiciones en que lo recibiste, y el transporte de la devolución corre por tu cuenta. El retracto no aplica, entre otros casos que señala la ley, a los productos hechos según tus especificaciones o claramente personalizados.</p>' +
+    '<h2>7. Garantía</h2><p>Todos los productos tienen garantía legal. Mira ' + L('garantias', 'Garantías, cambios y retracto') + '.</p>' +
+    '<h2>8. Peticiones, quejas y reclamos</h2><p>' + waLines() + '. También puedes acercarte a los almacenes. Si no quedas conforme con la respuesta, puedes acudir a la ' + SIC + '.</p>'),
+
+  privacidad: () => top('Privacidad y datos personales', 'Ley 1581 de 2012') + page('privacidad',
+    '<h2>1. Lo que pasa en esta página</h2><p>Esta página no te pide crear una cuenta, no recibe pagos y no envía tus datos a El Rey. Lo que agregas al carrito, el municipio que eliges, los productos que visitas y lo que conversas con el asistente virtual se guarda solo en tu navegador, para que no lo pierdas al cambiar de página. Puedes borrarlo cuando quieras desde tu navegador.</p>' +
+    '<h2>2. Cookies y medición</h2><p>Hoy esta página no usa cookies de publicidad ni de analítica. Si más adelante las usamos, te pediremos permiso antes. El servidor donde está alojada la página puede registrar datos técnicos de cada visita, como la dirección IP y la hora, por seguridad.</p>' +
+    '<h2>3. Asistente virtual</h2><p>“El Rey” es un asistente virtual, no una persona. Responde con la información publicada en esta página. Por favor, no escribas en el chat datos sensibles, documentos ni datos de tarjetas.</p>' +
+    '<h2>4. Cuando nos escribes por WhatsApp</h2><p>Los botones de WhatsApp abren una conversación con el mensaje ya escrito; tú decides si lo envías. A partir de ahí, El Rey conoce tu número, tu nombre de perfil y lo que nos cuentes, y lo usa para responderte, cotizar, entregar tu pedido y atender la garantía. WhatsApp trata los datos según sus propias políticas.</p>' +
+    '<h2>5. Tus derechos</h2><p>Puedes conocer, actualizar y rectificar tus datos; pedir prueba de la autorización; saber cómo los usamos; revocar la autorización o pedir que los eliminemos cuando no exista un deber legal de conservarlos; y presentar quejas ante la ' + SIC + '.</p>' +
+    '<h2>6. Cómo ejercerlos</h2><p>Escríbenos a nuestras líneas (' + waLines() + ') o acércate a los almacenes. La ley da un máximo de 10 días hábiles para responder consultas y de 15 días hábiles para responder reclamos.</p>'),
+
+  garantias: () => top('Garantías, cambios y retracto', 'Compra tranquilo') + page('garantias',
+    '<h2>Garantía legal</h2><p>Todos nuestros productos tienen garantía legal según la Ley 1480 de 2011. Si un producto presenta un defecto cubierto, se repara sin costo. Si la falla se repite o no es posible repararlo, puedes pedir el cambio o la devolución del dinero, como indica la ley.</p>' +
+    '<h2>Garantías publicadas</h2><table class="ltable"><thead><tr><th>Producto</th><th>Garantía</th></tr></thead><tbody>' +
+    H.R.products.map(p => [p, p.warranty || (p.specs.find(([k]) => /garant/i.test(k)) || [])[1]]).filter(([, g]) => g && !/por confirmar/i.test(g)).map(([p, g]) => '<tr><td>' + H.esc(p.name) + '</td><td>' + H.esc(g) + '</td></tr>').join('') + '</tbody></table>' +
+    '<p>En los demás productos, el asesor te informa por escrito el tiempo y la cobertura de la garantía antes de la compra.</p>' +
+    '<h2>Cómo pedir la garantía</h2><ol><li>Escríbenos por WhatsApp (' + waLines() + ') con tu factura o los datos de tu compra.</li><li>Envía fotos o un video del problema.</li><li>Un asesor agenda la revisión contigo.</li></ol>' +
+    '<h2>Cambios que no son por defecto</h2><p>Si quieres cambiar un producto que no tiene defecto, por ejemplo por gusto o por medida, pregunta las condiciones al asesor antes de comprar.</p>' +
+    '<h2>Retracto</h2><p>Si compraste a distancia, puedes retractarte dentro de los 5 días hábiles siguientes a la entrega. Las condiciones y excepciones están en los ' + L('terminos', 'Términos y condiciones') + '.</p>')
+};
+const pages = () => H && H.R.catalogo || window.REY && window.REY.catalogo ? CATALOGO : TIENDA;
+
+window.ReyLegal = { has: k => !!pages()[k], render: (k, helpers) => { H = helpers; const p = pages()[k]; return p ? p() : '' } };
 })();

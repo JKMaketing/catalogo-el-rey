@@ -4,6 +4,7 @@
 const R = window.REY, P = R.products;
 const SSR = window.REY_SSR;   // build.cjs ejecuta esta app para escribir el contenido completo en cada HTML (SEO, IA y velocidad)
 const PREVIEW = window.REY_ENV !== 'prod';   // build.cjs --prod marca REY_ENV='prod': se ocultan textos y rutas de demo
+const CATALOGO = !!R.catalogo;   // producción sin pasarela: el pedido se envía por WhatsApp y nada se cobra en la página (data.js)
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const money = n => '$' + Math.round(n).toLocaleString('es-CO');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -101,7 +102,7 @@ function track(ev, input = {}) {
 }
 
 /* ───── Carrito ───── */
-let cart = store.get('rey.cart', []).filter(l => byId(l.id));
+let cart = store.get('rey.cart', []).filter(l => { const p = byId(l.id), s = p && p.sizes[l.size]; return s && !(CATALOGO && s.ref) });   // un carrito guardado antes puede traer algo que ya no existe o que hoy se cotiza
 const lineKey = l => [l.id, l.size, l.color || ''].join('|');
 const linePrice = l => { const p = byId(l.id); const s = p.sizes[l.size] || p.sizes[0]; return s.p * (1 - (l.disc || 0)); };
 const cartTotals = () => {
@@ -124,23 +125,23 @@ let toastT; function toast(html, ms = 3600) { const t = $('#toast'); t.innerHTML
 function openCart() {
   const d = $('#cart'), T = cartTotals();
   const groups = ['colchones', 'muebles'].filter(b => cart.some(l => byId(l.id).brand === b));
-  const ups = P.find(p => p.id === 'almohada-viscoelastica' && !cart.some(l => l.id === p.id)) || P.find(p => p.id === 'set-puff-mesa' && !cart.some(l => l.id === p.id));
+  const ups = ['almohada-viscoelastica', 'set-puff-mesa'].map(byId).find(p => p && !isRef(p, p.defSize || 0) && !cart.some(l => l.id === p.id));   // nunca se sugiere con un precio sin confirmar
   d.innerHTML = '<div class="dhead"><h3>Tu carrito (' + T.items + ')</h3><button class="x" data-close aria-label="Cerrar">×</button></div>' +
     (cart.length ? '<div class="dbody"><div class="ship-meter">🚚 <b>Envío GRATIS</b> en Pereira, Dosquebradas, Santa Rosa, Manizales, Armenia y Cartago. Lo confirmas con tu municipio en el siguiente paso.</div>' +
       groups.map(b => '<div class="cgroup"><h4><span>' + brandName(b) + '</span><span>' + money(T[b]) + '</span></h4>' + cart.map((l, i) => ({ l, i })).filter(x => byId(x.l.id).brand === b).map(({ l, i }) => { const p = byId(l.id); return '<div class="cline"><img src="' + lineImg(l, 400) + '" alt=""><div><b>' + esc(p.name) + '</b><span class="meta">' + esc(p.sizes[l.size].l) + (l.color ? ' · ' + esc(l.color) : '') + (l.disc ? ' · Combo -' + Math.round(l.disc * 100) + '%' : '') + giftTxt(l) + '</span><div class="mini-qty"><button data-q="' + i + '" data-d="-1" aria-label="Menos">−</button><span>' + l.qty + '</span><button data-q="' + i + '" data-d="1" aria-label="Más">+</button> <button class="rm" data-rm="' + i + '">Quitar</button></div></div><b>' + money(linePrice(l) * l.qty) + '</b></div>' }).join('') + '</div>').join('') +
       (ups ? '<div class="upsell"><img src="' + img(ups.imgs[0], 400) + '" alt=""><div style="flex:1"><b style="font-size:13.5px">Complétalo con ' + esc(ups.name) + '</b><br><span class="small muted">' + money(ups.price) + '</span></div><button class="btn sm" data-add="' + ups.id + '">Agregar</button></div>' : '') +
-      (groups.length > 1 ? '<p class="small muted">🔒 Tu compra incluye productos de dos marcas: cada empresa recibe su parte y te envía su factura.</p>' : '') +
-      '</div><div class="dfoot"><div class="totals"><div><span>Subtotal</span><span>' + money(T.total) + '</span></div><div><span>Envío</span><span>Gratis en 6 ciudades · ' + money(R.ship.fee) + ' en el resto</span></div><div class="grand"><span>Total sin envío</span><span>' + money(T.total) + '</span></div></div><a class="btn block shine" style="margin-top:14px" href="' + url('checkout/') + '" data-link data-close>Finalizar compra →</a><a class="btn block ghost" style="margin-top:8px" target="_blank" rel="noopener" data-wa href="' + waLink(cartText()) + '">Prefiero comprar por WhatsApp</a><p class="small muted" style="text-align:center;margin:10px 0 0">Paga con ' + payMethods().map(k => PAY[k][0].replace(/^\S+\s/, '')).join(', ') + '</p></div>'
+      (groups.length > 1 && !CATALOGO ? '<p class="small muted">🔒 Tu compra incluye productos de dos marcas: cada empresa recibe su parte y te envía su factura.</p>' : '') +
+      '</div><div class="dfoot"><div class="totals"><div><span>Subtotal</span><span>' + money(T.total) + '</span></div><div><span>Envío</span><span>Gratis en 6 ciudades · ' + money(R.ship.fee) + ' en el resto</span></div><div class="grand"><span>Total sin envío</span><span>' + money(T.total) + '</span></div></div><a class="btn block shine" style="margin-top:14px" href="' + url('checkout/') + '" data-link data-close>' + (CATALOGO ? 'Continuar con el pedido →' : 'Finalizar compra →') + '</a><a class="btn block ghost" style="margin-top:8px" target="_blank" rel="noopener" data-wa href="' + waLink(cartText()) + '">' + (CATALOGO ? 'Enviarlo ya por WhatsApp' : 'Prefiero comprar por WhatsApp') + '</a><p class="small muted" style="text-align:center;margin:10px 0 0">' + (CATALOGO ? 'Un asesor confirma disponibilidad, entrega y forma de pago.' : 'Paga con ' + payMethods().map(k => PAY[k][0].replace(/^\S+\s/, '')).join(', ')) + '</p></div>'
       : '<div class="dbody" style="text-align:center;padding-top:60px"><div style="font-size:56px">👑</div><h3>Tu carrito está vacío</h3><p>Empieza por lo que más te cambia la vida: dormir bien.</p><a class="btn" href="' + url('colchones/') + '" data-link data-close>Ver colchones</a> <a class="btn ghost" style="margin-top:8px" href="' + url('muebles/') + '" data-link data-close>Ver muebles</a></div>');
   d.classList.add('on'); d.setAttribute('aria-hidden', 'false'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Carrito'); $('#scrim').classList.add('on'); setTimeout(() => $('.x', d)?.focus(), 60);
 }
 function closeAll() { $('#cart').classList.remove('on'); $('#cart').setAttribute('aria-hidden', 'true'); $('#scrim').classList.remove('on'); $('#nav').classList.remove('on'); $('#hdr').classList.remove('menu-on'); $('#burger')?.setAttribute('aria-expanded', 'false'); if (typeof closeFilters === 'function') closeFilters() }
-function coRefresh() { if (route() !== 'checkout' || !$('#coSum')) return; if (!cart.length) return render(); renderSum(); if (CO.step === 3) renderCO() }
+function coRefresh() { if (CATALOGO) return pintaPedido(); if (route() !== 'checkout' || !$('#coSum')) return; if (!cart.length) return render(); renderSum(); if (CO.step === 3) renderCO() }
 const VALLE = new Set(R.ship.depts['Valle del Cauca (norte)'] || []);
 const sedeOf = city => VALLE.has(city) ? 1 : 0;
 const waNum = () => (R.stores[store.get('rey.sede', 0)] || R.stores[0]).wa;
 const waLink = t => { const cw = sessionStorage.getItem('rey.cw'); return 'https://wa.me/' + waNum() + '?text=' + encodeURIComponent(t + (cw ? ' (código ' + cw + ')' : '')) };
-const cartText = () => 'Hola El Rey, quiero comprar:\n' + cart.map(l => { const p = byId(l.id); return '• ' + l.qty + ' × ' + p.name + ' (' + p.sizes[l.size].l + (l.color ? ', ' + l.color : '') + ') ' + money(linePrice(l) * l.qty) }).join('\n') + '\nTotal: ' + money(cartTotals().total);
+const cartText = () => 'Hola El Rey, quiero comprar:\n' + cart.map(l => { const p = byId(l.id); return '• ' + l.qty + ' × ' + p.name + ' (' + p.sizes[l.size].l + (l.color ? ', ' + l.color : '') + giftTxt(l) + ') ' + money(linePrice(l) * l.qty) }).join('\n') + (CATALOGO ? '\nTotal sin envío: ' : '\nTotal: ') + money(cartTotals().total) + (!CATALOGO ? '' : pedOtro ? '\nMi municipio no aparece en la lista: ' : store.get('rey.city') ? '\nEntrega en: ' + store.get('rey.city') : '');
 
 /* ───── Tarjeta de producto ───── */
 // Precio honesto: muestra la medida principal si tiene precio real; si ninguna medida lo tiene, "Precio por confirmar".
@@ -152,7 +153,7 @@ function cardPrice(p) {
 }
 function card(p, i = 0) {
   const href = url('producto/' + p.id + '/'), real = p.sizes.some(s => !s.ref), opts = !!p.colors || p.sizes.length > 1;
-  const tags = [p.badge && ['red', p.badge], p.nuevo && ['gold', 'Nuevo'], p.bestseller && !p.nuevo && ['', 'Más vendido']].filter(Boolean).slice(0, 2);
+  const tags = [p.badge && ['red', p.badge], p.nuevo && ['gold', 'Nuevo'], p.bestseller && !p.nuevo && ['', 'Destacado']].filter(Boolean).slice(0, 2);
   return '<article class="card rv d' + (+i % 4) + '"><a class="ph" href="' + href + '" data-link><img src="' + img(p.imgs[0], 400) + '" srcset="' + img(p.imgs[0], 400) + ' 400w, ' + img(p.imgs[0]) + ' 800w" sizes="(max-width:900px) 50vw, 25vw" width="400" height="400" loading="lazy" alt="' + esc(p.name) + '">' +
     (p.imgs[1] ? '<img class="alt" src="' + img(p.imgs[1], 400) + '" width="400" height="400" loading="lazy" alt="">' : '') +
     '<span class="tags">' + tags.map(t => '<span class="tag ' + t[0] + '">' + esc(t[1]) + '</span>').join('') + '</span>' +
@@ -174,7 +175,7 @@ V.home = () => {
   '<p class="lead">Elige tu medida, mira el color de tu sala en la foto y recíbelo en casa.<span class="hide-sm"> Si prefieres verlos en persona, te esperamos en Cerritos y Cartago.</span></p>' +
   '<div class="ctas"><a class="btn shine" href="' + url('producto/colchon-gran-duque/') + '" data-link>Gran Duque ' + esc(gdS.l.split(' ')[0].toLowerCase()) + ' + base GRATIS · ' + money(gdS.p) + '</a><a class="btn wa" target="_blank" rel="noopener" data-wa href="' + waLink('Hola El Rey, quiero asesoría para elegir colchón o sala') + '">Asesoría por WhatsApp</a></div>' +
   '<a class="link hero-more" href="' + url('muebles/') + '" data-link>Ver salas y comedores →</a>' +
-  '<div class="trustline"><span>🚚 Envío <b>GRATIS</b> en 6 ciudades</span><span>💳 Cuotas con Addi y Sistecrédito</span><span>🏬 Almacenes en Cerritos y Cartago</span></div></div>' +
+  '<div class="trustline"><span>🚚 Envío <b>GRATIS</b> en 6 ciudades</span><span>💬 Asesoría por WhatsApp</span><span>🏬 Almacenes en Cerritos y Cartago</span></div></div>' +
   '<div class="hero-art" id="heroArt"><div class="tile t1" data-par="-0.04"><img src="' + img('gd-1') + '" alt="Colchón Gran Duque" fetchpriority="high" width="800" height="800"></div>' +
   '<div class="tile t2" data-par="0.06"><video muted playsinline loop preload="none" poster="' + img('gd-video-poster') + '" data-src="' + asset('video/gran-duque.mp4') + '" aria-label="Video Gran Duque"></video></div>' +
   '<a class="chip-float c1" href="' + url('producto/colchon-gran-duque/') + '" data-link><b>Base cama GRATIS</b>con tu Gran Duque doble</a><a class="chip-float c2" href="' + url('producto/colchon-gran-duque/') + '" data-link><b>40 cm</b>doble pillow top</a></div></div></section>' +
@@ -211,7 +212,7 @@ function quiz() {
 const QZ = [
   { q: '¿Qué quieres renovar?', k: 'what', o: [['🛏️', 'Mi descanso', 'sleep'], ['🛋️', 'Mi sala', 'sala'], ['🍽️', 'Mi comedor', 'comedor'], ['🏠', 'Todo: estreno casa', 'all']] },
   { q: '¿Para cuántas personas?', k: 'who', o: [['🙋', 'Solo yo', '1'], ['👫', 'En pareja', '2'], ['👨‍👩‍👧', 'Familia', '4'], ['🎉', 'Recibo visitas', '6']] },
-  { q: '¿Qué presupuesto quieres cuidar?', k: 'bud', o: [['💚', 'Hasta $1.000.000', '1000000'], ['💛', '$1 – 2 millones', '2000000'], ['🧡', '$2 – 3,5 millones', '3500000'], ['❤️', 'Lo mejor, a cuotas', '9e9']] }
+  { q: '¿Qué presupuesto quieres cuidar?', k: 'bud', o: [['💚', 'Hasta $1.000.000', '1000000'], ['💛', '$1 – 2 millones', '2000000'], ['🧡', '$2 – 3,5 millones', '3500000'], ['❤️', 'Sin tope definido', '9e9']] }
 ];
 let qa = {};
 function renderQuiz(step = 0) {
@@ -228,9 +229,17 @@ function renderQuiz(step = 0) {
   let fit = pool.filter(p => realMin(p) <= bud).sort((a, b) => (b.bestseller - a.bestseller) || realMin(b) - realMin(a)), over = false;
   if (!fit.length) { fit = pool.slice().sort((a, b) => realMin(a) - realMin(b)); over = true }
   const r = fit[0], alt = fit[1];
+  // Sin precios confirmados en ese espacio: se muestran opciones reales y se cotiza con las respuestas ya escritas.
+  const sinP = r ? [] : P.filter(p => p.room === room && !['almohadas', 'complementos', 'sillas'].includes(p.cat)).sort((a, b) => (b.bestseller || 0) - (a.bestseller || 0)).slice(0, 2);
+  if (sinP.length) {
+    const quien = { 1: 'solo para mí', 2: 'para dos personas', 4: 'para la familia', 6: 'para recibir visitas' }[qa.who], top = qa.bud === '9e9' ? '' : ' Mi presupuesto es hasta ' + money(+qa.bud) + '.';
+    track('QuizComplete', { name: sinP[0].name, what: qa.what, who: qa.who, bud: qa.bud });
+    el.innerHTML = '<div class="quiz-steps">' + QZ.map(() => '<i class="on"></i>').join('') + '</div><span class="kicker">Para empezar a elegir</span>' + sinP.map(p => '<a class="quiz-result" style="margin-top:12px;text-decoration:none;color:inherit" href="' + url('producto/' + p.id + '/') + '" data-link><img src="' + img(p.imgs[0], 400) + '" alt=""><div><h3 style="margin:0">' + esc(p.name) + '</h3><p class="small" style="margin:4px 0">' + esc(p.tagline) + '</p><span class="small muted">Precio por confirmar</span></div></a>').join('') + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn sm wa" target="_blank" rel="noopener" data-wa href="' + waLink('Hola El Rey, busco ' + (qa.what === 'comedor' ? 'comedor' : 'sala') + ' ' + quien + '.' + top + ' Vi en la página: ' + sinP.map(p => p.name).join(' y ') + '. ¿Qué me recomiendan?') + '">Pedir precios por WhatsApp</a><button class="btn sm ghost" data-qz-reset>Volver a empezar</button></div>';
+    return;
+  }
   if (!r) { el.innerHTML = '<p>Te ayudamos a elegir por WhatsApp.</p><a class="btn sm wa" target="_blank" rel="noopener" data-wa href="' + waLink('Hola El Rey, quiero asesoría para elegir') + '">Asesoría por WhatsApp</a>'; return }
-  const why = over ? 'Es la opción más cercana a tu presupuesto; a cuotas se siente mucho menos.' : qa.what === 'sleep' ? (qa.who === '1' ? 'Para dormir solo te sobra espacio en una semidoble o doble.' : 'En pareja, la medida doble o queen evita que se despierten el uno al otro.') : qa.what === 'sala' ? (qa.who === '6' ? 'Si recibes visitas, una esquinera o sala con poltronas da puestos para todos.' : 'Elige el color en la foto para verla en tu espacio.') : qa.what === 'comedor' ? 'Te confirmamos puestos y medidas según tu espacio.' : 'Empieza por lo que usas todos los días: el colchón. Luego completas la sala y el comedor.';
-  const ans = { what: { sleep: 'descanso', sala: 'sala', comedor: 'comedor', all: 'casa completa' }[qa.what], who: qa.who, bud: qa.bud === '9e9' ? 'lo mejor a cuotas' : 'hasta ' + money(+qa.bud) };
+  const why = over ? 'Es la opción más cercana a tu presupuesto.' : qa.what === 'sleep' ? (qa.who === '1' ? 'Para dormir solo te sobra espacio en una semidoble o doble.' : 'En pareja, la medida doble o queen evita que se despierten el uno al otro.') : qa.what === 'sala' ? (qa.who === '6' ? 'Si recibes visitas, una esquinera o sala con poltronas da puestos para todos.' : 'Elige el color en la foto para verla en tu espacio.') : qa.what === 'comedor' ? 'Te confirmamos puestos y medidas según tu espacio.' : 'Empieza por lo que usas todos los días: el colchón. Luego completas la sala y el comedor.';
+  const ans = { what: { sleep: 'descanso', sala: 'sala', comedor: 'comedor', all: 'casa completa' }[qa.what], who: qa.who, bud: qa.bud === '9e9' ? 'sin tope' : 'hasta ' + money(+qa.bud) };
   track('QuizComplete', { name: r.name, ...ans });
   el.innerHTML = '<div class="quiz-steps">' + QZ.map(() => '<i class="on"></i>').join('') + '</div><span class="kicker">' + (over ? 'Lo más cercano a tu presupuesto' : 'Tu opción ideal') + '</span><div class="quiz-result" style="margin-top:12px"><img src="' + img(r.imgs[0], 400) + '" alt=""><div><h3 style="margin:0">' + esc(r.name) + '</h3><div class="price">' + (realSizes(r).length > 1 ? '<span class="from">Desde </span>' : '') + money(realMin(r)) + '</div><p class="small" style="margin:4px 0">' + why + '</p></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn sm" href="' + url('producto/' + r.id + '/') + '" data-link>Ver y personalizar</a>' + (alt ? '<a class="btn sm ghost" href="' + url('producto/' + alt.id + '/') + '" data-link>Otra opción: ' + esc(alt.name) + '</a>' : '') + '<a class="btn sm wa" target="_blank" rel="noopener" data-wa href="' + waLink('Hola El Rey, hice el test de la página: ' + ans.what + ', ' + (ans.who === '1' ? '1 persona' : ans.who + ' personas') + ', ' + ans.bud + '. Me recomendó ' + r.name + '. ¿Me asesoran?') + '">Seguir por WhatsApp</a><button class="btn sm ghost" data-qz-reset>Repetir</button></div>';
 }
@@ -242,24 +251,31 @@ function homeBand(h, big) {
 function feature() {
   const gd = byId('colchon-gran-duque'), gdS = gd.sizes[gd.defSize || 0];
   return '<section class="section"><div class="wrap feature"><div class="vid rv"><video muted playsinline loop preload="none" poster="' + img('gd-video-poster') + '" data-src="' + asset('video/gran-duque.mp4') + '"></video><span class="sound">▶ Gran Duque en video</span></div>' +
-    '<div class="rv d1"><span class="kicker">El más pedido · Gran Duque</span><h2>Sí, leíste bien: base cama GRATIS.</h2><p>Doble pillow top, 40 cm de altura y sensación de firmeza. En medida doble, la base cama 140 × 190 va de regalo hasta agotar unidades.</p>' +
+    '<div class="rv d1"><span class="kicker">Destacado · Gran Duque</span><h2>Sí, leíste bien: base cama GRATIS.</h2><p>Doble pillow top, 40 cm de altura y sensación de firmeza. En medida doble, la base cama 140 × 190 va de regalo hasta agotar unidades.</p>' +
     '<div class="stats"><div><b data-count="40">0</b><span>cm de altura</span></div><div><b data-count="5">0</b><span>años de garantía</span></div><div><b data-count="140">0</b><span>kg recomendados por persona</span></div></div>' +
     '<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn shine" href="' + url('producto/colchon-gran-duque/') + '" data-link>Elegir mi medida</a><button class="btn ghost" data-add="colchon-gran-duque">Agregar ' + esc(gdS.l.split(' ')[0].toLowerCase()) + ' · ' + money(gdS.p) + '</button></div></div></div></section>';
 }
 // Reseñas textuales de Google, sin estrellas inventadas: el enlace lleva a la ficha completa.
 function reviews() {
-  return '<section class="section reviews-wrap"><div class="wrap"><div class="rev-head"><div><span class="kicker rv">Lo que dicen en Google</span><h2 class="rv">Lo que opinan nuestros clientes.</h2><span class="g-logo"><span style="color:#4285F4">G</span>oogle · Reseñas textuales de la sede Cerritos</span></div><div class="rev-nav"><button class="icon-btn" data-rev="-1" aria-label="Anterior">←</button><button class="icon-btn" data-rev="1" aria-label="Siguiente">→</button></div></div>' +
+  return '<section class="section reviews-wrap"><div class="wrap"><div class="rev-head"><div><span class="kicker rv">Lo que dicen en Google</span><h2 class="rv">Lo que opinan nuestros clientes.</h2><span class="g-logo"><span style="color:#4285F4">G</span>oogle · Reseñas textuales de la sede Cerritos, consultadas en noviembre de 2026</span></div><div class="rev-nav"><button class="icon-btn" data-rev="-1" aria-label="Anterior">←</button><button class="icon-btn" data-rev="1" aria-label="Siguiente">→</button></div></div>' +
     '<div class="rev-track" id="revs">' + R.reviews.map(r => '<a class="rev" href="' + R.reviewsUrl + '" target="_blank" rel="noopener"><div class="rev-src">Reseña en Google</div><q>' + esc(r.t) + '</q><div class="who"><span class="av">' + esc(r.n[0]) + '</span><div><b>' + esc(r.n) + '</b><br><span class="muted small">' + esc(r.w) + (r.g ? ' · ' + r.g : '') + '</span></div></div></a>').join('') + '</div>' +
     '<a class="link" href="' + R.reviewsUrl + '" target="_blank" rel="noopener">Ver todas las reseñas en Google →</a></div></section>';
 }
 function why() {
-  return '<section class="section"><div class="wrap"><div class="why">' + [['🏭', 'De fábrica', 'Colchones de la casa El Rey, sin intermediarios.', 'colchones/'], ['🚚', 'Envío gratis', 'En Pereira, Dosquebradas, Santa Rosa, Manizales, Armenia y Cartago.', '#faq'], ['💳', 'Paga a tu ritmo', 'Tarjeta, PSE, Nequi o a cuotas con Addi y Sistecrédito.', '#faq'], ['🛡️', 'Garantía', '5 años en el Gran Duque y atención por WhatsApp.', 'legal/garantias/']].map((w, i) => '<a class="rv d' + i + '" href="' + url(w[3]) + '" data-link><span class="ic">' + w[0] + '</span><b>' + w[1] + '</b><p>' + w[2] + '</p><span class="go">Ver más →</span></a>').join('') + '</div></div></section>';
+  return '<section class="section"><div class="wrap"><div class="why">' + [['🏭', 'De fábrica', 'Colchones de la casa El Rey, sin intermediarios.', 'colchones/'], ['🚚', 'Envío gratis', 'En Pereira, Dosquebradas, Santa Rosa, Manizales, Armenia y Cartago.', '#faq'], CATALOGO ? ['💬', 'Con un asesor', 'Elige aquí y confirma tu pedido por WhatsApp o en el almacén.', '#faq'] : ['💳', 'Paga a tu ritmo', 'Tarjeta, PSE, Nequi o a cuotas con Addi y Sistecrédito.', '#faq'], ['🛡️', 'Garantía', '5 años en el Gran Duque y atención por WhatsApp.', 'legal/garantias/']].map((w, i) => '<a class="rv d' + i + '" href="' + url(w[3]) + '" data-link><span class="ic">' + w[0] + '</span><b>' + w[1] + '</b><p>' + w[2] + '</p><span class="go">Ver más →</span></a>').join('') + '</div></div></section>';
 }
 function stores() {
-  return '<section class="section" style="padding-top:0"><div class="wrap"><span class="kicker rv">Nuestros almacenes</span><h2 class="rv">Ven y visítanos para tomar la mejor decisión.</h2><div class="stores">' + R.stores.map(s => '<div class="store rv"><span class="kicker">' + esc(s.city) + '</span><h3>' + esc(s.addr) + '</h3><p class="muted small">Prueba camas, colchones y muebles en el almacén.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/' + s.wa + '?text=' + encodeURIComponent('Hola El Rey, vi la tienda en línea y quiero asesoría') + '" data-wa>WhatsApp ' + s.waLabel + '</a><a class="btn sm ghost" target="_blank" rel="noopener" href="' + s.map + '">Cómo llegar</a></div></div>').join('') + '</div></div></section>';
+  return '<section class="section" style="padding-top:0"><div class="wrap"><span class="kicker rv">Nuestros almacenes</span><h2 class="rv">Ven y visítanos para tomar la mejor decisión.</h2><div class="stores">' + R.stores.map(s => '<div class="store rv"><span class="kicker">' + esc(s.city) + '</span><h3>' + esc(s.addr) + '</h3><p class="muted small">Prueba camas, colchones y muebles en el almacén.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/' + s.wa + '?text=' + encodeURIComponent('Hola El Rey, vi la página web y quiero asesoría') + '" data-wa>WhatsApp ' + s.waLabel + '</a><a class="btn sm ghost" target="_blank" rel="noopener" href="' + s.map + '">Cómo llegar</a></div></div>').join('') + '</div></div></section>';
 }
 function faq() {
   const f = [['¿El envío es gratis?', 'Sí en Pereira, Dosquebradas, Santa Rosa de Cabal, Manizales, Armenia y Cartago. En 55 municipios más del Eje Cafetero y el norte del Valle cuesta ' + money(R.ship.fee) + '. Entregamos en zona urbana; si vives en zona rural, te confirmamos la entrega por WhatsApp.'], ['¿Cuándo me llega?', 'Después de la compra te escribimos por WhatsApp para agendar el día y la franja de entrega según tu municipio.'], ['¿Puedo pagar a cuotas?', 'Sí: con tu tarjeta de crédito (aplica la tasa de tu banco) o con Addi y Sistecrédito, sujeto a su aprobación. También aceptamos PSE y Nequi.'], ['¿Qué garantía tiene el Gran Duque?', '5 años. No cubre el forro por humedad. Rótalo cada 30 días y evita que los niños salten sobre él.'], ['¿Puedo ver la tela antes?', 'Sí. En la foto cambias el color como referencia, y en el almacén o por WhatsApp te mostramos la muestra física.'], ['¿Y si me arrepiento?', 'Por ser una compra en línea tienes derecho de retracto: 5 días hábiles desde la entrega para devolver el producto sin usar (Ley 1480 de 2011). No aplica a productos hechos a tu medida o personalizados. Si pagaste con tarjeta o PSE también puedes pedir la reversión del pago en los casos que la ley contempla.']];
+  if (CATALOGO) {
+    f.unshift(['¿Cómo compro?', 'Elige el producto en la página y envía tu pedido por WhatsApp. Un asesor confirma disponibilidad, precio, entrega y forma de pago. También puedes comprar en los almacenes de Cerritos y Cartago.']);
+    const cambia = (q, n) => { const i = f.findIndex(x => x[0] === q); if (i >= 0) f[i] = n };
+    cambia('¿Cuándo me llega?', ['¿Cuándo me llega?', 'Cuando confirmas el pedido, acuerdas con el asesor el día y la franja de entrega según tu municipio.']);
+    cambia('¿Puedo pagar a cuotas?', ['¿Qué medios de pago reciben?', 'Te los confirma el asesor por WhatsApp o en el almacén, junto con las opciones de pago a cuotas que estén disponibles. Esta página no recibe pagos ni pide datos de tu tarjeta.']);
+    cambia('¿Y si me arrepiento?', ['¿Y si me arrepiento?', 'Si compras a distancia, por ejemplo por WhatsApp, tienes derecho de retracto: 5 días hábiles desde la entrega para devolver el producto sin usar (Ley 1480 de 2011). No aplica a productos hechos a tu medida o personalizados.']);
+  }
   return '<section class="section" id="faq" style="padding-top:0"><div class="wrap" style="max-width:860px"><span class="kicker rv">Preguntas frecuentes</span><h2 class="rv">Compra tranquilo.</h2><div class="faq">' + f.map(x => '<details><summary>' + x[0] + '</summary><p>' + x[1] + '</p></details>').join('') + '</div></div></section>';
 }
 
@@ -280,16 +296,16 @@ const nrm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]
 const SYN = { colchones: 'colchon', salas: 'sala', comedores: 'comedor', camas: 'cama', almohadas: 'almohada', esquinero: 'esquinera', sofas: 'sofa', muebles: 'sala', matrimonial: 'doble' };
 const hay = p => nrm([p.name, p.tagline, p.cat, CATS[p.cat], ROOMS[p.room], p.desc, p.sizes.map(s => s.l).join(' '), (p.colors || []).map(c => c.name).join(' '), (p.specs || []).map(s => s[1]).join(' ')].join(' '));
 const preMatch = (pre, p) => (!pre.brand || pre.brand.includes(p.brand)) && (!pre.cat || pre.cat.includes(p.cat)) && (!pre.promo || p.promo) && (!pre.nuevo || p.nuevo);
-const priceOfCard = p => realMin(p) < Infinity ? realMin(p) : Math.min(...p.sizes.map(s => s.p));
+const PMAX = 4000000, conPrecio = () => FBASE.filter(p => realMin(p) < Infinity).length;
 let F = {}, FBASE = [], FKEY = '', lastQ = '', sqT;
 V.shop = key => {
   const cfg = SHOP[key]; FKEY = key; FBASE = P.filter(p => preMatch(cfg.pre, p));
   let saved = null; try { saved = JSON.parse(sessionStorage.getItem('rey.f.' + key) || 'null') } catch (e) {}
-  F = saved || { brand: [], cat: [], room: [], size: [], color: [], max: 4000000, q: '', sort: 'rel', ...JSON.parse(JSON.stringify(cfg.pre)) };
+  F = saved || { brand: [], cat: [], room: [], size: [], color: [], max: PMAX, q: '', sort: 'rel', ...JSON.parse(JSON.stringify(cfg.pre)) };
   const tabs = [['tienda', 'Todo'], ['colchones', 'Colchones El Rey'], ['muebles', 'Muebles El Rey'], ['muebles/salas', 'Salas'], ['muebles/comedores', 'Comedores'], ['novedades', '✨ Novedades'], ['promos', R.campaign.tab]];
-  return '<section class="shop-head"><div class="wrap"><div class="crumbs"><a href="' + url('') + '" data-link>Inicio</a> / ' + cfg.t + '</div><span class="kicker">' + cfg.k + '</span><h1 style="font-size:clamp(34px,5vw,60px);margin-bottom:6px">' + cfg.t + '</h1>' + (key === 'promos' ? '<p>' + esc(R.campaign.shopP) + '</p>' : '<p>Filtra por medida, color, espacio y precio. Envío gratis en 6 ciudades del Eje Cafetero.</p>') + '<div class="tabs">' + tabs.map(t => '<a href="' + url(t[0] + '/') + '" data-link class="' + (t[0] === key ? 'on' : '') + '">' + t[1] + '</a>').join('') + '</div></div></section>' +
+  return '<section class="shop-head"><div class="wrap"><div class="crumbs"><a href="' + url('') + '" data-link>Inicio</a> / ' + cfg.t + '</div><span class="kicker">' + cfg.k + '</span><h1 style="font-size:clamp(34px,5vw,60px);margin-bottom:6px">' + cfg.t + '</h1>' + (key === 'promos' ? '<p>' + esc(R.campaign.shopP) + '</p>' : '<p>Filtra por medida, color y espacio. Envío gratis en 6 ciudades del Eje Cafetero.</p>') + '<div class="tabs">' + tabs.map(t => '<a href="' + url(t[0] + '/') + '" data-link class="' + (t[0] === key ? 'on' : '') + '">' + t[1] + '</a>').join('') + '</div></div></section>' +
     (key === 'promos' ? bfBanner(true) : '') +
-    '<div class="wrap shop"><aside class="filters" id="filters" aria-label="Filtros">' + filtersHTML() + '</aside><div><div class="toolbar"><button class="btn sm dark filter-toggle" id="ftog">Filtros</button><input class="search-in" id="q" type="search" value="' + esc(F.q || '') + '" placeholder="Busca: Gran Duque, sala gris, doble…" aria-label="Buscar"><select id="sort" aria-label="Ordenar">' + [['rel', 'Recomendados'], ['asc', 'Menor precio'], ['desc', 'Mayor precio'], ['new', 'Más vendidos']].map(o => '<option value="' + o[0] + '"' + (F.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div><div class="active-chips" id="chips"></div><h2 class="sr">Productos</h2><p class="count small" id="count">' + (SSR ? FBASE.length + ' productos' : '') + '</p><div class="grid" id="results">' + (SSR ? FBASE.map(cardTop).join('') : '') + '</div></div></div>';
+    '<div class="wrap shop"><aside class="filters" id="filters" aria-label="Filtros">' + filtersHTML() + '</aside><div><div class="toolbar"><button class="btn sm dark filter-toggle" id="ftog">Filtros</button><input class="search-in" id="q" type="search" value="' + esc(F.q || '') + '" placeholder="Busca: Gran Duque, sala gris, doble…" aria-label="Buscar"><select id="sort" aria-label="Ordenar">' + [['rel', 'Recomendados'], ['asc', 'Menor precio'], ['desc', 'Mayor precio'], ['new', 'Destacados']].map(o => '<option value="' + o[0] + '"' + (F.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div><div class="active-chips" id="chips"></div><h2 class="sr">Productos</h2><p class="count small" id="count">' + (SSR ? FBASE.length + ' productos' : '') + '</p><div class="grid" id="results">' + (SSR ? FBASE.map(cardTop).join('') : '') + '</div></div></div>';
 };
 function filtersHTML() {
   const count = (k, v) => FBASE.filter(p => k === 'size' ? p.sizes.some(s => s.l.startsWith(v)) : k === 'color' ? (p.colors || []).some(c => c.id === v) : p[k] === v).length;
@@ -302,15 +318,16 @@ function filtersHTML() {
     grp('Espacio del hogar', Object.entries(ROOMS).map(([k, v]) => chk('room', k, v)).join('')) +
     grp('Medida (colchones y camas)', SIZES.map(s => chk('size', s, s)).join('')) +
     (fabrics.length ? '<div class="fgroup"><p class="fg">Color de tela</p><div class="fswatches">' + fabrics.map(([k, c]) => '<button type="button" class="fsw' + (F.color.includes(k) ? ' on' : '') + '" data-fc="' + k + '" aria-pressed="' + F.color.includes(k) + '" title="' + c.name + '" aria-label="' + c.name + '" style="background:' + c.hex + '"></button>').join('') + '</div></div>' : '') +
-    '<div class="fgroup"><p class="fg">Precio máximo: <span id="maxv">' + money(F.max) + '</span></p><input class="range" type="range" id="max" min="100000" max="4000000" step="100000" value="' + F.max + '" aria-label="Precio máximo"></div>' +
+    (conPrecio() < 4 ? '' : '<div class="fgroup"><p class="fg">Precio máximo: <span id="maxv">' + money(F.max) + '</span></p><input class="range" type="range" id="max" min="100000" max="4000000" step="100000" value="' + F.max + '" aria-label="Precio máximo"></div>') +
     (FBASE.some(p => p.promo) ? '<label class="fchk" style="margin-top:10px"><input type="checkbox" data-f="promo"' + (F.promo ? ' checked' : '') + '>Solo promociones</label>' : '') + '<button type="button" class="btn block filter-done" id="fdone">Ver resultados</button>';
 }
 function applyFilters() {
   const toks = nrm(F.q).split(/\s+/).filter(Boolean).map(t => SYN[t] || t);
   let r = FBASE.filter(p => (!F.brand.length || F.brand.includes(p.brand)) && (!F.cat.length || F.cat.includes(p.cat)) && (!F.room.length || F.room.includes(p.room)) &&
     (!F.size.length || p.sizes.some(s => F.size.some(z => s.l.startsWith(z)))) && (!F.color.length || (p.colors || []).some(c => F.color.includes(c.id))) &&
-    priceOfCard(p) <= F.max && (!F.promo || p.promo) && (!F.nuevo || p.nuevo) && (!toks.length || toks.every(t => hay(p).includes(t))));
-  if (F.sort === 'asc') r.sort((a, b) => priceOfCard(a) - priceOfCard(b)); else if (F.sort === 'desc') r.sort((a, b) => priceOfCard(b) - priceOfCard(a)); else if (F.sort === 'new') r.sort((a, b) => (b.bestseller || 0) - (a.bestseller || 0));
+    (F.max >= PMAX || realMin(p) <= F.max) && (!F.promo || p.promo) && (!F.nuevo || p.nuevo) && (!toks.length || toks.every(t => hay(p).includes(t))));
+  const v = (p, sin) => { const m = realMin(p); return m < Infinity ? m : sin };
+  if (F.sort === 'asc') r.sort((a, b) => v(a, 9e9) - v(b, 9e9)); else if (F.sort === 'desc') r.sort((a, b) => v(b, -1) - v(a, -1)); else if (F.sort === 'new') r.sort((a, b) => (b.bestseller || 0) - (a.bestseller || 0));
   $('#results').innerHTML = r.length ? r.map(cardTop).join('') : '<div class="empty"><h3>No encontramos esa combinación</h3><p>Prueba con otras palabras o quita un filtro. También te ayudamos a encontrarlo.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm ghost" data-clear>Quitar filtros</button><button class="btn sm" data-chat="' + esc('Busco ' + (F.q || 'un producto que no encuentro')) + '">Ayúdame a encontrarlo</button></div></div>';
   $('#count').textContent = r.length + ' producto' + (r.length === 1 ? '' : 's'); const fd = $('#fdone'); if (fd) fd.textContent = 'Ver ' + r.length + ' resultado' + (r.length === 1 ? '' : 's');
   const chips = [...F.brand.map(v => ['brand', v, brandName(v)]), ...F.cat.map(v => ['cat', v, CATS[v]]), ...F.room.map(v => ['room', v, ROOMS[v]]), ...F.size.map(v => ['size', v, v]), ...F.color.map(v => ['color', v, R.FABRICS[v].name])];
@@ -320,7 +337,7 @@ function applyFilters() {
   observe();
 }
 function closeFilters() { const fl = $('#filters'); if (fl) fl.classList.remove('on'); document.body.style.overflow = '' }
-function clearFilters() { F = { ...F, brand: [], cat: [], room: [], size: [], color: [], promo: false, q: '', max: 4000000 }; $('#filters').innerHTML = filtersHTML(); $('#q').value = ''; applyFilters() }
+function clearFilters() { F = { ...F, brand: [], cat: [], room: [], size: [], color: [], promo: false, q: '', max: PMAX }; $('#filters').innerHTML = filtersHTML(); $('#q').value = ''; applyFilters() }
 function bindShop() {
   const fl = $('#filters');
   fl.addEventListener('change', e => { const t = e.target; if (t.dataset.f === 'promo') F.promo = t.checked; else if (t.dataset.f) { const a = F[t.dataset.f]; t.checked ? a.push(t.value) : a.splice(a.indexOf(t.value), 1) } applyFilters() });
@@ -350,7 +367,7 @@ V.product = id => {
   const p = byId(id); if (!p) return V.notFound();
   PD = { p, size: p.defSize || 0, color: p.colors ? 0 : -1, qty: 1, imgI: 0, combo: new Set() };
   track('ViewContent', { name: p.name, value: isRef(p, PD.size) ? undefined : p.sizes[PD.size].p, content_ids: [p.id], items: [gaItem(p, PD.size, '', 1, isRef(p, PD.size) ? null : p.sizes[PD.size].p)] });
-  const cmb = (p.combo || []).map(byId).filter(c => c && !isRef(c, c.defSize || 0)).slice(0, 2);
+  const cmb = (realMin(p) < Infinity ? p.combo || [] : []).map(byId).filter(c => c && !isRef(c, c.defSize || 0)).slice(0, 2);
   const isBed = p.cat === 'colchones' || p.cat === 'camas', multi = p.sizes.length > 1;
   const warr = p.warranty || (p.specs.find(([k]) => /garant/i.test(k)) || [])[1];
   const rel = P.filter(x => x.id !== p.id).map(x => ({ x, s: relScore(p, x) })).sort((a, b) => b.s - a.s).slice(0, 4).map(o => o.x);
@@ -367,18 +384,18 @@ V.product = id => {
     (isBed ? '<div class="size-visual" aria-hidden="true"><div class="bed" id="bedVis"></div><span class="person" id="bedTxt"></span></div>' : '') +
     (p.colors ? '<div class="optlabel">Color de tela<span id="colorName">' + esc(p.colors[0].name) + '</span></div><div class="colors">' + p.colors.map((c, i) => '<button class="color' + (i ? '' : ' on') + '" data-color="' + i + '" aria-pressed="' + !i + '" title="' + esc(c.name) + '" aria-label="' + esc(c.name) + '" style="background:' + c.hex + '"></button>').join('') + '</div>' + (!p.recolor ? '<p class="small muted" style="margin-top:8px">Si quieres, te enviamos foto de la tela por WhatsApp antes de despachar.</p>' : '') : '') +
     (showQty ? '<div class="optlabel">Cantidad</div><div class="qtybox"><button data-qty="-1" aria-label="Menos">−</button><span id="qty">1</span><button data-qty="1" aria-label="Más">+</button></div>' : '') +
-    '<div class="buy-row" id="buyRow"' + (isRef(p, PD.size) ? ' hidden' : '') + '><button class="btn shine" data-buy>Comprar ahora</button><button class="btn dark" data-addpd>Agregar al carrito</button></div>' +
+    '<div class="buy-row" id="buyRow"' + (isRef(p, PD.size) ? ' hidden' : '') + '><button class="btn shine" data-buy>' + (CATALOGO ? 'Hacer mi pedido' : 'Comprar ahora') + '</button><button class="btn dark" data-addpd>Agregar al carrito</button></div>' +
     '<a class="btn wa block" id="quoteWa"' + (isRef(p, PD.size) ? '' : ' hidden') + ' target="_blank" rel="noopener" data-wa href="' + waLink(pdWaText()) + '">Cotizar esta medida por WhatsApp</a>' +
     '<a class="btn ghost block" style="margin-top:10px" id="pdWa"' + (isRef(p, PD.size) ? ' hidden' : '') + ' target="_blank" rel="noopener" data-wa href="' + waLink(pdWaText()) + '">Tengo dudas: hablar por WhatsApp</a>' +
     '<p class="pdesc">' + esc(p.desc) + '</p>' +
-    '<div class="cuotas">💳 Puedes pagar a cuotas con tu tarjeta (aplica la tasa de tu banco) o con Addi o Sistecrédito, sujeto a su aprobación.</div>' +
-    '<div class="ship-calc"><b>¿Te llega gratis?</b><select id="shipSel" aria-label="Tu municipio"><option value="">Elige tu municipio</option>' + Object.entries(R.ship.depts).map(([d, cs]) => '<optgroup label="' + d + '">' + cs.map(c => '<option>' + c + '</option>').join('') + '</optgroup>').join('') + '<option value="otro">Mi municipio no aparece</option></select><div class="ship-out" id="shipOut"></div><div class="small muted" style="margin-top:6px">Fecha de entrega: te la agendamos por WhatsApp después de la compra.</div></div>' +
+    '<div class="cuotas">' + (CATALOGO ? '💬 Envías tu pedido por WhatsApp y un asesor confirma disponibilidad, entrega y forma de pago. Esta página no recibe pagos.' : '💳 Puedes pagar a cuotas con tu tarjeta (aplica la tasa de tu banco) o con Addi o Sistecrédito, sujeto a su aprobación.') + '</div>' +
+    '<div class="ship-calc"><b>¿Te llega gratis?</b><select id="shipSel" aria-label="Tu municipio"><option value="">Elige tu municipio</option>' + Object.entries(R.ship.depts).map(([d, cs]) => '<optgroup label="' + d + '">' + cs.map(c => '<option>' + c + '</option>').join('') + '</optgroup>').join('') + '<option value="otro">Mi municipio no aparece</option></select><div class="ship-out" id="shipOut"></div><div class="small muted" style="margin-top:6px">Fecha de entrega: la acuerdas con un asesor por WhatsApp.</div></div>' +
     '<div class="perks">' + perks.map(k => '<div>' + k[0] + '<span><b>' + k[1] + '</b>' + (k[3] ? '<a href="' + url(k[3]) + '" data-link>' + esc(k[2]) + '</a>' : esc(k[2])) + '</span></div>').join('') + '</div>' +
     '<h2 class="h3" style="margin-top:26px">Ficha técnica</h2><table class="specs">' + p.specs.filter(s => !/^precio$/i.test(s[0])).map(s => '<tr><td>' + esc(s[0]) + '</td><td>' + esc(s[1]) + (/por confirmar/i.test(s[1]) ? ' · <a target="_blank" rel="noopener" data-wa href="' + waLink('Hola El Rey, ¿me confirman ' + s[0].toLowerCase() + ' de ' + p.name + '?') + '">Pregúntalo por WhatsApp</a>' : '') + '</td></tr>').join('') + '</table></div></div>' +
     (cmb.length ? '<div class="combo rv"><span class="kicker">Complementa tu compra</span><h2 style="font-size:clamp(24px,3vw,34px)">Llévalo junto en un solo pedido.</h2><p>' + (anyOff ? 'Ahorra ' + Math.round(COMBO_OFF * 100) + ' % en almohadas y complementos al comprarlos con este producto.' : 'Agrégalo a tu pedido en un solo paso.') + '</p><div class="combo-items"><div class="combo-item on" style="cursor:default"><img src="' + img(p.imgs[0], 400) + '" alt=""><div><b>' + esc(p.name) + '</b><br><span class="small muted">Este producto</span></div></div>' + cmb.map(c => { const off = COMBO_OK(c) ? COMBO_OFF : 0; return '<span class="combo-plus">+</span><label class="combo-item" data-cmb="' + c.id + '"><img src="' + img(c.imgs[0], 400) + '" alt=""><div><b>' + esc(c.name) + '</b><br><span class="small">' + (off ? '<s class="muted">' + money(c.price) + '</s> <b>' + money(c.price * (1 - off)) + '</b>' : '<b>' + money(c.price) + '</b>') + '</span></div><input type="checkbox" value="' + c.id + '" aria-label="Agregar ' + esc(c.name) + '"></label>' }).join('') + '</div><div class="combo-total"><div><span class="small muted">Total</span><div class="price" id="cmbTotal"></div><span class="save" id="cmbSave"></span></div><button class="btn" data-addcombo>Agregar todo al carrito</button></div></div>' : '') +
     '<section class="section"><span class="kicker">También te puede gustar</span><h2 style="font-size:32px">' + (p.brand === 'muebles' ? (p.room === 'comedor' ? 'Complementa tu comedor' : 'Complementa tu sala') : 'Completa tu habitación') + '</h2><div class="grid">' + rel.map(card).join('') + '</div></section></div>' +
     reviews() +
-    '<div class="sticky-buy" id="stickyBuy"><img src="' + img(p.imgs[0], 400) + '" width="46" height="46" style="border-radius:10px" alt=""><div class="p" style="flex:1">' + esc(p.name) + '<small id="stickyP"></small></div><a class="btn sm wa" id="stickyQuote" hidden target="_blank" rel="noopener" data-wa href="#">Cotizar</a><button class="btn sm" id="stickyBtn" data-buy>Comprar</button></div>';
+    '<div class="sticky-buy" id="stickyBuy"><img src="' + img(p.imgs[0], 400) + '" width="46" height="46" style="border-radius:10px" alt=""><div class="p" style="flex:1">' + esc(p.name) + '<small id="stickyP"></small></div><a class="btn sm wa" id="stickyQuote" hidden target="_blank" rel="noopener" data-wa href="#">Cotizar</a><button class="btn sm" id="stickyBtn" data-buy>' + (CATALOGO ? 'Pedir' : 'Comprar') + '</button></div>';
 };
 function pdUpdate() {
   const { p } = PD, s = p.sizes[PD.size], ref = !!s.ref, tot = s.p * PD.qty, wa = waLink(pdWaText());
@@ -392,7 +409,7 @@ function pdUpdate() {
   $$('[data-size]').forEach(b => { const on = +b.dataset.size === PD.size; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on) });
   const q = $('#qty'); if (q) q.textContent = PD.qty;
   const bv = $('#bedVis'), sv = $('.size-visual');
-  if (bv) { const m = s.l.match(/(\d{3}) × (\d{3})/); if (sv) sv.hidden = !m; if (m) { const w = +m[1], h = +m[2]; bv.style.width = (w / 200 * 150) + 'px'; bv.style.height = (h / 200 * 70) + 'px'; $('#bedTxt').innerHTML = '<b>' + w + ' × ' + h + ' cm</b><br>' + (w <= 100 ? 'Ideal para 1 persona o habitación juvenil' : w <= 120 ? '1 persona con espacio de sobra' : w <= 140 ? 'Pareja · la medida más vendida' : w <= 160 ? 'Pareja que quiere más espacio' : 'Pareja con niños o mascotas') } }
+  if (bv) { const m = s.l.match(/(\d{3}) × (\d{3})/); if (sv) sv.hidden = !m; if (m) { const w = +m[1], h = +m[2]; bv.style.width = (w / 200 * 150) + 'px'; bv.style.height = (h / 200 * 70) + 'px'; $('#bedTxt').innerHTML = '<b>' + w + ' × ' + h + ' cm</b><br>' + (w <= 100 ? 'Ideal para 1 persona o habitación juvenil' : w <= 120 ? '1 persona con espacio de sobra' : w <= 140 ? 'Pareja · medida doble' : w <= 160 ? 'Pareja que quiere más espacio' : 'Pareja con niños o mascotas') } }
   if (p.colors) { $('#colorName').textContent = p.colors[PD.color].name; $$('[data-color]').forEach(b => { const on = +b.dataset.color === PD.color; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on) }); $('#mainImg').alt = p.name + ' · ' + p.colors[PD.color].name }
   comboUpdate();
 }
@@ -426,7 +443,7 @@ function preloadVariants(p) {
 function colorNote() {
   const p = PD.p, note = $('#rcNote'); if (!note) return;
   if (!p.recolor || PD.color <= 0 || PD.imgI !== 0) { note.classList.remove('on'); return }
-  note.textContent = 'Tela ' + p.colors[PD.color].name + ' · foto real con el color de la tela ajustado. Te confirmamos la muestra física por WhatsApp.';
+  note.textContent = 'Tela ' + p.colors[PD.color].name + ' · foto real con el color de la tela ajustado. Pide ver la tela real por WhatsApp o en el almacén.';
   note.classList.add('on');
 }
 function showImg(i) {
@@ -456,7 +473,7 @@ V.landing = key => {
   return '<section class="lp-hero"><img src="' + img(l.img) + '" srcset="' + img(l.img, 800) + ' 800w,' + img(l.img) + ' 1600w" sizes="100vw" alt="" fetchpriority="high"><div class="wrap"><span class="kicker">' + l.kicker + '</span><h1>' + esc(l.h) + '</h1><p>' + esc(l.p) + '</p>' +
     (o && oS && !oS.ref ? '<a class="lp-offer" href="' + url('producto/' + o.id + '/') + '" data-link><img src="' + img(o.imgs[0], 400) + '" alt="" width="64" height="64"><span><b>' + esc(l.offer.t) + '</b>' + money(oS.p) + ' · ' + (live ? esc(C.kicker) : 'hasta agotar unidades') + '</span><i>Ver →</i></a>' : '') +
     '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn shine" href="#lp-grid">Ver opciones</a><a class="btn wa" target="_blank" rel="noopener" data-wa href="' + waLink(waTxt) + '">Asesoría por WhatsApp</a></div></div></section>' +
-    '<div class="wrap"><div class="why lp-why">' + [['🚚', 'Envío gratis', l.city ? 'En ' + l.city + ' y 5 ciudades más' : 'En 6 ciudades del Eje'], ['💳', 'Cuotas', 'Addi y Sistecrédito'], ['🏬', 'Pruébalo', 'Pereira (Cerritos) y Cartago'], ['↩️', 'Retracto', '5 días hábiles']].map(w => '<div><span class="ic">' + w[0] + '</span><b>' + w[1] + '</b><p>' + w[2] + '</p></div>').join('') + '</div></div>' +
+    '<div class="wrap"><div class="why lp-why">' + [['🚚', 'Envío gratis', l.city ? 'En ' + l.city + ' y 5 ciudades más' : 'En 6 ciudades del Eje'], CATALOGO ? ['💬', 'Asesoría', 'Por WhatsApp'] : ['💳', 'Cuotas', 'Addi y Sistecrédito'], ['🏬', 'Pruébalo', 'Pereira (Cerritos) y Cartago'], ['↩️', 'Retracto', '5 días hábiles']].map(w => '<div><span class="ic">' + w[0] + '</span><b>' + w[1] + '</b><p>' + w[2] + '</p></div>').join('') + '</div></div>' +
     '<section class="section" id="lp-grid"><div class="wrap"><span class="kicker">Seleccionados para ti</span><h2>Elige el tuyo.</h2><div class="grid">' + items.map(card).join('') + '</div></div></section>' + reviews() + stores();
 };
 
@@ -468,7 +485,7 @@ V.hogares = () => '<section class="shop-head"><div class="wrap"><div class="crum
 const PROJ = [
   ['negocio', 'briefcase', 'Negocios', 'Oficinas, consultorios, salas de espera y locales.', ['Salas y sofás para recepción', 'Comedores para zonas de descanso', 'Entrega coordinada en horario de tu negocio']],
   ['hoteleria', 'hotel', 'Hotelería', 'Hoteles, hostales, fincas turísticas y alojamientos.', ['Colchones y camas por volumen', 'Salas para lobby y áreas comunes', 'Cotización por habitación o por proyecto']],
-  ['hogar', 'home', 'Hogar', 'Apartamento nuevo, casa de campo o remodelación.', ['Todo el espacio en una sola propuesta', 'Telas y colores para que combine', 'Pago a cuotas con Addi o Sistecrédito']]
+  ['hogar', 'home', 'Hogar', 'Apartamento nuevo, casa de campo o remodelación.', ['Todo el espacio en una sola propuesta', 'Telas y colores para que combine', 'Entrega coordinada contigo']]
 ];
 V.proyectos = () => {
   const P4 = ['colchon-gran-duque', 'cama-gran-duque-lujo', 'sala-imperial', 'comedor-orion'].map(byId);
@@ -477,22 +494,22 @@ V.proyectos = () => {
     '<section class="section"><div class="wrap"><span class="kicker">¿Para quién?</span><h2>Un mismo Rey, tres tipos de proyecto.</h2><div class="proj-grid">' +
     PROJ.map(([k, ic, t, d, items]) => '<article class="proj-card rv"><span class="proj-ic">' + icon(ic) + '</span><h3>' + t + '</h3><p>' + d + '</p><ul>' + items.map(i => '<li>' + i + '</li>').join('') + '</ul><button class="btn sm" data-proj="' + k + '">Cotizar ' + t.toLowerCase() + ' →</button></article>').join('') + '</div></div></section>' +
     '<section class="section" style="padding-top:0"><div class="wrap"><span class="kicker">Cómo trabajamos</span><h2>De la idea a la entrega, en cuatro pasos.</h2><div class="steps4">' +
-    [['💬', 'Cuéntanos tu proyecto', 'Tipo de espacio, cantidades, ciudad y fecha.'], ['🏬', 'Te asesoramos', 'En el almacén de Cerritos o Cartago, o por videollamada.'], ['🧾', 'Cotización por escrito', 'Productos, telas, precios por volumen y tiempos.'], ['🚚', 'Entrega coordinada', 'Agendamos contigo cada despacho.']].map((x, i) => '<div class="rv d' + i + '"><span class="n">0' + (i + 1) + '</span>' + x[0] + '<b>' + x[1] + '</b><p>' + x[2] + '</p></div>').join('') +
+    [['💬', 'Cuéntanos tu proyecto', 'Tipo de espacio, cantidades, ciudad y fecha.'], ['🏬', 'Te asesoramos', 'En el almacén de Cerritos o Cartago, o por WhatsApp.'], ['🧾', 'Cotización por escrito', 'Productos, telas, precios por volumen y tiempos.'], ['🚚', 'Entrega coordinada', 'Agendamos contigo cada despacho.']].map((x, i) => '<div class="rv d' + i + '"><span class="n">0' + (i + 1) + '</span>' + x[0] + '<b>' + x[1] + '</b><p>' + x[2] + '</p></div>').join('') +
     '</div><p class="small muted" style="margin-top:14px">Medidas especiales, descuentos por volumen y tiempos de fabricación o entrega se confirman en la cotización.</p></div></section>' +
-    '<section class="section" style="padding-top:0"><div class="wrap"><span class="kicker">Para empezar a imaginarlo</span><h2>Productos que más se piden en proyectos.</h2><div class="grid">' + P4.map(card).join('') + '</div></div></section>' +
-    '<section class="section" id="proj-form" style="padding-top:0"><div class="wrap"><div class="proj-form-wrap"><div><span class="kicker">Cotización sin compromiso</span><h2>Cuéntanos tu proyecto.</h2><p>Te respondemos por WhatsApp desde la línea principal de El Rey con una propuesta a tu medida.</p><div class="lock">🔒 Tus datos solo se usan para responder esta cotización (Ley 1581 de 2012).</div></div>' +
+    '<section class="section" style="padding-top:0"><div class="wrap"><span class="kicker">Para empezar a imaginarlo</span><h2>Productos para empezar tu proyecto.</h2><div class="grid">' + P4.map(card).join('') + '</div></div></section>' +
+    '<section class="section" id="proj-form" style="padding-top:0"><div class="wrap"><div class="proj-form-wrap"><div><span class="kicker">Cotización sin compromiso</span><h2>Cuéntanos tu proyecto.</h2><p>' + (CATALOGO ? 'Con tus respuestas armamos el mensaje y tú lo envías por WhatsApp a la línea de El Rey. Un asesor te responde por ahí.' : 'Te respondemos por WhatsApp desde la línea principal de El Rey con una propuesta a tu medida.') + '</p><div class="lock">🔒 ' + (CATALOGO ? 'Esta página no guarda ni envía tus datos: solo van en el mensaje que tú decides enviar.' : 'Tus datos solo se usan para responder esta cotización (Ley 1581 de 2012).') + '</div></div>' +
     '<form id="projForm" novalidate><div class="fields">' +
     '<div class="field full" data-fld="tipo"><label>Tipo de proyecto</label><div class="radio-cards">' + PROJ.map(([k, ic, t]) => '<label class="rc"><input type="radio" name="tipo" value="' + k + '"><b>' + icon(ic) + ' ' + t + '</b></label>').join('') + '</div><div class="err">Elige el tipo de proyecto</div></div>' +
     '<div class="field" data-fld="nombre"><label for="p_nombre">Tu nombre</label><input id="p_nombre" name="nombre" autocomplete="name" maxlength="80"><div class="err">Escribe tu nombre</div></div>' +
     '<div class="field"><label for="p_empresa">Empresa o negocio (opcional)</label><input id="p_empresa" name="empresa" maxlength="80"></div>' +
-    '<div class="field" data-fld="cel"><label for="p_cel">Celular (WhatsApp)</label><input id="p_cel" name="cel" inputmode="tel" maxlength="10" placeholder="3001234567"><div class="err">Celular de 10 dígitos que empiece por 3</div></div>' +
+    (CATALOGO ? '' : '<div class="field" data-fld="cel"><label for="p_cel">Celular (WhatsApp)</label><input id="p_cel" name="cel" inputmode="tel" maxlength="10" placeholder="3001234567"><div class="err">Celular de 10 dígitos que empiece por 3</div></div>') +
     '<div class="field" data-fld="mun"><label for="p_mun">Ciudad del proyecto</label><select id="p_mun" name="mun"><option value="">Selecciona</option>' + depts.map(([d, cs]) => '<optgroup label="' + d + '">' + cs.map(c => '<option>' + c + '</option>').join('') + '</optgroup>').join('') + '<option value="otra">Otra ciudad</option></select><div class="err">Elige la ciudad</div></div>' +
     '<div class="field full" data-fld="que"><label>¿Qué necesitas?</label><div class="chk-row">' + ['Colchones', 'Camas', 'Salas', 'Comedores', 'Complementos'].map(x => '<label class="check"><input type="checkbox" name="que" value="' + x + '"><span>' + x + '</span></label>').join('') + '</div><div class="err">Marca al menos una opción</div></div>' +
     '<div class="field"><label for="p_cant">Cantidad aproximada</label><input id="p_cant" name="cant" inputmode="numeric" maxlength="4" placeholder="Ej: 12 colchones"></div>' +
     '<div class="field"><label for="p_fecha">¿Para cuándo?</label><select id="p_fecha" name="fecha"><option>Lo antes posible</option><option>En 1 mes</option><option>En 2 a 3 meses</option><option>Solo estoy cotizando</option></select></div>' +
     '<div class="field full"><label for="p_msg">Cuéntanos más (opcional)</label><textarea id="p_msg" name="msg" rows="3" maxlength="500" placeholder="Ej: hotel de 10 habitaciones en Salento, camas dobles y una sala para el lobby"></textarea></div>' +
-    '<label class="check full" data-fld="ok"><input type="checkbox" name="ok"><span>Autorizo a El Rey a contactarme por WhatsApp para esta cotización.</span></label>' +
-    '</div><p class="err-line" id="projErr" role="alert"></p><button class="btn block" style="margin-top:10px">Enviar mi proyecto →</button></form></div></div></section>';
+    (CATALOGO ? '' : '<label class="check full" data-fld="ok"><input type="checkbox" name="ok"><span>Autorizo a El Rey a contactarme por WhatsApp para esta cotización.</span></label>') +
+    '</div><p class="err-line" id="projErr" role="alert"></p><button class="btn block" style="margin-top:10px">' + (CATALOGO ? 'Enviar por WhatsApp →' : 'Enviar mi proyecto →') + '</button></form></div></div></section>';
 };
 function bindProyectos() {
   const f = $('#projForm'); if (!f) return;
@@ -500,23 +517,46 @@ function bindProyectos() {
   f.addEventListener('submit', e => {
     e.preventDefault();
     const fd = new FormData(f), d = { tipo: fd.get('tipo'), nombre: (fd.get('nombre') || '').trim(), empresa: (fd.get('empresa') || '').trim(), cel: (fd.get('cel') || '').trim(), mun: fd.get('mun'), que: fd.getAll('que'), cant: fd.get('cant'), fecha: fd.get('fecha'), msg: (fd.get('msg') || '').trim(), ok: !!fd.get('ok') };
-    const bad = { tipo: !d.tipo, nombre: !d.nombre, cel: !/^3\d{9}$/.test(d.cel), mun: !d.mun, que: !d.que.length, ok: !d.ok };
+    const bad = { tipo: !d.tipo, nombre: !d.nombre, cel: !CATALOGO && !/^3\d{9}$/.test(d.cel), mun: !d.mun, que: !d.que.length, ok: !CATALOGO && !d.ok };
     $$('[data-fld]', f).forEach(x => x.classList.toggle('bad', !!bad[x.dataset.fld]));
     if (Object.values(bad).some(Boolean)) { $('#projErr').textContent = bad.ok && !Object.entries(bad).some(([k, v]) => v && k !== 'ok') ? 'Necesitamos tu autorización para responderte por WhatsApp.' : 'Revisa los campos marcados.'; const first = $('.bad', f); first && first.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); return }
     const tipo = PROJ.find(p => p[0] === d.tipo)[2];
-    store.set('rey.proyecto', d); store.set('rey.co', { ...store.get('rey.co', {}), nombre: d.nombre, cel: d.cel, optin: true, mun: d.mun });
+    if (!CATALOGO) store.set('rey.proyecto', d); if (!CATALOGO) store.set('rey.co', { ...store.get('rey.co', {}), nombre: d.nombre, cel: d.cel, optin: true, mun: d.mun });
     track('Lead', { name: 'Proyecto ' + tipo });
     const txt = 'Hola El Rey, soy ' + d.nombre + (d.empresa ? ' (' + d.empresa + ')' : '') + '. Quiero cotizar un proyecto de ' + tipo.toLowerCase() + ' en ' + (d.mun === 'otra' ? 'otra ciudad' : d.mun) + ': ' + d.que.join(', ') + (d.cant ? ' · cantidad aprox.: ' + d.cant : '') + ' · ' + d.fecha + (d.msg ? '. ' + d.msg : '');
+    if (CATALOGO) {
+      if (d.mun !== 'otra') store.set('rey.sede', sedeOf(d.mun)); const wa = waLink(txt); window.open(wa, '_blank', 'noopener');
+      f.innerHTML = '<div class="success"><div class="okmark">✓</div><h3>Tu mensaje está listo, ' + esc(d.nombre) + '</h3><p>Abrimos WhatsApp con tu proyecto escrito. Falta que toques <b>Enviar</b> allá para que le llegue a un asesor.</p><div style="display:grid;gap:8px"><a class="btn wa" target="_blank" rel="noopener" data-wa href="' + wa + '">Abrir WhatsApp de nuevo</a></div></div>'; return;
+    }
     f.innerHTML = '<div class="success"><div class="okmark">✓</div><h3>¡Recibido, ' + esc(d.nombre) + '!</h3><p>Tu proyecto de <b>' + tipo.toLowerCase() + '</b> quedó registrado. ' + (PREVIEW ? 'En la versión real, un asesor te escribe por WhatsApp desde la línea principal con la propuesta.' : 'Un asesor te escribe por WhatsApp con la propuesta.') + '</p><div style="display:grid;gap:8px"><a class="btn wa" target="_blank" rel="noopener" data-wa href="' + waLink(txt) + '">💬 Adelantar la conversación por WhatsApp</a><a class="btn ghost" href="' + url('crm/') + '" data-link>Ver cómo sigue en el CRM →</a></div></div>';
   });
 }
 
+/* ───── Tu pedido (modo catálogo): resumen, municipio y envío por WhatsApp. No pide documentos ni recibe pagos ───── */
+const giftTxt = l => l.id === 'colchon-gran-duque' && /^Doble/.test(byId(l.id).sizes[l.size].l) ? ' · + base cama 140 × 190 de regalo' : '';
+let pedOtro = false;   // el cliente dijo que su municipio no está en la lista
+V.pedido = () => '<div class="wrap"><div class="crumbs" style="margin-top:20px"><a href="' + url('') + '" data-link>Inicio</a> / Tu pedido</div><div id="pedido">' + pedidoHTML() + '</div></div>';
+function pedidoHTML() {
+  if (!cart.length) return '<section class="section" style="text-align:center"><div style="font-size:60px">🛒</div><h1 style="font-size:40px">Tu pedido está vacío</h1><p>Agrega un producto para continuar. Los que dicen “Precio por confirmar” se cotizan por WhatsApp desde su ficha.</p><a class="btn" href="' + url('tienda/') + '" data-link>Ir a la tienda</a></section>';
+  const T = cartTotals(), c = pedOtro ? 'otro' : store.get('rey.city', ''), envio = !c ? 'Elige tu municipio' : c === 'otro' ? 'Lo cotiza el asesor' : R.ship.free.includes(c) ? 'GRATIS' : money(R.ship.fee) + ' (zona urbana)', sh = c && c !== 'otro' && !R.ship.free.includes(c) ? R.ship.fee : 0;
+  const lines = cart.map(l => { const p = byId(l.id); return '<div class="cline" style="grid-template-columns:64px 1fr auto"><img src="' + lineImg(l, 400) + '" style="width:64px;height:64px" alt=""><div><b>' + esc(p.name) + ' × ' + l.qty + '</b><span class="meta">' + esc(p.sizes[l.size].l) + (l.color ? ' · ' + esc(l.color) : '') + giftTxt(l) + '</span></div><b>' + money(linePrice(l) * l.qty) + '</b></div>' }).join('');
+  return '<h1 style="font-size:clamp(30px,4vw,44px);margin-bottom:6px">Tu pedido</h1><p>Revísalo y envíalo por WhatsApp. Un asesor confirma disponibilidad, entrega y forma de pago.</p><div class="co"><div>' + lines + '<button type="button" class="link" data-open-cart style="margin-top:12px">Editar cantidades</button>' +
+    '<div class="field" style="margin-top:22px"><label for="pedMun">¿En qué municipio lo recibes?</label><select id="pedMun"><option value="">Elige tu municipio</option>' + Object.entries(R.ship.depts).map(([d, cs]) => '<optgroup label="' + d + '">' + cs.map(x => '<option value="' + esc(x) + '"' + (x === c ? ' selected' : '') + '>' + esc(x) + (R.ship.free.includes(x) ? ' · envío gratis' : ' · +' + money(R.ship.fee)) + '</option>').join('') + '</optgroup>').join('') + '<option value="otro"' + (c === 'otro' ? ' selected' : '') + '>Mi municipio no aparece</option></select></div></div>' +
+    '<aside class="summary"><h3 style="margin-top:0">Resumen</h3><div class="totals"><div><span>Subtotal</span><span>' + money(T.total) + '</span></div><div><span>Envío</span><span>' + envio + '</span></div><div class="grand"><span>Total' + (c && c !== 'otro' ? '' : ' sin envío') + '</span><span>' + money(T.total + sh) + '</span></div></div>' +
+    '<a class="btn wa block" id="pedWa" style="margin-top:16px" target="_blank" rel="noopener" data-wa href="' + waLink(cartText()) + '">Enviar pedido por WhatsApp</a><p class="small muted" style="margin:10px 0 0">Te atiende la sede de ' + esc(R.stores[store.get('rey.sede', 0)] ? R.stores[store.get('rey.sede', 0)].city : R.stores[0].city) + '. Esta página no recibe pagos ni pide datos de tu tarjeta.</p></aside></div>';
+}
+function pintaPedido() { const b = $('#pedido'); if (b) { b.innerHTML = pedidoHTML(); bindPedido() } }
+function bindPedido() {
+  const s = $('#pedMun'); if (!s) return;
+  s.addEventListener('change', () => { pedOtro = s.value === 'otro'; if (!pedOtro) { store.set('rey.city', s.value); if (s.value) store.set('rey.sede', sedeOf(s.value)) } pintaPedido(); $('#pedMun').focus() });
+}
+
+/*#pago*/
 /* Checkout */
 const celN = v => String(v || '').replace(/\D/g, '').replace(/^57(?=3\d{9}$)/, '');
 const docN = v => String(v || '').replace(/[.\s]/g, '');
 const PAY = { tarjeta: ['💳 Tarjeta', 'Débito o crédito'], pse: ['🏦 PSE', 'Desde tu banco'], nequi: ['📱 Nequi', 'Notificación en tu app'], addi: ['Addi', 'Cuotas sin tarjeta, sujeto a aprobación'], siste: ['Sistecrédito', 'Crédito sujeto a aprobación'] };
 const payMethods = () => (R.site.payMethods || Object.keys(PAY)).filter(k => PAY[k]);
-const giftTxt = l => l.id === 'colchon-gran-duque' && /^Doble/.test(byId(l.id).sizes[l.size].l) ? ' · + base cama 140 × 190 de regalo' : '';
 const sellerTxt = b => { const s = (R.site.sellers || []).find(x => x.brand === b); return s && s.razon !== 'por confirmar' ? 'Cobra ' + esc(s.razon) + ' · NIT ' + esc(s.nit) : 'Cobra ' + brandName(b) + ' (razón social por confirmar)' };
 const api = (path, body, opts = {}) => { const c = new AbortController(); setTimeout(() => c.abort(), opts.ms || 10000); return fetch(String(R.site.api).replace(/\/$/, '') + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }, body: body ? JSON.stringify(body) : undefined, signal: c.signal }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error('api'), { status: r.status, data: j }); return j }) };
 const ck = n => (document.cookie.match('(?:^|; )' + n + '=([^;]*)') || [])[1] || '';
@@ -735,6 +775,7 @@ V.propuesta = () => '<section class="shop-head"><div class="wrap"><div class="cr
   '<p class="small muted" style="margin-top:30px">Nota: la viabilidad final depende de la aprobación de la pasarela, de los contratos de cada empresa y de su asesoría contable. Este preview no mueve dinero.</p></div></section>';
 
 V.crm = () => '<div id="crmRoot" class="wrap crm"><div class="spinner"></div></div>';
+/*#fin*/
 V.notFound = () => '<section class="section"><div class="wrap" style="text-align:center"><h1 style="font-size:44px">No encontramos esta página</h1><a class="btn" href="' + url('') + '" data-link>Volver al inicio</a></div></section>';
 
 /* ───── Router ───── */
@@ -753,8 +794,9 @@ function render() {
   else if (R.landings[r]) html = V.landing(r);
   else if (r === 'hogares') html = V.hogares();
   else if (r === 'proyectos') { html = V.proyectos(); after = bindProyectos }
-  else if (r === 'checkout/resultado') { html = V.resultado(); after = bindResultado }
-  else if (r === 'checkout') { CO.step = cart.length ? firstOpenStep() : 1; html = V.checkout(); after = () => cart.length && bindCO() }
+  else if (r === 'checkout' && CATALOGO) { html = V.pedido(); after = () => { bindPedido(); if (cart.length) { const T = cartTotals(); track('InitiateCheckout', { value: T.total, content_ids: cart.map(l => l.id), num_items: T.items, items: gaCart(cart) }) } } }
+  else if (r === 'checkout/resultado' && !CATALOGO) { html = V.resultado(); after = bindResultado }
+  else if (r === 'checkout' && !CATALOGO) { CO.step = cart.length ? firstOpenStep() : 1; html = V.checkout(); after = () => cart.length && bindCO() }
   else if (r.startsWith('legal/')) { html = '<div id="legalRoot" style="min-height:60vh"></div>'; after = () => loadScript('legal.js').then(() => { const k = r.split('/')[1]; $('#legalRoot').outerHTML = window.ReyLegal.has(k) ? window.ReyLegal.render(k, { R, esc, url }) : V.notFound() }) }
   else if (r === 'propuesta' && PREVIEW) html = V.propuesta();
   else if (r === 'crm' && PREVIEW) { html = V.crm(); after = () => loadScript('crm.js').then(() => window.ReyCRM.mount($('#crmRoot'), { R, img, money, esc, url, store, track })) }
@@ -771,12 +813,13 @@ function render() {
   if (!wasFirst) window.dataLayer.push({ event: 'virtual_page_view', page_path: location.pathname, page_title: document.title });
   if (location.hash) { const tg = document.getElementById(location.hash.slice(1)); if (tg) setTimeout(() => tg.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), 80) }
   if (r.startsWith('producto/')) nudge('¿Dudas con la medida o el color? Te ayudo a elegir.', 9000);
-  else if (r === 'checkout') nudge('Si tienes una duda antes de pagar, aquí estoy.', 20000);
+  else if (r === 'checkout') nudge('Si tienes una duda con tu pedido, aquí estoy.', 20000);
   else if (R.landings[r]) nudge('¿Te ayudo a elegir medida o color? También te atendemos por WhatsApp.', 20000);
 }
 function go(href) { history.pushState({}, '', href); window.scrollTo({ top: 0, behavior: 'instant' }); render() }
 const scripts = {};
-function loadScript(n) { return scripts[n] || (scripts[n] = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = asset(n); s.onload = ok; s.onerror = ko; document.body.append(s) })) }
+// Con la misma versión que app.js: el hosting guarda los .js un año y sin versión el chat quedaría viejo tras cada cambio.
+function loadScript(n) { return scripts[n] || (scripts[n] = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = asset(n) + ((($('script[src*="app.js?"]') || {}).src || '').match(/\?.*$/) || [''])[0]; s.onload = ok; s.onerror = ko; document.body.append(s) })) }
 
 /* ───── Interacción global ───── */
 document.addEventListener('click', e => {
@@ -805,7 +848,7 @@ document.addEventListener('click', e => {
   if (t.dataset.proj) { const r = $('#projForm input[name="tipo"][value="' + t.dataset.proj + '"]'); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })) } $('#proj-form')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }) }
   if (t.hasAttribute('data-wa')) { track('Contact', { name: 'Clic a WhatsApp', page: route() || 'inicio' }); try { sessionStorage.setItem('rey.wa', 1) } catch (er) {} }
   if (t.dataset.chat !== undefined || t.id === 'chatBtn' || t.id === 'nudge') openChat(t.dataset.chat);
-  if (t.dataset.setmun) { CO.d.mun = t.dataset.setmun; if (t.dataset.setdep) CO.d.dep = t.dataset.setdep; renderCO() }
+  if (t.dataset.setmun && !CATALOGO) { CO.d.mun = t.dataset.setmun; if (t.dataset.setdep) CO.d.dep = t.dataset.setdep; renderCO() }
   if (t.id === 'pixelToggle') $('#pixelLog').classList.toggle('on');
 });
 $('#nudge').addEventListener('click', () => openChat());
@@ -817,10 +860,10 @@ function spotCard(btn) {
   $$('.spot-card').forEach(x => x.remove()); const p = byId(btn.dataset.spot), host = btn.parentElement;
   const c = document.createElement('a'); c.className = 'spot-card'; c.href = url('producto/' + p.id + '/'); c.setAttribute('data-link', '');
   c.style.left = btn.style.left; c.style.top = btn.style.top;
-  c.innerHTML = '<img src="' + img(p.imgs[0], 400) + '" alt=""><span><b>' + esc(p.name) + '</b><span class="price" style="font-size:15px">' + money(p.price) + '</span><br><span class="small" style="color:var(--red);font-weight:700">Ver producto →</span></span>';
+  c.innerHTML = '<img src="' + img(p.imgs[0], 400) + '" alt=""><span><b>' + esc(p.name) + '</b><span class="price" style="font-size:15px">' + (isRef(p, p.defSize || 0) ? 'Precio por confirmar' : money(p.price)) + '</span><br><span class="small" style="color:var(--red);font-weight:700">Ver producto →</span></span>';
   host.append(c); track('ViewContent', { name: 'Hotspot ' + p.name });
 }
-function openChat(q) { loadScript('bot.js').then(() => window.ReyBot.open(q, { R, byId, img, money, esc, url, addToCart, openCart, waLink, track, go, store, cart: () => cart, cartText, preview: PREVIEW, api, route, quoteText, isRef })) }
+function openChat(q) { loadScript('bot.js').then(() => window.ReyBot.open(q, { R, byId, img, money, esc, url, addToCart, openCart, waLink, track, go, store, cart: () => cart, cartText, preview: PREVIEW, cat: CATALOGO, api: CATALOGO ? null : api, route, quoteText, isRef })) }
 let nudgeT; function nudge(t, ms) { clearTimeout(nudgeT); nudgeT = setTimeout(() => { if (window.ReyBot?.isOpen()) return; const n = $('#nudge'); n.innerHTML = esc(t); n.classList.add('on'); setTimeout(() => n.classList.remove('on'), 9000) }, ms) }
 
 /* Animaciones de scroll, parallax, contadores, videos */
@@ -862,8 +905,9 @@ function consent(open) {
 }
 
 /* Recaptación: si el cliente se va con el carrito lleno, ofrecer guardarlo por WhatsApp (una vez por sesión, con consentimiento) */
+/*#pago*/
 function exitOffer() {
-  if (sessionStorage.getItem('rey.exit') || sessionStorage.getItem('rey.wa') || !cart.length || route() === 'checkout' || $('.chat.on') || $('#pay').classList.contains('on')) return;
+  if (CATALOGO || sessionStorage.getItem('rey.exit') || sessionStorage.getItem('rey.wa') || !cart.length || route() === 'checkout' || $('.chat.on') || $('#pay').classList.contains('on')) return;
   sessionStorage.setItem('rey.exit', 1); track('ExitIntent', {});
   const m = $('#pay'), T = cartTotals();
   m.innerHTML = '<div class="pay-box"><div class="pay-top"><div><b>¿Te vas tan pronto?</b><br><small>Te guardamos tu selección</small></div><button class="x" data-exit-close aria-label="Cerrar" style="background:rgba(255,255,255,.15);border:0;color:#fff">×</button></div><div class="pay-in"><p>Tienes ' + T.items + ' producto(s) por ' + money(T.total) + '. Déjanos tu WhatsApp y te enviamos el resumen para que lo revises con calma.</p><form id="exitF" class="fields"><div class="field full"><label for="exN">Tu nombre</label><input id="exN" required maxlength="60" autocomplete="given-name"></div><div class="field full"><label for="exC">Celular (WhatsApp)</label><input id="exC" required inputmode="tel" maxlength="16" placeholder="3001234567"></div><label class="check full"><input type="checkbox" id="exOk" required><span>Autorizo a El Rey a escribirme por WhatsApp sobre esta compra. Puedo darme de baja cuando quiera.</span></label><button class="btn block full">Guardar mi carrito</button><button type="button" class="btn ghost block full" data-exit-close>No, gracias</button></form></div></div>';
@@ -871,14 +915,15 @@ function exitOffer() {
   m.onclick = e => { if (e.target.closest('[data-exit-close]')) { m.classList.remove('on'); $('#scrim').classList.remove('on') } };
   $('#exitF').onsubmit = e => { e.preventDefault(); const c = celN($('#exC').value); if (!/^3\d{9}$/.test(c)) { $('#exC').closest('.field').classList.add('bad'); return } store.set('rey.co', { ...store.get('rey.co', {}), nombre: $('#exN').value, cel: c, optcart: true }); track('Lead', { name: 'Carrito guardado por WhatsApp' }); $('.pay-in', m).innerHTML = '<div style="text-align:center"><div class="okmark">✓</div><h3>¡Listo, ' + esc($('#exN').value || '') + '!</h3>' + (PREVIEW ? '<p>En la versión real te llegaría ahora el resumen por WhatsApp desde la línea principal. Mira cómo sigue el recorrido:</p><a class="btn block" href="' + url('crm/') + '" data-link data-exit-close>Ver mi recorrido en el CRM (demo) →</a>' : '<p>Te escribimos por WhatsApp con tu selección para que la revises con calma.</p>') + '</div>'; Object.assign(CO.d, { nombre: $('#exN').value, cel: c }) };
 }
-document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY < 8 && innerWidth > 900) exitOffer() });
-let hidT; document.addEventListener('visibilitychange', () => { if (document.hidden) hidT = Date.now(); else if (hidT && Date.now() - hidT > 15000 && innerWidth <= 900) exitOffer() });
+/*#fin*/
+if (!CATALOGO) document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY < 8 && innerWidth > 900) exitOffer() });
+let hidT; if (!CATALOGO) document.addEventListener('visibilitychange', () => { if (document.hidden) hidT = Date.now(); else if (hidT && Date.now() - hidT > 15000 && innerWidth <= 900) exitOffer() });
 
 saveCart(); $('#cartCount').classList.remove('pop');
 $$('.nav .bf').forEach(x => x.textContent = R.campaign.nav); $$('footer a[data-camp]').forEach(x => x.textContent = R.campaign.kicker);
 render();
 if (!SSR) consent();
 setTimeout(() => loadScript('bot.js'), 12000);
-turnstileInit();   // el chat se carga al abrirlo o a los 12 s, no compite con la primera carga
-if (R.site.api && !sessionStorage.getItem('rey.sid')) api('/session', { ...store.get('rey.utm', {}), fbp: ck('_fbp'), fbc: ck('_fbc'), landing: location.pathname, ref: document.referrer }).then(j => { sessionStorage.setItem('rey.sid', j.sid || ''); if (j.codigo_web) sessionStorage.setItem('rey.cw', j.codigo_web) }).catch(() => {});
+if (!CATALOGO) turnstileInit();   // el chat se carga al abrirlo o a los 12 s, no compite con la primera carga
+if (!CATALOGO && R.site.api && !sessionStorage.getItem('rey.sid')) api('/session', { ...store.get('rey.utm', {}), fbp: ck('_fbp'), fbc: ck('_fbc'), landing: location.pathname, ref: document.referrer }).then(j => { sessionStorage.setItem('rey.sid', j.sid || ''); if (j.codigo_web) sessionStorage.setItem('rey.cw', j.codigo_web) }).catch(() => {});
 })();
