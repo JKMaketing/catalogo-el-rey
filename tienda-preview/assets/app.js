@@ -183,13 +183,13 @@ const V = {};
 // Portada: estreno de la página y bienvenida al 2027. Los textos salen de campaign (data.js); al pasar su fecha "hasta" quedan los permanentes.
 V.home = () => ny() + catalogo() + linea() + comoPedir() + homeBand(R.homes[0], true) + quiz() + why() + reviews() + stores() + faq() + proyectosTeaser() + cierre();
 
-// Escenario: "2027" al fondo y productos reales recortados (scripts/recortes.py) al frente.
-const ESCENA = [['comedor-bruma-redondo', 'comedor', 'c1'], ['cama-gran-duque-lujo', 'cama', 'c2'], ['sala-boston', 'boston', 'c3']];
+// Escenario: el "2027" manda. Al pie, tres productos reales en un mismo tono neutro (recortes de scripts/recortes.py), siempre más bajos que el número.
+const ESCENA = [['comedor-bruma-redondo', 'comedor', 'c1'], ['cama-tapizada', 'cama', 'c2'], ['sala-nube-2', 'nube', 'c3']];
 function ny() {
   const C = R.campaign, H = C.hero;
   return '<section class="ny' + (C.num ? '' : ' plain') + '"><div class="wrap ny-top"><h1 class="split-text">' + H.h + '</h1><div class="ny-side"><p class="lead">' + esc(H.p) + '</p><div class="ctas"><a class="btn" href="#catalogo">Ver el catálogo</a>' + waBtn(waLink('Hola El Rey, vi la página nueva y quiero asesoría para elegir'), 'Hablar por WhatsApp') + '</div></div></div>' +
     '<div class="ny-stage">' + (C.num ? '<div class="ny-num" aria-hidden="true">' + [...C.num].map((n, i) => '<span style="--i:' + i + '">' + n + '</span>').join('') + '</div>' : '') +
-    ESCENA.map(([id, f, c], i) => { const p = byId(id); return '<a class="ny-p ' + c + '" style="--i:' + i + '" href="' + url('producto/' + id + '/') + '" data-link><img src="' + img('escena-' + f, 700) + '" srcset="' + img('escena-' + f, 700) + ' 700w,' + img('escena-' + f) + ' 1200w" sizes="(max-width:900px) 70vw, 42vw" alt="' + esc(p.name) + '"' + (i === 1 ? ' fetchpriority="high"' : '') + '><span>' + esc(p.name) + '</span></a>' }).join('') +
+    ESCENA.map(([id, f, c], i) => { const p = byId(id); return '<a class="ny-p ' + c + '" style="--i:' + i + '" href="' + url('producto/' + id + '/') + '" data-link><img src="' + img('escena-' + f, 700) + '" srcset="' + img('escena-' + f, 700) + ' 700w,' + img('escena-' + f) + ' 1200w" sizes="(max-width:900px) 40vw, 30vw" alt="' + esc(p.name) + '"' + (i === 1 ? ' fetchpriority="high"' : '') + '><span>' + esc(p.name) + '</span></a>' }).join('') +
     '</div><div class="ny-foot"><div class="wrap"><span><b>' + P.length + '</b> productos en el catálogo</span><span>Envío gratis en 6 ciudades</span><span>Almacenes en Cerritos y Cartago</span><span class="ny-count" id="nyCount"></span></div></div></section>';
 }
 // Conteo real hacia el Año Nuevo; el día que llega, saluda. Solo se pinta en el teléfono: el HTML publicado nunca queda con un número vencido.
@@ -201,8 +201,12 @@ function nyCount() {
 
 // Todo el catálogo desde la portada: las categorías cambian la cuadrícula sin salir de la página.
 const CORD = ['salas', 'comedores', 'colchones', 'camas', 'espaldares', 'sillas', 'complementos', 'tocadores', 'almohadas'];
-const CFOTO = { salas: 'sala-boston', comedores: 'comedor-bruma-redondo', camas: 'cama-tapizada', espaldares: 'espaldar-5', sillas: 'silla-barra-madera', complementos: 'mesa-de-centro-venturi', tocadores: 'espejo-ovalado-led' };
-const deCat = c => P.filter(p => p.cat === c);
+const CFOTO = { salas: 'sofa-albah', comedores: 'comedor-bruma-redondo', camas: 'cama-tapizada', espaldares: 'espaldar-5', sillas: 'silla-barra-madera', complementos: 'mesa-de-centro-venturi', tocadores: 'tocador-espejo-redondo-led' };
+// En la portada van primero las piezas claras y neutras, para que las fotos se vean como un solo conjunto; el resto sigue en su orden.
+const CLAROS = ['sala-oslo', 'sofa-albah', 'sala-crema-poltronas-puff', 'sofa-cama', 'sala-vancouver', 'sala-roma', 'sala-curva-beige', 'sala-belinda',
+  'comedor-bruma-redondo', 'comedor-6-puestos-mesa-blanca-sillas-beige', 'comedor-6-puestos-octagonal', 'comedor-cuadrado-4', 'comedor-circular-4', 'comedor-circular-2', 'comedor-circular-sillas-capitone-blancas', 'comedor-ahorrador-de-espacio',
+  'cama-tapizada', 'cama-nube', 'silla-barra-madera', 'silla-auxiliar-bonety', 'mesa-mini-bali', 'mesa-de-centro-venturi', 'mesa-platillos', 'tocador-espejo-redondo-led', 'tocador-pequeno'];
+const deCat = c => { const n = p => (CLAROS.indexOf(p.id) + 1 || 99); return P.filter(p => p.cat === c).sort((a, b) => n(a) - n(b)) };
 let CAT0 = CORD[0];
 const catGrid = c => deCat(c).slice(0, 8).map(card).join('');
 const catMas = c => { const n = deCat(c).length; return '<a class="btn ghost" href="' + url('tienda/') + '#cat=' + c + '" data-link>' + (n > 8 ? 'Ver ' + (/^(salas|sillas|camas|almohadas)$/.test(c) ? 'las ' : 'los ') + n + ' en ' + CATS[c].toLowerCase() : 'Abrir ' + CATS[c].toLowerCase() + ' en la tienda') + '</a>' };
@@ -406,10 +410,18 @@ const pdWaText = () => { if (VITRINA) return pedirTxt(PD.p, PD.size, PD.colorOk 
 const relScore = (p, x) => (x.room === p.room && x.cat !== p.cat ? 3 : 0) + (x.room === p.room && x.cat === p.cat ? 2 : 0) + ((p.combo || []).includes(x.id) ? 1 : 0) + (x.brand === p.brand ? .5 : 0);
 const idle = f => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 1500));
 let PD = {};
+const itemDe = (p, si = p.defSize || 0) => gaItem(p, si, '', 1, isRef(p, si) ? null : p.sizes[si].p);
+const verFicha = () => track('ViewContent', { name: PD.p.name, value: isRef(PD.p, PD.size) ? undefined : PD.p.sizes[PD.size].p, content_ids: [PD.p.id], items: [itemDe(PD.p, PD.size)] });
+// Clic a WhatsApp: de qué producto y de qué sede. Se lee del enlace (la ficha va en el mensaje); el texto del mensaje nunca se envía a medición.
+function contacto(a) {
+  let t = ''; try { t = decodeURIComponent(a.href || '') } catch (er) {}
+  const ps = [...new Set([...t.matchAll(/\/producto\/([a-z0-9-]+)/g)].map(m => m[1]))].map(byId).filter(Boolean), s = R.stores.find(x => t.includes(x.wa));
+  track('Contact', { name: ps.length ? ps.map(p => p.name).join(' + ').slice(0, 100) : 'Asesoría general', page: route() || 'inicio', ...(s ? { sede: s.city.split(' · ')[0] } : {}), ...(ps.length ? { content_ids: ps.map(p => p.id), items: ps.map(p => itemDe(p)) } : {}) });
+}
 V.product = id => {
   const p = byId(id); if (!p) return V.notFound();
   PD = { p, size: p.defSize || 0, color: p.colors ? 0 : -1, qty: 1, imgI: 0, combo: new Set() };
-  track('ViewContent', { name: p.name, value: isRef(p, PD.size) ? undefined : p.sizes[PD.size].p, content_ids: [p.id], items: [gaItem(p, PD.size, '', 1, isRef(p, PD.size) ? null : p.sizes[PD.size].p)] });
+  verFicha();
   const cmb = (VITRINA || realMin(p) === Infinity ? [] : p.combo || []).map(byId).filter(c => c && !isRef(c, c.defSize || 0)).slice(0, 2);
   const isBed = p.cat === 'colchones' || p.cat === 'camas', multi = p.sizes.length > 1;
   const warr = p.warranty || (p.specs.find(([k]) => /garant/i.test(k)) || [])[1];
@@ -898,7 +910,7 @@ document.addEventListener('click', e => {
   if (t.hasAttribute('data-addcombo')) { if (addToCart(PD.p.id, PD.size, pdColor(), PD.qty, 0, true)) { PD.combo.forEach(id => addToCart(id, null, null, 1, COMBO_OK(byId(id)) ? COMBO_OFF : 0, true, PD.p.id)); openCart() } }
   if (t.dataset.spot) spotCard(t);
   if (t.dataset.proj) { const r = $('#projForm input[name="tipo"][value="' + t.dataset.proj + '"]'); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })) } $('#proj-form')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }) }
-  if (t.hasAttribute('data-wa')) { track('Contact', { name: 'Clic a WhatsApp', page: route() || 'inicio' }); try { sessionStorage.setItem('rey.wa', 1) } catch (er) {} }
+  if (t.hasAttribute('data-wa')) { contacto(t); try { sessionStorage.setItem('rey.wa', 1) } catch (er) {} }
   if (t.dataset.chat !== undefined || t.id === 'chatBtn' || t.id === 'nudge') openChat(t.dataset.chat);
   if (t.dataset.setmun && !CATALOGO) { CO.d.mun = t.dataset.setmun; if (t.dataset.setdep) CO.d.dep = t.dataset.setdep; renderCO() }
   if (t.id === 'pixelToggle') $('#pixelLog').classList.toggle('on');
@@ -952,7 +964,7 @@ function consent(open) {
   if (!open && store.get('rey.consent')) return; if ($('.consent')) return;
   const d = document.createElement('div'); d.className = 'consent'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Cookies de medición');
   d.innerHTML = '<p><b>Cookies de medición</b>Usamos cookies para saber qué productos interesan y mejorar nuestra publicidad. Tú decides. <a href="' + url('legal/privacidad/') + '" data-link>Cómo tratamos tus datos</a></p><div><button class="btn sm ghost" data-cs="min">Solo necesarias</button><button class="btn sm dark" data-cs="all">Aceptar</button></div>';
-  d.addEventListener('click', e => { const b = e.target.closest('[data-cs]'); if (!b) return; const v = b.dataset.cs, g = v === 'all' ? 'granted' : 'denied'; store.set('rey.consent', v); if (window.gtag) window.gtag('consent', 'update', { ad_storage: g, ad_user_data: g, ad_personalization: g, analytics_storage: g }); window.dataLayer.push({ event: 'consent_update', consent: v }); d.remove() });
+  d.addEventListener('click', e => { const b = e.target.closest('[data-cs]'); if (!b) return; const v = b.dataset.cs, g = v === 'all' ? 'granted' : 'denied'; const antes = store.get('rey.consent'); store.set('rey.consent', v); if (window.gtag) window.gtag('consent', 'update', { ad_storage: g, ad_user_data: g, ad_personalization: g, analytics_storage: g }); window.dataLayer.push({ event: 'consent_update', consent: v }); if (v === 'all' && antes !== 'all' && route().startsWith('producto/') && PD.p) verFicha(); d.remove() });   // antes de aceptar no salió nada: la ficha que está mirando se cuenta ahora
   document.body.append(d);
 }
 

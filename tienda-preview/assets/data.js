@@ -524,7 +524,7 @@ window.REY = (() => {
   // La campaña de Navidad y el inicio anterior están en borradores/2026-12-23-diseno-v1-antes-del-estreno/.
   const campaign = {
     nav: 'Estrena 2027', tab: 'Estrena 2027', kicker: 'Bienvenido, 2027', num: '2027',
-    hero: { k: 'Estrenamos página web', h: 'El Rey estrena página web para darle la bienvenida al <span class="sr">2027</span>', p: 'Todo nuestro catálogo en un solo lugar: colchones de fábrica, camas, salas y comedores. Elige tu medida o tu color y escríbenos por WhatsApp con el mensaje ya listo.' },
+    hero: { k: 'Estrenamos página web', h: 'El Rey estrena página web para darle la bienvenida al <span class="sr">2027</span>', p: 'Colchones de fábrica, camas, salas y comedores en un solo lugar. Elige y escríbenos por WhatsApp con el mensaje ya listo.' },
     shopT: 'Estrena 2027 con El Rey', shopK: 'Promociones vigentes',
     shopP: 'Base cama gratis con el Gran Duque doble y precio especial en el Gran Duque de Lujo. Hasta agotar unidades.',
     tag: 'Hasta agotar unidades · un asesor te confirma por WhatsApp',
@@ -540,7 +540,7 @@ window.REY = (() => {
     // Interruptor de la venta. 'apagada' = vitrina: se ve todo el catálogo y cada botón abre WhatsApp con el mensaje listo (sin carrito ni pagos).
     // 'pedido' = el carrito arma el pedido y lo envía por WhatsApp. Para cobrar en línea: 'pedido' y payments: 'real' (fase 4).
     ventas: 'apagada',
-    measurement: { gtm: '', ga4: '', metaPixel: '' },
+    measurement: { gtm: 'GTM-5Z9SQHM5', ga4: 'G-D62B85KYF0', metaPixel: '3012708872395875' },
     api: '',                // Base del orquestador, p. ej. '/api/v1' (pedidos, leads y chat; ver backend/API.md). Vacío = reglas y simulación.
     turnstileKey: '',       // Clave pública de Cloudflare Turnstile (antibots en leads, pedidos y chat)
     gatewayHost: '',        // Dominio de la pasarela: solo se redirige a pagos en ese dominio

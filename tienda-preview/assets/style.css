@@ -751,26 +751,26 @@ footer.site .legal a{color:inherit;text-decoration:underline}
 .hwa{gap:8px;padding:10px 18px}.hwa .ei,.btn.wa .ei,.cierre .btn .ei{width:19px;height:19px;color:currentColor;stroke:currentColor;flex:none}
 @media (max-width:560px){.hwa span{display:none}.hwa{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%}}
 /* Portada: el 2027 es el telón y los muebles se paran al frente */
-.ny{--ny-h:clamp(270px,min(34vw,52svh),560px);background:var(--cream);overflow:hidden;position:relative}
-.ny-top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(28px,5vw,90px);align-items:end;padding-top:clamp(26px,min(4.4vw,6svh),68px)}
-.ny h1{font-size:clamp(36px,min(4.5vw,8.4svh),66px);line-height:1.02;letter-spacing:-.04em;margin:0;text-wrap:balance}
+.ny{--ny-h:clamp(280px,min(35vw,53svh),600px);background:var(--cream);overflow:hidden;position:relative}
+.ny-top{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:end;padding-top:clamp(24px,min(3.4vw,4.6svh),56px)}
+.ny h1{font-size:clamp(34px,min(3.7vw,7svh),56px);line-height:1.04;letter-spacing:-.04em;margin:0;text-wrap:balance}
 .ny h1 em{font-style:normal;color:var(--red)}
-.ny .lead{font-size:clamp(16px,1.3vw,19px);margin:0 0 20px;max-width:46ch}
+.ny .lead{font-size:clamp(16px,1.2vw,18px);margin:0 0 18px;max-width:46ch}
 .ny .ctas{display:flex;gap:12px;flex-wrap:wrap}
 .ny-stage{position:relative;height:var(--ny-h);margin-top:clamp(18px,2vw,34px)}
-.ny-num{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-end;font:800 calc(var(--ny-h)*1.18)/.72 Montserrat,sans-serif;letter-spacing:-.065em;color:var(--red);padding-bottom:calc(var(--ny-h)*.1);user-select:none}
+.ny-num{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;font:800 calc(var(--ny-h)*1.16)/.72 Montserrat,sans-serif;letter-spacing:-.055em;color:var(--red);user-select:none}
 .ny-num span{display:block;animation:ny-sube .9s var(--ease) both;animation-delay:calc(var(--i)*90ms)}
 @keyframes ny-sube{from{transform:translateY(34%);opacity:0}}
-.ny-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--ny-h)*.17);background:#EBDFCB;z-index:0}
+.ny-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--ny-h)*.17);background:#EFE7DA;z-index:0}
 .ny-p{position:absolute;z-index:1;display:block;animation:ny-entra .9s .35s var(--ease) both;animation-delay:calc(.35s + var(--i)*110ms)}
 @keyframes ny-entra{from{transform:translateY(40px);opacity:0}}
 .ny-p img{width:100%;height:auto;transition:transform .5s var(--ease);transform-origin:50% 100%}
 .ny-p:hover img,.ny-p:focus-visible img{transform:scale(1.03)}
 .ny-p>span{position:absolute;left:50%;bottom:-6px;transform:translate(-50%,6px);background:var(--ink);color:#fff;font:700 12.5px/1 Montserrat,sans-serif;padding:9px 13px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .25s,transform .25s var(--ease)}
 .ny-p:hover>span,.ny-p:focus-visible>span{opacity:1;transform:translate(-50%,0)}
-.ny-p.c1{width:calc(var(--ny-h)*.86);left:calc(50% - var(--ny-h)*1.34);bottom:calc(var(--ny-h)*.02)}
-.ny-p.c2{width:calc(var(--ny-h)*.94);left:calc(50% - var(--ny-h)*.47);bottom:calc(var(--ny-h)*.03);z-index:2}
-.ny-p.c3{width:calc(var(--ny-h)*1.02);left:calc(50% + var(--ny-h)*.42);bottom:calc(var(--ny-h)*.02)}
+.ny-p.c1{width:calc(var(--ny-h)*.43);left:calc(50% - var(--ny-h)*1.13);bottom:calc(var(--ny-h)*.03)}
+.ny-p.c2{width:calc(var(--ny-h)*.53);left:calc(50% - var(--ny-h)*.265);bottom:calc(var(--ny-h)*.03);z-index:2}
+.ny-p.c3{width:calc(var(--ny-h)*.54);left:calc(50% + var(--ny-h)*.6);bottom:calc(var(--ny-h)*.03)}
 .ny-foot{background:var(--ink);color:#efe9df;font:600 14px/1.4 Montserrat,sans-serif}
 .ny-foot .wrap{display:flex;gap:10px 34px;flex-wrap:wrap;align-items:center;min-height:62px;padding-top:12px;padding-bottom:12px}
 .ny-foot b{color:var(--gold-l);font-weight:800}
@@ -779,7 +779,7 @@ footer.site .legal a{color:inherit;text-decoration:underline}
 .ny.plain .ny-stage{height:calc(var(--ny-h)*.82)}
 /* Celular y tableta: el 2027 siempre se ve completo, porque termina la frase del titular */
 @media (max-width:900px){
- .ny{--ny-h:min(64vw,560px)}
+ .ny{--ny-h:min(45vw,395px)}
  /* El número va pegado al titular; el texto y los botones pasan debajo del escenario */
  .ny{display:flex;flex-direction:column}
  .ny-top{display:contents}
@@ -789,9 +789,11 @@ footer.site .legal a{color:inherit;text-decoration:underline}
  .ny-foot{order:4}
  .ny .lead{margin-bottom:16px}
  .ny-num{align-items:flex-start;padding:0;font-size:min(41vw,360px);line-height:.72}
- .ny-p.c1{width:calc(var(--ny-h)*.56);left:-1%}
- .ny-p.c2{width:calc(var(--ny-h)*.66);left:calc(50% - var(--ny-h)*.33)}
- .ny-p.c3{width:calc(var(--ny-h)*.62);left:auto;right:-4%;bottom:calc(var(--ny-h)*.03)}
+ .ny-stage::after{height:calc(var(--ny-h) - min(41vw,360px)*.72)}
+ .ny-p{bottom:calc(var(--ny-h)*.05)}
+ .ny-p.c1{width:26%;left:calc(50% - min(45vw,395px))}
+ .ny-p.c2{width:31%;left:34.5%}
+ .ny-p.c3{width:31%;left:auto;right:calc(50% - min(46vw,405px))}
  .ny-foot .wrap{gap:6px 18px;font-size:13px}.ny-count{margin-left:0;flex-basis:100%}
 }
 @media (max-width:560px){.ny .ctas .btn{flex:1 1 auto;padding:14px 16px;font-size:14.5px}}
