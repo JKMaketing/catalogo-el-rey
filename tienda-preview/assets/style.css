@@ -131,9 +131,10 @@ header.site.scrolled{box-shadow:0 6px 20px -14px rgba(0,0,0,.35)}
 .card .ph img.alt{position:absolute;inset:0;opacity:0}
 .card:hover .ph img.alt{opacity:1}
 .card:hover .ph img{transform:scale(1.04)}
-.card .tags{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;z-index:2}
+.card .tags{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;z-index:2}
 .tag{background:#fff;color:var(--ink);font:800 11px/1 Montserrat;padding:7px 10px;border-radius:999px;letter-spacing:.02em}
 .tag.red{background:var(--red);color:#fff}.tag.dark{background:var(--ink);color:var(--gold-l)}
+@container (max-width:270px){.card .tags{top:8px;right:8px;gap:4px}.card .tags .tag{font-size:9.5px;padding:5px 8px}}
 .card .quick{position:absolute;left:12px;right:12px;top:calc(100cqw - 62px);opacity:0;transform:translateY(8px);transition:opacity .3s,transform .35s var(--ease);z-index:2}
 .card:hover .quick,.card:focus-within .quick{transform:none;opacity:1}
 .card .brandname{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:14px}
@@ -817,7 +818,7 @@ footer.site .legal a{color:inherit;text-decoration:underline}
 .ln{background:#fff;border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
 .ln-ph{position:relative;display:block;outline:0;border-bottom:1px solid var(--line)}
 .ln-ph img{width:100%;height:auto;aspect-ratio:1;object-fit:cover}
-.ln-ph .tag{position:absolute;left:14px;top:14px}
+.ln-ph .tag{position:absolute;right:14px;top:14px}
 .ln-in{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
 .ln h3{font-size:23px;letter-spacing:-.02em;margin:0}.ln-in>p{margin:4px 0 16px;font-size:14.5px;color:var(--muted)}
 .ln-sizes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
@@ -827,7 +828,7 @@ footer.site .legal a{color:inherit;text-decoration:underline}
 .ln-sizes button.on{border-color:var(--red);background:#fdf3f2}.ln-sizes button.on b{color:var(--red)}
 .ln-pie{margin-top:auto;display:grid;gap:14px}
 .ln-price{min-height:62px}.ln-price .price{font-size:26px;letter-spacing:-.02em}.ln-price .price.pc{font-size:19px;line-height:32px}.ln-price small{font-size:13px;color:var(--muted);line-height:1.4;display:block}
-@media (max-width:1000px){.ln-grid{grid-template-columns:1fr;max-width:560px}.ln-ph img{aspect-ratio:100/84;object-position:50% 100%}}
+@media (max-width:1000px){.ln-grid{grid-template-columns:1fr;max-width:560px}}
 @media (max-width:560px){#catGrid .card:nth-child(n+7){display:none}}
 /* Cómo pedir por WhatsApp */
 .como{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(30px,6vw,100px);align-items:center}

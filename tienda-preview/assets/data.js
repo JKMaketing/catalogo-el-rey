@@ -20,7 +20,7 @@ window.REY = (() => {
   const products = [
     // ───────── COLCHONES EL REY ─────────
     { id: 'colchon-gran-duque', brand: C, cat: 'colchones', room: 'habitacion', name: 'Colchón Gran Duque', tagline: 'Doble pillow top · 40 cm · sensación de firmeza',
-      price: 1100000, badge: 'Base cama GRATIS', promo: true, bestseller: true, imgs: ['gd-cat2', 'gd-cat1', 'gd-cat3', 'gd-hogar'], feedImg: 'gd-cat2', // foto sin logo encima para Meta y Google
+      price: 1100000, badge: 'Base cama GRATIS', promo: true, bestseller: true, imgs: ['gd-45', 'gd-cat2', 'gd-cat1', 'gd-cat3', 'gd-hogar'], feedImg: 'gd-45', // foto sin logo encima para Meta y Google
       sizes: [{ l: 'Sencillo 100 × 190', p: 890000, ref: true }, { l: 'Semidoble 120 × 190', p: 990000, ref: true }, { l: 'Doble 140 × 190', p: 1100000 }, { l: 'Queen 160 × 190', p: 1390000, ref: true }], defSize: 2,
       desc: 'El colchón destacado de El Rey. Doble pillow top, 40 cm de altura y una firmeza que te sostiene toda la noche. En medida doble te llevas la base cama 140 × 190 GRATIS, hasta agotar unidades.',
       specs: [['Altura', '40 cm'], ['Confort', 'Doble pillow top · sensación de firmeza'], ['Peso recomendado', 'Hasta 140 kg por persona (1,40 × 1,90)'], ['Garantía', '5 años (no cubre el forro por humedad)'], ['Cuidado', 'Rotar cada 30 días · no saltar sobre él'], ['Fabricación', '2026 · modelo Super Pillow']],
@@ -28,14 +28,14 @@ window.REY = (() => {
       combo: ['almohada-viscoelastica', 'cama-gran-duque-lujo'] },
     // Imperio: datos y fotos de los videos publicados por El Rey en 2025 (sept. y oct.). Precio, garantía y tela vigente: por confirmar.
     { id: 'colchon-imperio', brand: C, cat: 'colchones', room: 'habitacion', name: 'Colchón Imperio', tagline: 'Doble pillow top · 30 cm · totalmente firme',
-      price: 0, bestseller: true, imgs: ['imperio-cat1', 'imperio-det'],
+      price: 0, bestseller: true, imgs: ['imperio-45', 'imperio-cat1', 'imperio-det'],
       sizes: [{ l: 'Sencillo 100 × 190', p: 0, ref: true }, { l: 'Semidoble 120 × 190', p: 0, ref: true }, { l: 'Doble 140 × 190', p: 0, ref: true }, { l: 'Queen 160 × 190', p: 0, ref: true }], defSize: 2,
       desc: 'Colchón en casata con doble pillow top, 30 cm de altura y una sensación totalmente firme. Para quien quiere sentirse sostenido desde el primer momento.',
       specs: [['Altura', '30 cm'], ['Tipo', 'Colchón en casata con doble pillow top'], ['Confort', 'Totalmente firme'], ['Base cama de la foto', 'Se confirma con el asesor si va incluida'], ['Garantía', 'Por confirmar con el asesor'], ['Precio', 'Por confirmar con el asesor']],
       firmness: 'firme',
       combo: ['almohada-viscoelastica'] },
     { id: 'cama-gran-duque-lujo', brand: C, cat: 'colchones', room: 'habitacion', name: 'Gran Duque de Lujo', tagline: 'Cama con espaldar tapizado + colchón Gran Duque',
-      price: 1690000, badge: 'Precio especial', promo: true, bestseller: true, nuevo: true, imgs: ['gd-lujo-cat3', 'gd-lujo-cat1', 'gd-lujo-cat2', 'gd-cat3'],
+      price: 1690000, badge: 'Precio especial', promo: true, bestseller: true, nuevo: true, imgs: ['gd-lujo-45', 'gd-lujo-cat3', 'gd-lujo-cat1', 'gd-lujo-cat2', 'gd-cat3'],
       sizes: [{ l: 'Sencillo 100 × 190', p: 0, ref: true }, { l: 'Semidoble 120 × 190', p: 0, ref: true }, { l: 'Doble 140 × 190', p: 1690000 }, { l: 'Queen 160 × 190', p: 0, ref: true }], defSize: 2,
       desc: 'La cama con espaldar tapizado y el colchón Gran Duque en una sola compra. En medida doble, a precio especial. Así como lo lees: tu habitación queda lista.',
       specs: [['Incluye', 'Cama con espaldar tapizado + colchón Gran Duque de la misma medida'], ['Espaldar', 'Tapizado en diseño chevron (según la foto)'], ['Colchón', 'Doble pillow top · 40 cm · sensación de firmeza'], ['Garantía del colchón', '5 años (no cubre el forro por humedad)']],
